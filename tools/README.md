@@ -1,0 +1,21 @@
+# Herramientas
+
+Scripts de node para crear y comprobar el contenido de Cheesmaster con Stockfish. No hacen falta para jugar: solo para regenerar datos.
+
+```bash
+cd tools
+npm install                  # descarga Stockfish 19 (npm)
+npm run verificar-ruta       # comprueba los ejercicios de ruta_src.js y escribe ruta.json
+npm run generar              # juega 100 partidas y guarda desafíos nuevos en nuevos.jsonl
+node update_data.js nuevos.jsonl   # mete Ruta + desafíos en ../index.html
+node ../tests/engine.test.js       # y comprueba que todo sigue siendo correcto
+```
+
+| Archivo | Qué hace |
+| --- | --- |
+| `ruta_src.js` | Niveles 1 y 2 de la Ruta, escritos a mano: temas, ejercicios, prácticas y exámenes. |
+| `verify_ruta.js` | Analiza cada ejercicio con Stockfish (MultiPV), completa la solución con las respuestas del rival y anota las jugadas aceptadas. Avisa si una posición es ilegal, si la solución no gana o si hay otra jugada casi igual de buena. |
+| `gen_puzzles.js` | Genera desafíos jugando partidas entre jugadores imperfectos y buscando posiciones con una sola jugada ganadora. |
+| `update_data.js` | Valida los desafíos, equilibra los temas y los escribe en `index.html`. |
+| `puzzles.jsonl` | Los desafíos generados, uno por línea. |
+| `sf.js`, `chess.js` | Envoltorio de Stockfish (UCI) y acceso al motor de reglas de la propia página. |

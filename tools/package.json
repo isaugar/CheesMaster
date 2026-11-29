@@ -1,0 +1,13 @@
+{
+  "name": "cheesmaster-tools",
+  "private": true,
+  "description": "Herramientas para generar y verificar los desafíos y ejercicios de Cheesmaster",
+  "scripts": {
+    "verificar-ruta": "node verify_ruta.js",
+    "generar": "FUERTES=1 node gen_puzzles.js 100 nuevos.jsonl $RANDOM",
+    "actualizar": "node update_data.js"
+  },
+  "dependencies": {
+    "stockfish": "19.0.1"
+  }
+}

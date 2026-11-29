@@ -1,0 +1,85 @@
+// Contenido de la Ruta (niveles 1 y 2). La verificación con Stockfish completa
+// la solución (respuestas del rival) y la lista de jugadas aceptadas.
+module.exports = [
+{ n: 1, t: 'Fundamentos', rango: 'hasta ~800',
+  intro: 'Lo imprescindible: cuánto vale cada pieza, cómo se gana una partida y el hábito que más partidas salva: no dejar piezas colgadas.',
+  temas: [
+  { id: 'valor', t: 'El valor de las piezas', tipo: 'ej',
+    intro: 'Peón 1 · Caballo 3 · Alfil 3 · Torre 5 · Dama 9. El rey no tiene precio: si lo pierdes, pierdes la partida. Cuando puedas capturar, elige casi siempre la pieza que más vale.',
+    ej: [
+      { fen: '6k1/8/3bpr2/8/4N3/8/5PPP/6K1 w - - 0 1', q: 'Tu caballo puede comerse el alfil o la torre. ¿Cuál vale más?', exp: 'La torre vale 5 y el alfil 3. Además, ¡le das jaque al rey!' },
+      { fen: '4k3/8/8/3r1n2/4P3/8/8/4K3 w - - 0 1', q: 'Tu peón puede comerse una torre o un caballo. Elige bien.', exp: 'Un peón que se come una torre es un negocio redondo: ganas 5 puntos.' },
+      { fen: '6k1/8/8/4n3/8/3Q1R2/8/6K1 b - - 0 1', q: 'Juegas con negras. Tu caballo puede comerse la dama o la torre.', exp: 'Aunque luego te recuperen el caballo, cambias 3 puntos por 9.' },
+    ], end: 'Cuenta siempre: antes de capturar, suma lo que ganas y resta lo que puedes perder.' },
+  { id: 'mates1', t: 'Jaque, mate y ahogado', tipo: 'ej',
+    intro: 'Jaque: el rey está atacado. Jaque mate: está atacado y no tiene escapatoria; se acaba la partida. Ahogado: no está en jaque pero no puede mover nada; ¡son tablas!',
+    ej: [
+      { fen: '7k/8/6K1/8/8/8/Q7/8 w - - 0 1', q: 'Da jaque mate en una jugada.', exp: 'Tu rey le quita las casillas de escape y la dama da el golpe final.', mate: 1 },
+      { fen: '6k1/8/6K1/8/8/8/8/R7 w - - 0 1', q: 'Da jaque mate con la torre.', exp: 'Mate en la última fila: la torre ataca toda la fila y tu rey vigila las casillas de delante.', mate: 1 },
+      { fen: '7k/5K2/8/8/8/8/8/6Q1 w - - 0 1', q: 'Da mate en una. ¡Ojo! Hay una jugada que parece buena y es ahogado.', exp: 'Si juegas Dg6, el rey negro no puede moverse pero tampoco está en jaque: tablas. Hay que dar jaque.', mate: 1 },
+      { fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1', q: 'El rey negro está rodeado por sus propias piezas. Dale mate.', exp: '¡El mate de la coz! El caballo salta por encima y el rey no tiene adónde ir.', mate: 1 },
+    ], end: 'Antes de dar mate, comprueba que es jaque. Si el rival no puede moverse y no está en jaque, es ahogado.' },
+  { id: 'rapidos', t: 'Mates rápidos que debes evitar', tipo: 'lecciones', les: ['Mate del Pastor', 'Mate del Loco'],
+    intro: 'Dos mates que caen en cuanto empieza la partida. Apréndelos para no caer en ellos y para castigar a quien se descuide.' },
+  { id: 'colgadas', t: 'No dejes piezas colgadas', tipo: 'ej',
+    intro: 'Una pieza «colgada» es una pieza atacada y sin defensa. Es el error que más partidas decide hasta los 1200 de Elo. Antes de mover, pregúntate siempre: ¿qué me está atacando el rival?',
+    ej: [
+      { fen: '4k3/5ppp/8/3p4/4N3/8/5PPP/6K1 w - - 0 1', q: 'El peón negro ataca tu caballo. Ponlo a salvo.', exp: 'Cualquier casilla segura vale. Cuidado con f6: allí te lo come el peón de g7.', umbral: 300 },
+      { fen: '4k3/8/8/2b5/8/8/8/2R1K3 w - - 0 1', q: 'El rival ha dejado una pieza sin defender. Aprovéchalo.', exp: 'El alfil no tenía ninguna defensa: 3 puntos gratis.' },
+      { fen: '4k3/8/2n5/8/3Q4/8/8/4K3 w - - 0 1', q: 'El caballo negro ataca tu dama. ¡Sálvala!', exp: 'La dama es tu pieza más valiosa: muévela a una casilla donde nadie la ataque.', umbral: 300 },
+    ], end: 'El hábito clave: antes de cada jugada, mira qué atacan las piezas del rival.' },
+  { id: 'kq', t: 'Mate con dama y rey', tipo: 'practica', fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', max: 15,
+    intro: 'Rey y dama contra el rey solo: tienes que saber ganarlo siempre. Usa la dama para encerrar al rey enemigo poco a poco y acerca tu rey para ayudar. Cuidado con el ahogado: deja siempre al rey rival alguna casilla hasta el golpe final.',
+    end: '¡Bien hecho! Recuerda: la dama encierra, el rey ayuda.' },
+  { id: 'kr', t: 'Mate con torre y rey', tipo: 'practica', fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', max: 30,
+    intro: 'Más difícil que con la dama. La torre corta al rey en una fila o columna y tu rey se pone enfrente del rival (la «oposición»). Entonces, jaque con la torre y el rey enemigo retrocede una fila. Repite hasta llegar al borde.',
+    end: 'Ya sabes dar mate con torre: en tus partidas, cambiar piezas cuando tienes una torre de más es una buena idea.' },
+  ],
+  examen: { min: 6, de: 8, rango: [500, 800], temas: ['mate1', 'colgada', 'material'], partida: 0 } },
+
+{ n: 2, t: 'Táctica básica', rango: '800–1200',
+  intro: 'La táctica decide la mayoría de las partidas: golpes que ganan material o dan mate. Aprende a reconocer los patrones y a abrir bien la partida.',
+  temas: [
+  { id: 'apertura', t: 'Principios de apertura', tipo: 'lecciones', les: ['Apertura Italiana'],
+    intro: 'Cuatro reglas para empezar bien: 1) ocupa el centro con peones, 2) saca caballos y alfiles, 3) enroca pronto, 4) no saques la dama al principio ni muevas la misma pieza dos veces sin motivo. La Italiana las cumple todas.' },
+  { id: 'horquilla', t: 'La horquilla', tipo: 'ej', lecciones: ['La horquilla'], tema: 'horquilla',
+    intro: 'Una pieza ataca dos a la vez y el rival solo puede salvar una. El caballo es el gran especialista, pero los peones y la dama también la hacen.',
+    ej: [
+      { fen: '6k1/3q1p1p/8/8/4N3/8/5PPP/6K1 w - - 0 1', q: 'Busca una casilla desde la que tu caballo ataque al rey y a la dama.', exp: 'Jaque y ataque a la dama: el rey se aparta y la dama cae.' },
+      { fen: '4k3/pp4pp/2n1n3/8/3P4/8/PP4PP/4K2R w K - 0 1', q: 'Un peón también hace horquillas. ¡Ataca a los dos caballos!', exp: 'El peón vale 1 y ataca dos piezas de 3: una de ellas cae seguro.' },
+      { fen: '2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1', q: 'Gana la torre con una horquilla del caballo.', exp: 'Jaque al rey y ataque a la torre a la vez.' },
+    ], end: 'Busca casillas desde las que tus piezas ataquen dos objetivos valiosos, sobre todo si uno es el rey.' },
+  { id: 'clavada', t: 'La clavada', tipo: 'ej', lecciones: ['La clavada'], tema: 'clavada',
+    intro: 'Una pieza clavada no puede moverse porque dejaría al descubierto otra más valiosa detrás. Si detrás está el rey, la clavada es absoluta: está prohibido moverla.',
+    ej: [
+      { fen: 'r3k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/R3K3 w Qq - 0 1', q: 'El caballo está clavado contra el rey. Atácalo con algo barato.', exp: 'El caballo no puede huir: el peón lo gana. Llevar la torre a c1 para presionarlo también es buena idea.', alt: ['a1c1'] },
+      { fen: '4k3/3q1ppp/8/8/P7/8/5PPP/4KB2 w - - 0 1', q: 'Clava la dama contra el rey.', exp: 'La dama no puede apartarse: el rival tendrá que darla a cambio de tu alfil.' },
+    ], end: 'Cuando veas una clavada, ataca a la pieza clavada con más fuerza de la que tiene para defenderse.' },
+  { id: 'enfilada', t: 'La enfilada', tipo: 'ej', tema: 'enfilada',
+    intro: 'Es una clavada al revés: atacas a una pieza valiosa que, al apartarse, deja expuesta la que tiene detrás.',
+    ej: [
+      { fen: '1q6/8/8/1k6/8/8/8/R5K1 w - - 0 1', q: 'El rey y la dama negros están en la misma columna. Aprovéchalo.', exp: 'Jaque: el rey tiene que apartarse y la dama queda indefensa.' },
+      { fen: '8/5ppp/6q1/8/4k3/8/5PPP/R2B2K1 w - - 0 1', q: 'El rey y la dama negros están en la misma diagonal. ¡Aprovéchalo con el alfil!', exp: 'Jaque con el alfil: el rey se aparta y la dama queda a tiro.' },
+    ], end: 'Busca piezas del rival alineadas en una fila, columna o diagonal, con la más valiosa delante.' },
+  { id: 'doble', t: 'El ataque doble', tipo: 'ej', tema: 'material',
+    intro: 'La dama es la reina del ataque doble: se mueve en todas direcciones y puede amenazar dos piezas sueltas a la vez.',
+    ej: [
+      { fen: '1r2k3/7p/8/2n3b1/8/8/6PP/Q5K1 w - - 0 1', q: 'Con un solo movimiento de la dama, da jaque y ataca otra pieza a la vez.', exp: 'El rey tiene que salir del jaque y la pieza atacada cae.' },
+      { fen: 'r5k1/6pp/8/8/8/8/6PP/3Q2K1 w - - 0 1', q: 'Da jaque y ataca la torre a la vez.', exp: 'El rey tiene que salir del jaque y la torre se queda sola.' },
+    ], end: 'Las piezas sin defender son blancos perfectos para un ataque doble.' },
+  { id: 'descubierta', t: 'El ataque a la descubierta', tipo: 'ej', tema: 'descubierta',
+    intro: 'Al mover una pieza, destapas el ataque de otra que estaba detrás. Si la que se mueve también ataca algo (o da jaque), el rival no puede atender a las dos amenazas.',
+    ej: [
+      { fen: '3k3q/5p1p/8/8/3N4/8/5PPP/B5K1 w - - 0 1', q: 'Tu alfil apunta a la dama, pero el caballo está en medio. Muévelo dando jaque.', exp: 'Jaque del caballo y, a la vez, el alfil ataca la dama: ¡la ganas!' },
+      { fen: '4k3/7q/8/8/4B3/8/8/4RK2 w - - 0 1', q: 'Tu torre apunta al rey a través de tu alfil. ¿Adónde va el alfil?', exp: 'Jaque a la descubierta de la torre y el alfil se come la dama.' },
+    ], end: 'Las descubiertas son de las armas más potentes: busca tus piezas de largo alcance tapadas por otras tuyas.' },
+  { id: 'mates2', t: 'Mates en dos', tipo: 'ej', lecciones: ['Mate del pasillo', 'Mate de Legal'], tema: 'mate2',
+    intro: 'Muchos mates necesitan una jugada de preparación: un sacrificio, cortar al rey o desviar a un defensor.',
+    ej: [
+      { fen: '1r4k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1', q: 'Mate en dos. Pista: el rey está encerrado tras sus peones.', exp: 'Sacrificas una torre para atraer a la torre negra y la otra da mate en la última fila.', mate: 2 },
+      { fen: '4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1', q: 'Mate en dos con las dos torres (la «escalera»).', exp: 'Una torre corta la séptima fila y la otra da mate en la octava.', mate: 2 },
+      { fen: '5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 0 1', q: 'Mate en dos. Pista: el rey está muy apretado.', exp: '¡El mate de Philidor! Ofreces la dama para que la torre tape la última salida y el caballo da mate.', mate: 2 },
+    ], end: 'Si el rey rival tiene pocas casillas, busca jaques aunque cuesten material.' },
+  ],
+  examen: { min: 8, de: 10, rango: [800, 1250], temas: ['horquilla', 'clavada', 'enfilada', 'descubierta', 'mate2', 'material', 'mate1', 'sacrificio'], partida: 2 } },
+];

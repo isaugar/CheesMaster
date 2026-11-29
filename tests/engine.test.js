@@ -60,4 +60,35 @@ check('todas las lecciones son legales y los mates son mate', () => {
     if (L.g === 'Mates famosos') assert.ok(!legal().length && inCheck(T), `${L.t}: no termina en mate`);
   }
 });
+const RUTA = JSON.parse(html.match(/\/\*RUTA\*\/([\s\S]*?)\/\*FINRUTA\*\//)[1]);
+const PUZ = JSON.parse(html.match(/\/\*PUZ\*\/([\s\S]*?)\/\*FINPUZ\*\//)[1]);
+const play = u => {
+  const m = legal().find(m => m.f === sqi(u.slice(0, 2)) && m.t === sqi(u.slice(2, 4)) && (!m.pr || m.pr.toLowerCase() === (u[4] || 'q')));
+  assert.ok(m, 'jugada ilegal ' + u); make(m);
+};
+// ilegal si el bando que NO mueve está en jaque
+const oppIllegal = () => inCheck(T === 'w' ? 'b' : 'w');
+check('ejercicios de la Ruta: posiciones legales y soluciones correctas', () => {
+  let n = 0;
+  for (const nivel of RUTA) for (const tema of nivel.temas) {
+    if (tema.tipo === 'lecciones' || tema.lecciones) for (const t of (tema.les || tema.lecciones)) assert.ok(LES.some(l => l.t === t), 'falta la lección ' + t);
+    if (tema.tipo === 'practica') { fen(tema.fen); assert.ok(!oppIllegal(), tema.t + ': posición ilegal'); }
+    for (const e of tema.ej || []) {
+      fen(e.fen); assert.ok(!oppIllegal(), tema.t + ': posición ilegal ' + e.fen);
+      e.sol.forEach((u, i) => { if (i % 2 === 0) assert.ok(e.acc[i / 2].includes(u), tema.t + ': la solución no está entre las aceptadas'); play(u); });
+      if (e.mate) assert.ok(!legal().length && inCheck(T), tema.t + ': no acaba en mate');
+      n++;
+    }
+  }
+  assert.ok(n >= 20);
+});
+check(`los ${PUZ.length} desafíos son legales y los mates acaban en mate`, () => {
+  assert.ok(PUZ.length >= 100);
+  for (const [f, om, sol, r, th] of PUZ) {
+    fen(f); assert.ok(!oppIllegal(), 'desafío ilegal ' + f);
+    play(om); sol.split(' ').forEach(play);
+    if (/mate\d/.test(th)) assert.ok(!legal().length && inCheck(T), 'el desafío no acaba en mate ' + f);
+    assert.ok(r >= 400 && r <= 2600);
+  }
+});
 console.log(`\n${ok} pruebas superadas`);

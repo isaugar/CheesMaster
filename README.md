@@ -17,11 +17,14 @@
   - Por debajo de 1320 (600, 900 y 1100) juega un motor propio más sencillo; ese Elo es aproximado.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque.
 - **Barra de evaluación**: quién va ganando y por cuánto.
-- **Modo Aprender**, con 13 lecciones guiadas:
-  - *Mates famosos*: del Pastor, del Loco, de Legal y del pasillo.
-  - *Aperturas*: Italiana, Ruy López, Gambito de Dama y Gambito de Rey.
-  - *Defensas*: Siciliana, Caro-Kann y Francesa.
-  - *Tácticas*: la horquilla y la clavada.
+- **Ruta**: qué aprender y en qué orden para subir de Elo, en cinco niveles. Cada nivel tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina) y un **examen** en dos partes: resolver problemas a la primera y ganar una partida a la máquina con el Elo del nivel.
+  1. *Fundamentos* (hasta ~800): valor de las piezas, jaque, mate y ahogado, mates rápidos que hay que evitar, no dejar piezas colgadas, mate con dama y mate con torre.
+  2. *Táctica básica* (800–1200): principios de apertura, horquilla, clavada, enfilada, ataque doble, ataque a la descubierta y mates en dos.
+  3. *Cálculo y finales* (1200–1500): repertorio de aperturas (Ruy López, Gambito de Dama, Gambito de Rey, Siciliana, Caro-Kann y Francesa); combinaciones y finales de peones, próximamente.
+  4. *Estrategia* y 5. *Avanzado*: próximamente.
+- **Desafíos**: problemas tácticos con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
+- Las 13 lecciones guiadas de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) están ahora repartidas por la Ruta.
+- El progreso se guarda en el navegador (`localStorage`).
 - Deshacer, jugar con blancas o negras, historial de jugadas en notación española (R, D, T, A, C) y modo claro u oscuro.
 - Funciona en el móvil.
 
@@ -34,6 +37,14 @@ Todo es un único `index.html`, sin dependencias ni proceso de compilación:
 | `<script id="eng">` | Motor propio: generación de jugadas, alfa-beta con quiescencia, movimiento nulo, PVS, jugadas asesinas e historial. Se ejecuta en un Web Worker. |
 | Stockfish 19 | Se carga en un Worker y se habla con él por UCI. |
 | `LES` | Las lecciones, como listas de jugadas en formato UCI con su explicación. También sirven de libro de aperturas para la máquina. |
+| `RUTA` | Niveles 1 y 2: ejercicios con la solución completa y la lista de jugadas aceptadas, verificadas con Stockfish. |
+| `PUZ` | Los desafíos: posición, última jugada del rival, solución, dificultad y temas. |
+
+### De dónde salen los desafíos
+
+Se generan con `tools/` siguiendo la idea de Lichess: se juegan partidas entre jugadores imperfectos (Stockfish limitado a distintos Elo y el motor propio) y, cada vez que alguien comete un error, se mira si la posición tiene **una única jugada ganadora**. Si la tiene, la línea se alarga mientras siga siendo única hasta que se gana el material o se da mate. La dificultad se calcula con la profundidad que necesita Stockfish para encontrar la primera jugada y con la longitud de la solución. Los temas (horquilla, clavada, enfilada, descubierta, sacrificio…) se detectan automáticamente.
+
+Los ejercicios de la Ruta están escritos a mano y `tools/verify_ruta.js` los comprueba con Stockfish: que la solución es la mejor jugada, que no hay otra casi igual de buena y qué alternativas se aceptan.
 
 ### Qué Stockfish se usa
 
@@ -65,7 +76,7 @@ mkdir -p stockfish && cp package/bin/stockfish-19-lite-single.* stockfish/
 node tests/engine.test.js
 ```
 
-Comprueba el generador de jugadas con *perft* (posición inicial y Kiwipete), que el motor encuentra un mate en una y que todas las lecciones son legales y que los mates acaban en mate. Se ejecutan también antes de cada publicación.
+Comprueba el generador de jugadas con *perft* (posición inicial y Kiwipete), que el motor encuentra un mate en una, que todas las lecciones, ejercicios y desafíos son legales, que las soluciones están entre las jugadas aceptadas y que los mates acaban en mate. Se ejecutan también antes de cada publicación.
 
 ## Publicación
 

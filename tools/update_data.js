@@ -1,0 +1,37 @@
+// Mete en ../index.html los ejercicios de la Ruta (ruta.json) y los desafíos (puzzles.jsonl)
+// Uso: node update_data.js [más archivos .jsonl]
+const fs = require('fs'), path = require('path');
+const C = require('./chess'); const G = C.G;
+const HTML = path.join(__dirname, '..', 'index.html');
+const files = [path.join(__dirname, 'puzzles.jsonl'), ...process.argv.slice(2)];
+const ruta = JSON.parse(fs.readFileSync(path.join(__dirname, 'ruta.json'), 'utf8'));
+for (const n of ruta) for (const t of n.temas) for (const e of t.ej || []) { delete e.umbral; delete e.alt; }
+
+// validar: jugadas legales, sin repetidos, los mates acaban en mate
+let puz = [], seen = new Set(), bad = 0;
+for (const f of files) for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
+  if (!l.trim()) continue; const p = JSON.parse(l);
+  const k = p.fen.split(' ').slice(0, 2).join(' '); if (seen.has(k)) { bad++; continue; }
+  try {
+    C.setFen(p.fen); if (G.inCheck(G.T === 'w' ? 'b' : 'w')) throw 0;
+    C.play(p.om); for (const u of p.sol) C.play(u);
+    if (p.th.some(t => /^mate\d/.test(t)) && !C.isMate()) throw 0;
+    if (p.sol.length % 2 === 0) throw 0;
+    seen.add(k); puz.push(p);
+  } catch (e) { bad++; }
+}
+// dificultad aproximada a escala humana (tipo de problema + profundidad que necesita Stockfish + longitud)
+const { rateOf, depthFromLegacy } = require('./rating');
+for (const p of puz) { const d = p.d || depthFromLegacy(p); p.r = rateOf(p.th, Math.ceil(p.sol.length / 2), d); }
+// equilibrar: los mates en 1 salen muchísimo; nos quedamos con un máximo
+const MAX_MATE1 = 50;
+let m1 = puz.filter(p => p.th.includes('mate1'));
+if (m1.length > MAX_MATE1) { m1.sort((a, b) => a.fen < b.fen ? -1 : 1); const keep = new Set(m1.filter((_, i) => i % Math.ceil(m1.length / MAX_MATE1) === 0)); puz = puz.filter(p => !p.th.includes('mate1') || keep.has(p)); }
+puz.sort((a, b) => a.r - b.r);
+const arr = puz.map(p => [p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1', p.om, p.sol.join(' '), p.r, p.th.join(' ')]);
+let s = fs.readFileSync(HTML, 'utf8');
+s = s.replace(/\/\*RUTA\*\/[\s\S]*?\/\*FINRUTA\*\//, '/*RUTA*/' + JSON.stringify(ruta) + '/*FINRUTA*/');
+s = s.replace(/\/\*PUZ\*\/[\s\S]*?\/\*FINPUZ\*\//, '/*PUZ*/' + JSON.stringify(arr) + '/*FINPUZ*/');
+fs.writeFileSync(HTML, s);
+const th = {}; for (const p of puz) for (const t of p.th) th[t] = (th[t] || 0) + 1;
+console.log(`${puz.length} desafíos (${bad} descartados)`, th);

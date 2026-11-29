@@ -21,7 +21,8 @@
   1. *Fundamentos* (hasta ~800): valor de las piezas, jaque, mate y ahogado, mates rápidos que hay que evitar, no dejar piezas colgadas, mate con dama y mate con torre.
   2. *Táctica básica* (800–1200): principios de apertura, horquilla, clavada, enfilada, ataque doble, ataque a la descubierta y mates en dos.
   3. *Cálculo y finales* (1200–1500): combinaciones (desviación, atracción y eliminar al defensor), regla del cuadrado, oposición, prácticas de coronar y de aguantar las tablas contra Stockfish, y repertorio de aperturas (Ruy López, Gambito de Dama, Gambito de Rey, Siciliana, Caro-Kann y Francesa).
-  4. *Estrategia* y 5. *Avanzado*: próximamente.
+  4. *Estrategia* (1500–1800): estructuras de peones (rotura para crear un peón pasado), casillas débiles y puestos avanzados (Sveshnikov), alfil bueno y malo (Francesa), columnas abiertas (Gambito de Dama con ataque de minorías), y las posiciones de Lucena y Philidor como prácticas contra Stockfish.
+  5. *Avanzado* (1800 en adelante): profilaxis, ventaja de espacio (Caro-Kann del avance e India de Rey), cuándo pasar a un final y preparación de aperturas (Najdorf, Ataque Inglés).
 - **Entrenador**: cada partida terminada contra la máquina se guarda.
   - **Análisis con Stockfish**: marca cada jugada como imprecisión, error o error grave (según cuánto baja la probabilidad de ganar, como Lichess), calcula la precisión de los dos bandos, dibuja la evolución de la ventaja y, en cada error, enseña con flechas tu jugada y la mejor.
   - **Tema de cada error**: pieza colgada, mate, horquilla, clavada, enfilada, descubierta, golpe táctico, apertura, final o medio juego.
@@ -29,7 +30,7 @@
   - **Repaso de errores**: las posiciones donde te equivocaste vuelven como ejercicios hasta que las resuelves.
   - **Elo estimado** con tus resultados (solo partidas terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel) y **nivel automático** opcional.
 - **Desafíos**: problemas tácticos con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
-- Las 13 lecciones guiadas de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) están ahora repartidas por la Ruta.
+- Hay 19 lecciones guiadas: las 13 de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) y 6 de planes estratégicos, repartidas por la Ruta.
 - El progreso se guarda en el navegador (`localStorage`).
 - Deshacer, jugar con blancas o negras, historial de jugadas en notación española (R, D, T, A, C) y modo claro u oscuro.
 - Funciona en el móvil.

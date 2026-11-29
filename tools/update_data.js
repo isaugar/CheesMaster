@@ -27,6 +27,10 @@ for (const p of puz) { const d = p.d || depthFromLegacy(p); p.r = rateOf(p.th, M
 const MAX_MATE1 = 50;
 let m1 = puz.filter(p => p.th.includes('mate1'));
 if (m1.length > MAX_MATE1) { m1.sort((a, b) => a.fen < b.fen ? -1 : 1); const keep = new Set(m1.filter((_, i) => i % Math.ceil(m1.length / MAX_MATE1) === 0)); puz = puz.filter(p => !p.th.includes('mate1') || keep.has(p)); }
+// las piezas colgadas también abundan: dejamos un máximo para que no dominen
+const MAX_COLGADA = 70;
+let cg = puz.filter(p => p.th.includes('colgada'));
+if (cg.length > MAX_COLGADA) { cg.sort((a, b) => a.fen < b.fen ? -1 : 1); const keep = new Set(cg.filter((_, i) => i % Math.ceil(cg.length / MAX_COLGADA) === 0)); puz = puz.filter(p => !p.th.includes('colgada') || keep.has(p)); }
 puz.sort((a, b) => a.r - b.r);
 const arr = puz.map(p => [p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1', p.om, p.sol.join(' '), p.r, p.th.join(' ')]);
 let s = fs.readFileSync(HTML, 'utf8');

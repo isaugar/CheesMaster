@@ -12,7 +12,7 @@ Math.random = rnd; // el ruido del motor propio también usa esta semilla
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const PLAYERS = process.env.FUERTES ? [{ k: 'mine', d: 3, ms: 400, noise: 35 }, { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }] : [
+const PLAYERS = process.env.FUERTES === '2' ? [{ k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }, { k: 'sf', elo: 2500 }, { k: 'mine', d: 3, ms: 500, noise: 30 }] : process.env.FUERTES ? [{ k: 'mine', d: 3, ms: 400, noise: 35 }, { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }] : [
   { k: 'mine', d: 1, ms: 200, noise: 260 }, { k: 'mine', d: 2, ms: 300, noise: 90 }, { k: 'mine', d: 3, ms: 400, noise: 35 },
   { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 },
 ];
@@ -92,12 +92,12 @@ function themes(sol, mateN) {
         const swing = bestS + prev.best;
         const sec = lines[1] ? score(lines[1]) : -1e9;
         const isMate = lines[0].mate > 0 && lines[0].mate <= 3;
-        const unique = isMate ? (lines[0].mate === 1 || !(lines[1] && lines[1].mate > 0)) : sec <= bestS - 220;
-        const skip = isMate && lines[0].mate === 1 && rnd() < 0.85;
-        if (!skip && !seen.has(prev.fen) && unique && (isMate || (bestS >= 200 && bestS < 2000 && swing >= 250 && prev.best > -400))) {
+        const unique = isMate ? (lines[0].mate === 1 || !(lines[1] && lines[1].mate > 0)) : sec <= bestS - 180;
+        const F2 = process.env.FUERTES === '2', skip = isMate && (lines[0].mate === 1 ? rnd() < (F2 ? 1 : 0.93) : rnd() < (F2 ? 0.6 : 0.5));
+        if (!skip && !seen.has(prev.fen) && unique && (isMate || (bestS >= 180 && bestS < 2500 && swing >= 150 && prev.best > -500))) {
           const p = await buildPuzzle(fen, lines, analyse);
           if (p) {
-            const rec = { fen: prev.fen, om: prev.move, sol: p.sol, r: p.r, th: p.th };
+            const rec = { fen: prev.fen, om: prev.move, sol: p.sol, r: p.r, d: p.d, th: p.th };
             seen.add(prev.fen); fs.appendFileSync(OUT, JSON.stringify(rec) + '\n'); found++; cool = 8;
           }
           C.setFen(fen);
@@ -141,7 +141,7 @@ async function buildPuzzle(fen, lines, analyse) {
     cur = await analyse(C.getFen(), 2);
     if (!cur.length) return null;
     const b = score(cur[0]), s2 = cur[1] ? score(cur[1]) : -1e9;
-    const uniq = mateN ? (cur[0].mate === 1 || !(cur[1] && cur[1].mate > 0)) : s2 <= b - 250;
+    const uniq = mateN ? (cur[0].mate === 1 || !(cur[1] && cur[1].mate > 0)) : s2 <= b - 180;
     if (!uniq || (mateN && !(cur[0].mate > 0))) return null;
   }
   if (!mateN) {

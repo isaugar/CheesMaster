@@ -12,16 +12,22 @@
 ## Qué tiene
 
 - **Partidas contra la máquina** con todas las reglas: enroque, captura al paso, coronación, jaque mate, rey ahogado, triple repetición, regla de los 50 movimientos y material insuficiente.
-- **Niveles por Elo**, de 600 a 3190:
+- **Niveles por Elo**, de 400 a 3190:
   - Desde **1320** juega **Stockfish 19** con su limitador oficial de fuerza (`UCI_LimitStrength` / `UCI_Elo`).
-  - Por debajo de 1320 (600, 900 y 1100) juega un motor propio más sencillo; ese Elo es aproximado.
+  - Por debajo (400, 600, 800, 1000 y 1150) juega un rival «humano»: a veces mueve sin pensar y, en los niveles más bajos, ni siquiera ve tu respuesta, así que deja piezas colgadas como un principiante. Los niveles están calibrados jugando partidas entre ellos y contra Stockfish 1320 (`tools/calibrar_niveles.js`): hay unos 150–220 puntos entre uno y el siguiente. Aun así, el Elo es aproximado.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque.
 - **Barra de evaluación**: quién va ganando y por cuánto.
 - **Ruta**: qué aprender y en qué orden para subir de Elo, en cinco niveles. Cada nivel tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina) y un **examen** en dos partes: resolver problemas a la primera y ganar una partida a la máquina con el Elo del nivel.
   1. *Fundamentos* (hasta ~800): valor de las piezas, jaque, mate y ahogado, mates rápidos que hay que evitar, no dejar piezas colgadas, mate con dama y mate con torre.
   2. *Táctica básica* (800–1200): principios de apertura, horquilla, clavada, enfilada, ataque doble, ataque a la descubierta y mates en dos.
-  3. *Cálculo y finales* (1200–1500): repertorio de aperturas (Ruy López, Gambito de Dama, Gambito de Rey, Siciliana, Caro-Kann y Francesa); combinaciones y finales de peones, próximamente.
+  3. *Cálculo y finales* (1200–1500): combinaciones (desviación, atracción y eliminar al defensor), regla del cuadrado, oposición, prácticas de coronar y de aguantar las tablas contra Stockfish, y repertorio de aperturas (Ruy López, Gambito de Dama, Gambito de Rey, Siciliana, Caro-Kann y Francesa).
   4. *Estrategia* y 5. *Avanzado*: próximamente.
+- **Entrenador**: cada partida terminada contra la máquina se guarda.
+  - **Análisis con Stockfish**: marca cada jugada como imprecisión, error o error grave (según cuánto baja la probabilidad de ganar, como Lichess), calcula la precisión de los dos bandos, dibuja la evolución de la ventaja y, en cada error, enseña con flechas tu jugada y la mejor.
+  - **Tema de cada error**: pieza colgada, mate, horquilla, clavada, enfilada, descubierta, golpe táctico, apertura, final o medio juego.
+  - **Puntos débiles y plan**: con tus últimas 10 partidas analizadas te propone el tema de la Ruta y los desafíos que más te ayudan.
+  - **Repaso de errores**: las posiciones donde te equivocaste vuelven como ejercicios hasta que las resuelves.
+  - **Elo estimado** con tus resultados (solo partidas terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel) y **nivel automático** opcional.
 - **Desafíos**: problemas tácticos con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
 - Las 13 lecciones guiadas de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) están ahora repartidas por la Ruta.
 - El progreso se guarda en el navegador (`localStorage`).

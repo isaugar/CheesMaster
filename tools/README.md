@@ -15,7 +15,9 @@ node ../tests/engine.test.js       # y comprueba que todo sigue siendo correcto
 | --- | --- |
 | `ruta_src.js` | Niveles 1 y 2 de la Ruta, escritos a mano: temas, ejercicios, prácticas y exámenes. |
 | `verify_ruta.js` | Analiza cada ejercicio con Stockfish (MultiPV), completa la solución con las respuestas del rival y anota las jugadas aceptadas. Avisa si una posición es ilegal, si la solución no gana o si hay otra jugada casi igual de buena. |
+| `calibrar_niveles.js` | Juega partidas entre los niveles «humanos» y contra Stockfish limitado para comprobar que la escala de Elo es coherente. |
 | `gen_puzzles.js` | Genera desafíos jugando partidas entre jugadores imperfectos y buscando posiciones con una sola jugada ganadora. |
+| `rating.js` | Fórmula de dificultad de los desafíos. |
 | `update_data.js` | Valida los desafíos, equilibra los temas y los escribe en `index.html`. |
 | `puzzles.jsonl` | Los desafíos generados, uno por línea. |
 | `sf.js`, `chess.js` | Envoltorio de Stockfish (UCI) y acceso al motor de reglas de la propia página. |

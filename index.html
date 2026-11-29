@@ -102,6 +102,19 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .hist{display:flex;flex-wrap:wrap;gap:6px}.hist span{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;background:var(--bg)}.hist .y{color:var(--acc2)}.hist .n{color:#d0453a}
 .prow2{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.prow2 b{white-space:nowrap}
 .llist.sm{margin:4px 0 0}.sub{font-size:14px;color:var(--mut);margin:0}
+.tabs{max-width:560px}@media(max-width:420px){.tabs button{font-size:13px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.two div{background:var(--bg);border-radius:12px;padding:12px}.two b{display:block;font:800 30px/1.1 Archivo,Inter,sans-serif;color:var(--acc2)}.two span{font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}.bar i{display:block;height:10px;border-radius:5px;background:#d0453a;opacity:.85}.bar b{text-align:right}
+.tick.r-w{background:var(--acc)!important;color:#fff!important}.tick.r-l{background:#d0453a!important;color:#fff!important}
+.graph{display:block;width:100%;height:84px;border-radius:8px;cursor:pointer;margin:4px 0}
+.nav{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px}.nav .btn{padding:0 12px}
+.rv{display:flex;flex-wrap:wrap;gap:2px 10px;max-height:220px;overflow-y:auto;font-variant-numeric:tabular-nums}
+.mrow{display:inline-flex;align-items:center;gap:2px}.mrow i{font-style:normal;color:var(--mut);font-size:13px;min-width:2.2em}
+.mv{border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:32px}
+.mv.on{background:var(--acc);color:#fff}.c-grave{color:#d0453a}.c-error{color:#e07b1a}.c-impre{color:light-dark(#a07c00,#e3c04a)}.c-mejor{color:var(--acc2)}
+.mv.on.c-grave,.mv.on.c-error,.mv.on.c-impre,.mv.on.c-mejor{color:#fff}
+b.best{color:var(--acc2)}
+.endb .lact{flex:0 0 auto}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:8px}.brand h1{margin:0}
 .logo{width:clamp(64px,12vw,88px);height:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
 .tag{margin:2px 0 0;font:500 16px/1.3 Archivo,Inter,sans-serif;color:var(--mut)}
@@ -140,10 +153,11 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
   <header class="hd">
     <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" class="logo"><ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/><path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/><path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/></g><g fill="#d68a14"><ellipse cx="34" cy="86" rx="7" ry="6"/><ellipse cx="62" cy="91" rx="5" ry="4.5"/><ellipse cx="83" cy="80" rx="8" ry="7"/><path d="M44 100 a6 5 0 0 1 12 0 Z"/><ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/></g><g fill="#fff" opacity=".35"><path d="M20 69 L78 44 L84 47 L26 72 Z"/></g><ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/><g transform="rotate(-9 66 34)"><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round"><path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/><rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/></g><path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/><g stroke="#3b2415" stroke-width="3"><circle cx="39" cy="18" r="4" fill="#ffbf1f"/><circle cx="93" cy="18" r="4" fill="#ffbf1f"/><path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="49" r="3" fill="#e0392b"/><circle cx="66" cy="49" r="3.4" fill="#2f6fed"/><circle cx="78" cy="49" r="3" fill="#e0392b"/></g></g></svg><div><h1>Cheesmaster</h1><p class="tag">Ajedrez: juega y aprende</p></div></div>
     <p id="status" class="status">Te toca mover.</p>
-    <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button></div>
+    <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button><button data-m="coach">Entrenador</button></div>
   </header>
   <section class="play">
     <div id="rmap" class="rmap" hidden></div>
+    <div id="coach" class="rmap" hidden></div>
     <div id="boardWrap" class="bw">
     <div class="evalrow" id="evalrow"><span>Tú</span><div class="evalbar" id="ebar"><i id="efill"></i></div><span>Máquina</span><b id="etxt">0,0</b></div>
     <div class="frame"><div class="board" id="board"></div></div>
@@ -159,15 +173,21 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
   <aside class="side">
     <div class="card" id="cardRuta" hidden></div>
     <div class="card" id="cardReto" hidden></div>
+    <div class="card" id="cardCoach" hidden>
+      <h2>Cómo funciona</h2>
+      <p class="note">Cada partida que terminas contra la máquina se guarda aquí. Al analizarla, Stockfish revisa todas tus jugadas: las marca como imprecisión, error o error grave, calcula tu precisión y detecta de qué tema era cada error.</p>
+      <p class="note" style="margin-top:8px">Con eso ves tus puntos débiles y un plan con los temas de la Ruta y los desafíos que más te ayudan. Las posiciones donde te equivocaste pasan a tu lista de errores para repasarlas.</p>
+    </div>
     <div class="card" id="cardPlay">
       <h2>Partida</h2>
       <p class="lab">Nivel de la máquina</p>
       <div class="elo"><b id="eloN">1500</b><span id="eloL">Jugador de club</span></div>
       <input type="range" class="rng" id="eloR" min="0" max="11" step="1" aria-label="Elo de la máquina">
-      <div class="ticks"><span>600 · principiante</span><span>3190 · máximo</span></div>
+      <div class="ticks"><span>400 · principiante</span><span>3190 · máximo</span></div>
       <p class="lab">Juegas con</p>
       <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
       <p class="note warn" id="examNote" hidden></p>
+      <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
       <p class="note" id="engNote">Cargando Stockfish 19…</p>
       <p class="note" style="margin-top:8px">Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.</p>
     </div>
@@ -299,6 +319,19 @@ function root(maxD,ms,noise){
     if(stopS||Math.abs(cs)>MATE-1000)break}
   if(noise&&last){var ok=last.filter(function(x){return x[1]>=bestS-noise});var pick=ok[Math.floor(Math.random()*ok.length)];best=pick[0];bestS=pick[1]}
   return {f:best.f,t:best.t,pr:best.pr||'',s:bestS,d:depth}}
+// Jugador «humano» para los niveles bajos: a veces juega una jugada natural sin pensar
+// y, si no calcula (d=0), solo mira una jugada: no ve la respuesta del rival.
+function rootHuman(o){
+  var L=legal(),i,m,v,best=null,bs=-1e9;if(!L.length)return null;
+  if(Math.random()<o.blunder){var W=[],tot=0;
+    for(i=0;i<L.length;i++){m=L[i];make(m);var w=1+(m.c?2:0)+(inCheck(T)?1:0);unmake(m);W.push(w);tot+=w}
+    var x=Math.random()*tot;for(i=0;i<L.length-1;i++){x-=W[i];if(x<=0)break}
+    m=L[i];return {f:m.f,t:m.t,pr:m.pr||'',s:0,d:0,h:1}}
+  if(o.d>0){var r=root(o.d,o.ms,o.noise);if(r)r.h=1;return r}
+  for(i=0;i<L.length;i++){m=L[i];make(m);
+    if(!legal().length)v=inCheck(T)?(Math.random()<o.seeMate?MATE:0):-50;else v=-evaluate()+(Math.random()-.5)*2*o.noise;
+    unmake(m);if(v>bs){bs=v;best=m}}
+  return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
 <script>
@@ -306,8 +339,11 @@ function root(maxD,ms,noise){
 const $=id=>document.getElementById(id);
 const SP={n:'C',b:'A',r:'T',q:'D',k:'R'};
 const NAME={k:'rey',q:'dama',r:'torre',b:'alfil',n:'caballo',p:'peón'};
-const PROF=[{elo:600,lab:'Principiante',d:1,ms:300,noise:260},{elo:900,lab:'Novato',d:2,ms:400,noise:90},{elo:1100,lab:'Aficionado',d:3,ms:700,noise:35},
- {elo:1320,lab:'Aficionado avanzado',sf:1},{elo:1500,lab:'Jugador de club',sf:1},{elo:1700,lab:'Club fuerte',sf:1},{elo:1900,lab:'Experto',sf:1},{elo:2100,lab:'Candidato a maestro',sf:1},
+// Por debajo de 1320: jugador «humano» (rootHuman). blunder = probabilidad de jugar sin pensar.
+// Calibrado con tools/calibrar_niveles.js (partidas entre niveles y contra Stockfish 1320).
+const PROF=[{elo:400,lab:'Principiante absoluto',h:1,blunder:.30,d:0,noise:100,seeMate:.5,ms:300},{elo:600,lab:'Principiante',h:1,blunder:.14,d:1,noise:140,ms:300},
+ {elo:800,lab:'Novato',h:1,blunder:.10,d:2,noise:120,ms:400},{elo:1000,lab:'Aficionado',h:1,blunder:.07,d:2,noise:80,ms:500},{elo:1150,lab:'Aficionado avanzado',h:1,blunder:.07,d:3,noise:78,ms:700},
+ {elo:1320,lab:'Jugador de club',sf:1},{elo:1500,lab:'Jugador de club fuerte',sf:1},{elo:1700,lab:'Experto de club',sf:1},{elo:1900,lab:'Experto',sf:1},{elo:2100,lab:'Candidato a maestro',sf:1},
  {elo:2300,lab:'Maestro FIDE',sf:1},{elo:2500,lab:'Gran maestro',sf:1},{elo:2800,lab:'Campeón del mundo',sf:1},{elo:3190,lab:'Stockfish sin límite',sf:1}];
 const FALLBACK={d:40,ms:1800,noise:0};
 /*LES*/const LES=[
@@ -351,14 +387,9 @@ end:'Busca siempre casillas desde las que tu caballo ataque a dos piezas valiosa
 ['a4b5','El alfil clava el caballo contra el rey: ya no puede moverse.'],['e8e7','Las negras apartan el rey, pero es demasiado tarde.'],['d5c6','Te comes el caballo con el peón.']],
 end:'Una clavada contra el rey es absoluta: la pieza clavada no puede moverse. Ataca a esa pieza con algo más barato, como un peón.'}
 ];/*END*/
-const RUTA=/*RUTA*/[{"n":1,"t":"Fundamentos","rango":"hasta ~800","intro":"Lo imprescindible: cuánto vale cada pieza, cómo se gana una partida y el hábito que más partidas salva: no dejar piezas colgadas.","temas":[{"id":"valor","t":"El valor de las piezas","tipo":"ej","intro":"Peón 1 · Caballo 3 · Alfil 3 · Torre 5 · Dama 9. El rey no tiene precio: si lo pierdes, pierdes la partida. Cuando puedas capturar, elige casi siempre la pieza que más vale.","ej":[{"fen":"6k1/8/3bpr2/8/4N3/8/5PPP/6K1 w - - 0 1","q":"Tu caballo puede comerse el alfil o la torre. ¿Cuál vale más?","exp":"La torre vale 5 y el alfil 3. Además, ¡le das jaque al rey!","sol":["e4f6"],"acc":[["e4f6"]],"side":"w"},{"fen":"4k3/8/8/3r1n2/4P3/8/8/4K3 w - - 0 1","q":"Tu peón puede comerse una torre o un caballo. Elige bien.","exp":"Un peón que se come una torre es un negocio redondo: ganas 5 puntos.","sol":["e4d5"],"acc":[["e4d5"]],"side":"w"},{"fen":"6k1/8/8/4n3/8/3Q1R2/8/6K1 b - - 0 1","q":"Juegas con negras. Tu caballo puede comerse la dama o la torre.","exp":"Aunque luego te recuperen el caballo, cambias 3 puntos por 9.","sol":["e5d3"],"acc":[["e5d3"]],"side":"b"}],"end":"Cuenta siempre: antes de capturar, suma lo que ganas y resta lo que puedes perder."},{"id":"mates1","t":"Jaque, mate y ahogado","tipo":"ej","intro":"Jaque: el rey está atacado. Jaque mate: está atacado y no tiene escapatoria; se acaba la partida. Ahogado: no está en jaque pero no puede mover nada; ¡son tablas!","ej":[{"fen":"7k/8/6K1/8/8/8/Q7/8 w - - 0 1","q":"Da jaque mate en una jugada.","exp":"Tu rey le quita las casillas de escape y la dama da el golpe final.","mate":1,"sol":["a2a8"],"acc":[["a2a8"]],"side":"w"},{"fen":"6k1/8/6K1/8/8/8/8/R7 w - - 0 1","q":"Da jaque mate con la torre.","exp":"Mate en la última fila: la torre ataca toda la fila y tu rey vigila las casillas de delante.","mate":1,"sol":["a1a8"],"acc":[["a1a8"]],"side":"w"},{"fen":"7k/5K2/8/8/8/8/8/6Q1 w - - 0 1","q":"Da mate en una. ¡Ojo! Hay una jugada que parece buena y es ahogado.","exp":"Si juegas Dg6, el rey negro no puede moverse pero tampoco está en jaque: tablas. Hay que dar jaque.","mate":1,"sol":["g1g7"],"acc":[["g1g7","g1h1","g1g8","g1h2"]],"side":"w"},{"fen":"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1","q":"El rey negro está rodeado por sus propias piezas. Dale mate.","exp":"¡El mate de la coz! El caballo salta por encima y el rey no tiene adónde ir.","mate":1,"sol":["g5f7"],"acc":[["g5f7"]],"side":"w"}],"end":"Antes de dar mate, comprueba que es jaque. Si el rival no puede moverse y no está en jaque, es ahogado."},{"id":"rapidos","t":"Mates rápidos que debes evitar","tipo":"lecciones","les":["Mate del Pastor","Mate del Loco"],"intro":"Dos mates que caen en cuanto empieza la partida. Apréndelos para no caer en ellos y para castigar a quien se descuide."},{"id":"colgadas","t":"No dejes piezas colgadas","tipo":"ej","intro":"Una pieza «colgada» es una pieza atacada y sin defensa. Es el error que más partidas decide hasta los 1200 de Elo. Antes de mover, pregúntate siempre: ¿qué me está atacando el rival?","ej":[{"fen":"4k3/5ppp/8/3p4/4N3/8/5PPP/6K1 w - - 0 1","q":"El peón negro ataca tu caballo. Ponlo a salvo.","exp":"Cualquier casilla segura vale. Cuidado con f6: allí te lo come el peón de g7.","sol":["e4c3"],"acc":[["e4c3","e4d2","e4g5","e4g3","e4c5","e4d6"]],"side":"w"},{"fen":"4k3/8/8/2b5/8/8/8/2R1K3 w - - 0 1","q":"El rival ha dejado una pieza sin defender. Aprovéchalo.","exp":"El alfil no tenía ninguna defensa: 3 puntos gratis.","sol":["c1c5"],"acc":[["c1c5"]],"side":"w"},{"fen":"4k3/8/2n5/8/3Q4/8/8/4K3 w - - 0 1","q":"El caballo negro ataca tu dama. ¡Sálvala!","exp":"La dama es tu pieza más valiosa: muévela a una casilla donde nadie la ataque.","sol":["d4b6"],"acc":[["d4b6","d4d3","d4e3","d4f2","d4g4","d4g1","d4h4","d4c3","d4h8","d4a1","d4d1","d4b2","d4d6","d4e4","d4c4","d4g7","d4c5","d4f6","d4d5","d4d2","d4a4","d4f4"]],"side":"w"}],"end":"El hábito clave: antes de cada jugada, mira qué atacan las piezas del rival."},{"id":"kq","t":"Mate con dama y rey","tipo":"practica","fen":"8/8/8/4k3/8/8/8/3QK3 w - - 0 1","max":15,"intro":"Rey y dama contra el rey solo: tienes que saber ganarlo siempre. Usa la dama para encerrar al rey enemigo poco a poco y acerca tu rey para ayudar. Cuidado con el ahogado: deja siempre al rey rival alguna casilla hasta el golpe final.","end":"¡Bien hecho! Recuerda: la dama encierra, el rey ayuda."},{"id":"kr","t":"Mate con torre y rey","tipo":"practica","fen":"8/8/8/4k3/8/8/8/R3K3 w - - 0 1","max":30,"intro":"Más difícil que con la dama. La torre corta al rey en una fila o columna y tu rey se pone enfrente del rival (la «oposición»). Entonces, jaque con la torre y el rey enemigo retrocede una fila. Repite hasta llegar al borde.","end":"Ya sabes dar mate con torre: en tus partidas, cambiar piezas cuando tienes una torre de más es una buena idea."}],"examen":{"min":6,"de":8,"rango":[500,800],"temas":["mate1","colgada","material"],"partida":0}},{"n":2,"t":"Táctica básica","rango":"800–1200","intro":"La táctica decide la mayoría de las partidas: golpes que ganan material o dan mate. Aprende a reconocer los patrones y a abrir bien la partida.","temas":[{"id":"apertura","t":"Principios de apertura","tipo":"lecciones","les":["Apertura Italiana"],"intro":"Cuatro reglas para empezar bien: 1) ocupa el centro con peones, 2) saca caballos y alfiles, 3) enroca pronto, 4) no saques la dama al principio ni muevas la misma pieza dos veces sin motivo. La Italiana las cumple todas."},{"id":"horquilla","t":"La horquilla","tipo":"ej","lecciones":["La horquilla"],"tema":"horquilla","intro":"Una pieza ataca dos a la vez y el rival solo puede salvar una. El caballo es el gran especialista, pero los peones y la dama también la hacen.","ej":[{"fen":"6k1/3q1p1p/8/8/4N3/8/5PPP/6K1 w - - 0 1","q":"Busca una casilla desde la que tu caballo ataque al rey y a la dama.","exp":"Jaque y ataque a la dama: el rey se aparta y la dama cae.","sol":["e4f6"],"acc":[["e4f6"]],"side":"w"},{"fen":"4k3/pp4pp/2n1n3/8/3P4/8/PP4PP/4K2R w K - 0 1","q":"Un peón también hace horquillas. ¡Ataca a los dos caballos!","exp":"El peón vale 1 y ataca dos piezas de 3: una de ellas cae seguro.","sol":["d4d5"],"acc":[["d4d5"]],"side":"w"},{"fen":"2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1","q":"Gana la torre con una horquilla del caballo.","exp":"Jaque al rey y ataque a la torre a la vez.","sol":["d5e7"],"acc":[["d5e7"]],"side":"w"}],"end":"Busca casillas desde las que tus piezas ataquen dos objetivos valiosos, sobre todo si uno es el rey."},{"id":"clavada","t":"La clavada","tipo":"ej","lecciones":["La clavada"],"tema":"clavada","intro":"Una pieza clavada no puede moverse porque dejaría al descubierto otra más valiosa detrás. Si detrás está el rey, la clavada es absoluta: está prohibido moverla.","ej":[{"fen":"r3k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/R3K3 w Qq - 0 1","q":"El caballo está clavado contra el rey. Atácalo con algo barato.","exp":"El caballo no puede huir: el peón lo gana. Llevar la torre a c1 para presionarlo también es buena idea.","sol":["d4d5"],"acc":[["d4d5","a1c1"]],"side":"w"},{"fen":"4k3/3q1ppp/8/8/P7/8/5PPP/4KB2 w - - 0 1","q":"Clava la dama contra el rey.","exp":"La dama no puede apartarse: el rival tendrá que darla a cambio de tu alfil.","sol":["f1b5"],"acc":[["f1b5"]],"side":"w"}],"end":"Cuando veas una clavada, ataca a la pieza clavada con más fuerza de la que tiene para defenderse."},{"id":"enfilada","t":"La enfilada","tipo":"ej","tema":"enfilada","intro":"Es una clavada al revés: atacas a una pieza valiosa que, al apartarse, deja expuesta la que tiene detrás.","ej":[{"fen":"1q6/8/8/1k6/8/8/8/R5K1 w - - 0 1","q":"El rey y la dama negros están en la misma columna. Aprovéchalo.","exp":"Jaque: el rey tiene que apartarse y la dama queda indefensa.","sol":["a1b1"],"acc":[["a1b1"]],"side":"w"},{"fen":"8/5ppp/6q1/8/4k3/8/5PPP/R2B2K1 w - - 0 1","q":"El rey y la dama negros están en la misma diagonal. ¡Aprovéchalo con el alfil!","exp":"Jaque con el alfil: el rey se aparta y la dama queda a tiro.","sol":["d1c2"],"acc":[["d1c2"]],"side":"w"}],"end":"Busca piezas del rival alineadas en una fila, columna o diagonal, con la más valiosa delante."},{"id":"doble","t":"El ataque doble","tipo":"ej","tema":"material","intro":"La dama es la reina del ataque doble: se mueve en todas direcciones y puede amenazar dos piezas sueltas a la vez.","ej":[{"fen":"1r2k3/7p/8/2n3b1/8/8/6PP/Q5K1 w - - 0 1","q":"Con un solo movimiento de la dama, da jaque y ataca otra pieza a la vez.","exp":"El rey tiene que salir del jaque y la pieza atacada cae.","sol":["a1h8"],"acc":[["a1h8","a1e5"]],"side":"w"},{"fen":"r5k1/6pp/8/8/8/8/6PP/3Q2K1 w - - 0 1","q":"Da jaque y ataca la torre a la vez.","exp":"El rey tiene que salir del jaque y la torre se queda sola.","sol":["d1d5"],"acc":[["d1d5"]],"side":"w"}],"end":"Las piezas sin defender son blancos perfectos para un ataque doble."},{"id":"descubierta","t":"El ataque a la descubierta","tipo":"ej","tema":"descubierta","intro":"Al mover una pieza, destapas el ataque de otra que estaba detrás. Si la que se mueve también ataca algo (o da jaque), el rival no puede atender a las dos amenazas.","ej":[{"fen":"3k3q/5p1p/8/8/3N4/8/5PPP/B5K1 w - - 0 1","q":"Tu alfil apunta a la dama, pero el caballo está en medio. Muévelo dando jaque.","exp":"Jaque del caballo y, a la vez, el alfil ataca la dama: ¡la ganas!","sol":["d4c6"],"acc":[["d4c6","d4e6"]],"side":"w"},{"fen":"4k3/7q/8/8/4B3/8/8/4RK2 w - - 0 1","q":"Tu torre apunta al rey a través de tu alfil. ¿Adónde va el alfil?","exp":"Jaque a la descubierta de la torre y el alfil se come la dama.","sol":["e4h7"],"acc":[["e4h7","e4g6"]],"side":"w"}],"end":"Las descubiertas son de las armas más potentes: busca tus piezas de largo alcance tapadas por otras tuyas."},{"id":"mates2","t":"Mates en dos","tipo":"ej","lecciones":["Mate del pasillo","Mate de Legal"],"tema":"mate2","intro":"Muchos mates necesitan una jugada de preparación: un sacrificio, cortar al rey o desviar a un defensor.","ej":[{"fen":"1r4k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1","q":"Mate en dos. Pista: el rey está encerrado tras sus peones.","exp":"Sacrificas una torre para atraer a la torre negra y la otra da mate en la última fila.","mate":2,"sol":["d2d8","b8d8","d1d8"],"acc":[["d2d8"],["d1d8"]],"side":"w"},{"fen":"4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1","q":"Mate en dos con las dos torres (la «escalera»).","exp":"Una torre corta la séptima fila y la otra da mate en la octava.","mate":2,"sol":["a2a7","e8f8","b1b8"],"acc":[["a2a7","b1b7"],["b1b8"]],"side":"w"},{"fen":"5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 0 1","q":"Mate en dos. Pista: el rey está muy apretado.","exp":"¡El mate de Philidor! Ofreces la dama para que la torre tape la última salida y el caballo da mate.","mate":2,"sol":["d5g8","f8g8","h6f7"],"acc":[["d5g8"],["h6f7"]],"side":"w"}],"end":"Si el rey rival tiene pocas casillas, busca jaques aunque cuesten material."}],"examen":{"min":8,"de":10,"rango":[800,1250],"temas":["horquilla","clavada","enfilada","descubierta","mate2","material","mate1","sacrificio"],"partida":2}}]/*FINRUTA*/;
+const RUTA=/*RUTA*/[{"n":1,"t":"Fundamentos","rango":"hasta ~800","intro":"Lo imprescindible: cuánto vale cada pieza, cómo se gana una partida y el hábito que más partidas salva: no dejar piezas colgadas.","temas":[{"id":"valor","t":"El valor de las piezas","tipo":"ej","intro":"Peón 1 · Caballo 3 · Alfil 3 · Torre 5 · Dama 9. El rey no tiene precio: si lo pierdes, pierdes la partida. Cuando puedas capturar, elige casi siempre la pieza que más vale.","ej":[{"fen":"6k1/8/3bpr2/8/4N3/8/5PPP/6K1 w - - 0 1","q":"Tu caballo puede comerse el alfil o la torre. ¿Cuál vale más?","exp":"La torre vale 5 y el alfil 3. Además, ¡le das jaque al rey!","sol":["e4f6"],"acc":[["e4f6"]],"side":"w"},{"fen":"4k3/8/8/3r1n2/4P3/8/8/4K3 w - - 0 1","q":"Tu peón puede comerse una torre o un caballo. Elige bien.","exp":"Un peón que se come una torre es un negocio redondo: ganas 5 puntos.","sol":["e4d5"],"acc":[["e4d5"]],"side":"w"},{"fen":"6k1/8/8/4n3/8/3Q1R2/8/6K1 b - - 0 1","q":"Juegas con negras. Tu caballo puede comerse la dama o la torre.","exp":"Aunque luego te recuperen el caballo, cambias 3 puntos por 9.","sol":["e5d3"],"acc":[["e5d3"]],"side":"b"}],"end":"Cuenta siempre: antes de capturar, suma lo que ganas y resta lo que puedes perder."},{"id":"mates1","t":"Jaque, mate y ahogado","tipo":"ej","intro":"Jaque: el rey está atacado. Jaque mate: está atacado y no tiene escapatoria; se acaba la partida. Ahogado: no está en jaque pero no puede mover nada; ¡son tablas!","ej":[{"fen":"7k/8/6K1/8/8/8/Q7/8 w - - 0 1","q":"Da jaque mate en una jugada.","exp":"Tu rey le quita las casillas de escape y la dama da el golpe final.","mate":1,"sol":["a2a8"],"acc":[["a2a8"]],"side":"w"},{"fen":"6k1/8/6K1/8/8/8/8/R7 w - - 0 1","q":"Da jaque mate con la torre.","exp":"Mate en la última fila: la torre ataca toda la fila y tu rey vigila las casillas de delante.","mate":1,"sol":["a1a8"],"acc":[["a1a8"]],"side":"w"},{"fen":"7k/5K2/8/8/8/8/8/6Q1 w - - 0 1","q":"Da mate en una. ¡Ojo! Hay una jugada que parece buena y es ahogado.","exp":"Si juegas Dg6, el rey negro no puede moverse pero tampoco está en jaque: tablas. Hay que dar jaque.","mate":1,"sol":["g1g7"],"acc":[["g1g7","g1h1","g1g8","g1h2"]],"side":"w"},{"fen":"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1","q":"El rey negro está rodeado por sus propias piezas. Dale mate.","exp":"¡El mate de la coz! El caballo salta por encima y el rey no tiene adónde ir.","mate":1,"sol":["g5f7"],"acc":[["g5f7"]],"side":"w"}],"end":"Antes de dar mate, comprueba que es jaque. Si el rival no puede moverse y no está en jaque, es ahogado."},{"id":"rapidos","t":"Mates rápidos que debes evitar","tipo":"lecciones","les":["Mate del Pastor","Mate del Loco"],"intro":"Dos mates que caen en cuanto empieza la partida. Apréndelos para no caer en ellos y para castigar a quien se descuide."},{"id":"colgadas","t":"No dejes piezas colgadas","tipo":"ej","intro":"Una pieza «colgada» es una pieza atacada y sin defensa. Es el error que más partidas decide hasta los 1200 de Elo. Antes de mover, pregúntate siempre: ¿qué me está atacando el rival?","ej":[{"fen":"4k3/5ppp/8/3p4/4N3/8/5PPP/6K1 w - - 0 1","q":"El peón negro ataca tu caballo. Ponlo a salvo.","exp":"Cualquier casilla segura vale. Cuidado con f6: allí te lo come el peón de g7.","sol":["e4c3"],"acc":[["e4c3","e4d2","e4g5","e4g3","e4c5","e4d6"]],"side":"w"},{"fen":"4k3/8/8/2b5/8/8/8/2R1K3 w - - 0 1","q":"El rival ha dejado una pieza sin defender. Aprovéchalo.","exp":"El alfil no tenía ninguna defensa: 3 puntos gratis.","sol":["c1c5"],"acc":[["c1c5"]],"side":"w"},{"fen":"4k3/8/2n5/8/3Q4/8/8/4K3 w - - 0 1","q":"El caballo negro ataca tu dama. ¡Sálvala!","exp":"La dama es tu pieza más valiosa: muévela a una casilla donde nadie la ataque.","sol":["d4b6"],"acc":[["d4b6","d4d3","d4e3","d4f2","d4g4","d4g1","d4h4","d4c3","d4h8","d4a1","d4d1","d4b2","d4d6","d4e4","d4c4","d4g7","d4c5","d4f6","d4d5","d4d2","d4a4","d4f4"]],"side":"w"}],"end":"El hábito clave: antes de cada jugada, mira qué atacan las piezas del rival."},{"id":"kq","t":"Mate con dama y rey","tipo":"practica","fen":"8/8/8/4k3/8/8/8/3QK3 w - - 0 1","max":15,"intro":"Rey y dama contra el rey solo: tienes que saber ganarlo siempre. Usa la dama para encerrar al rey enemigo poco a poco y acerca tu rey para ayudar. Cuidado con el ahogado: deja siempre al rey rival alguna casilla hasta el golpe final.","end":"¡Bien hecho! Recuerda: la dama encierra, el rey ayuda."},{"id":"kr","t":"Mate con torre y rey","tipo":"practica","fen":"8/8/8/4k3/8/8/8/R3K3 w - - 0 1","max":30,"intro":"Más difícil que con la dama. La torre corta al rey en una fila o columna y tu rey se pone enfrente del rival (la «oposición»). Entonces, jaque con la torre y el rey enemigo retrocede una fila. Repite hasta llegar al borde.","end":"Ya sabes dar mate con torre: en tus partidas, cambiar piezas cuando tienes una torre de más es una buena idea."}],"examen":{"min":6,"de":8,"rango":[500,800],"temas":["mate1","colgada","material"],"elo":600}},{"n":2,"t":"Táctica básica","rango":"800–1200","intro":"La táctica decide la mayoría de las partidas: golpes que ganan material o dan mate. Aprende a reconocer los patrones y a abrir bien la partida.","temas":[{"id":"apertura","t":"Principios de apertura","tipo":"lecciones","les":["Apertura Italiana"],"intro":"Cuatro reglas para empezar bien: 1) ocupa el centro con peones, 2) saca caballos y alfiles, 3) enroca pronto, 4) no saques la dama al principio ni muevas la misma pieza dos veces sin motivo. La Italiana las cumple todas."},{"id":"horquilla","t":"La horquilla","tipo":"ej","lecciones":["La horquilla"],"tema":"horquilla","intro":"Una pieza ataca dos a la vez y el rival solo puede salvar una. El caballo es el gran especialista, pero los peones y la dama también la hacen.","ej":[{"fen":"6k1/3q1p1p/8/8/4N3/8/5PPP/6K1 w - - 0 1","q":"Busca una casilla desde la que tu caballo ataque al rey y a la dama.","exp":"Jaque y ataque a la dama: el rey se aparta y la dama cae.","sol":["e4f6"],"acc":[["e4f6"]],"side":"w"},{"fen":"4k3/pp4pp/2n1n3/8/3P4/8/PP4PP/4K2R w K - 0 1","q":"Un peón también hace horquillas. ¡Ataca a los dos caballos!","exp":"El peón vale 1 y ataca dos piezas de 3: una de ellas cae seguro.","sol":["d4d5"],"acc":[["d4d5"]],"side":"w"},{"fen":"2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1","q":"Gana la torre con una horquilla del caballo.","exp":"Jaque al rey y ataque a la torre a la vez.","sol":["d5e7"],"acc":[["d5e7"]],"side":"w"}],"end":"Busca casillas desde las que tus piezas ataquen dos objetivos valiosos, sobre todo si uno es el rey."},{"id":"clavada","t":"La clavada","tipo":"ej","lecciones":["La clavada"],"tema":"clavada","intro":"Una pieza clavada no puede moverse porque dejaría al descubierto otra más valiosa detrás. Si detrás está el rey, la clavada es absoluta: está prohibido moverla.","ej":[{"fen":"r3k3/pp3ppp/2n5/1B6/3P4/8/PP3PPP/R3K3 w Qq - 0 1","q":"El caballo está clavado contra el rey. Atácalo con algo barato.","exp":"El caballo no puede huir: el peón lo gana. Llevar la torre a c1 para presionarlo también es buena idea.","sol":["d4d5"],"acc":[["d4d5","a1c1"]],"side":"w"},{"fen":"4k3/3q1ppp/8/8/P7/8/5PPP/4KB2 w - - 0 1","q":"Clava la dama contra el rey.","exp":"La dama no puede apartarse: el rival tendrá que darla a cambio de tu alfil.","sol":["f1b5"],"acc":[["f1b5"]],"side":"w"}],"end":"Cuando veas una clavada, ataca a la pieza clavada con más fuerza de la que tiene para defenderse."},{"id":"enfilada","t":"La enfilada","tipo":"ej","tema":"enfilada","intro":"Es una clavada al revés: atacas a una pieza valiosa que, al apartarse, deja expuesta la que tiene detrás.","ej":[{"fen":"1q6/8/8/1k6/8/8/8/R5K1 w - - 0 1","q":"El rey y la dama negros están en la misma columna. Aprovéchalo.","exp":"Jaque: el rey tiene que apartarse y la dama queda indefensa.","sol":["a1b1"],"acc":[["a1b1"]],"side":"w"},{"fen":"8/5ppp/6q1/8/4k3/8/5PPP/R2B2K1 w - - 0 1","q":"El rey y la dama negros están en la misma diagonal. ¡Aprovéchalo con el alfil!","exp":"Jaque con el alfil: el rey se aparta y la dama queda a tiro.","sol":["d1c2"],"acc":[["d1c2"]],"side":"w"}],"end":"Busca piezas del rival alineadas en una fila, columna o diagonal, con la más valiosa delante."},{"id":"doble","t":"El ataque doble","tipo":"ej","tema":"material","intro":"La dama es la reina del ataque doble: se mueve en todas direcciones y puede amenazar dos piezas sueltas a la vez.","ej":[{"fen":"1r2k3/7p/8/2n3b1/8/8/6PP/Q5K1 w - - 0 1","q":"Con un solo movimiento de la dama, da jaque y ataca otra pieza a la vez.","exp":"El rey tiene que salir del jaque y la pieza atacada cae.","sol":["a1h8"],"acc":[["a1h8","a1e5"]],"side":"w"},{"fen":"r5k1/6pp/8/8/8/8/6PP/3Q2K1 w - - 0 1","q":"Da jaque y ataca la torre a la vez.","exp":"El rey tiene que salir del jaque y la torre se queda sola.","sol":["d1d5"],"acc":[["d1d5"]],"side":"w"}],"end":"Las piezas sin defender son blancos perfectos para un ataque doble."},{"id":"descubierta","t":"El ataque a la descubierta","tipo":"ej","tema":"descubierta","intro":"Al mover una pieza, destapas el ataque de otra que estaba detrás. Si la que se mueve también ataca algo (o da jaque), el rival no puede atender a las dos amenazas.","ej":[{"fen":"3k3q/5p1p/8/8/3N4/8/5PPP/B5K1 w - - 0 1","q":"Tu alfil apunta a la dama, pero el caballo está en medio. Muévelo dando jaque.","exp":"Jaque del caballo y, a la vez, el alfil ataca la dama: ¡la ganas!","sol":["d4c6"],"acc":[["d4c6","d4e6"]],"side":"w"},{"fen":"4k3/7q/8/8/4B3/8/8/4RK2 w - - 0 1","q":"Tu torre apunta al rey a través de tu alfil. ¿Adónde va el alfil?","exp":"Jaque a la descubierta de la torre y el alfil se come la dama.","sol":["e4h7"],"acc":[["e4h7","e4g6"]],"side":"w"}],"end":"Las descubiertas son de las armas más potentes: busca tus piezas de largo alcance tapadas por otras tuyas."},{"id":"mates2","t":"Mates en dos","tipo":"ej","lecciones":["Mate del pasillo","Mate de Legal"],"tema":"mate2","intro":"Muchos mates necesitan una jugada de preparación: un sacrificio, cortar al rey o desviar a un defensor.","ej":[{"fen":"1r4k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1","q":"Mate en dos. Pista: el rey está encerrado tras sus peones.","exp":"Sacrificas una torre para atraer a la torre negra y la otra da mate en la última fila.","mate":2,"sol":["d2d8","b8d8","d1d8"],"acc":[["d2d8"],["d1d8"]],"side":"w"},{"fen":"4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1","q":"Mate en dos con las dos torres (la «escalera»).","exp":"Una torre corta la séptima fila y la otra da mate en la octava.","mate":2,"sol":["a2a7","e8f8","b1b8"],"acc":[["a2a7","b1b7"],["b1b8"]],"side":"w"},{"fen":"5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 0 1","q":"Mate en dos. Pista: el rey está muy apretado.","exp":"¡El mate de Philidor! Ofreces la dama para que la torre tape la última salida y el caballo da mate.","mate":2,"sol":["d5g8","f8g8","h6f7"],"acc":[["d5g8"],["h6f7"]],"side":"w"}],"end":"Si el rey rival tiene pocas casillas, busca jaques aunque cuesten material."}],"examen":{"min":8,"de":10,"rango":[800,1250],"temas":["horquilla","clavada","enfilada","descubierta","mate2","material","mate1","sacrificio"],"elo":1000}},{"n":3,"t":"Cálculo y finales","rango":"1200–1500","intro":"Ahora toca calcular combinaciones de varias jugadas, dominar los finales de peones y tener un repertorio de aperturas propio.","temas":[{"id":"comb","t":"Combinaciones: desviación, atracción y eliminar al defensor","tipo":"ej","tema":"sacrificio","intro":"Una combinación es una serie de jugadas forzadas, a menudo con un sacrificio, que gana material o da mate. Tres ideas clave: desviar a un defensor de su puesto, atraer una pieza (o el rey) a una casilla mala y eliminar la pieza que defiende algo importante.","ej":[{"fen":"2r3k1/5ppp/2q5/8/4Q3/8/5PPP/3R2K1 w - - 0 1","q":"Desviación: la torre de c8 defiende la dama y también la última fila. ¿Puede con las dos cosas?","exp":"Si la torre recaptura en c6, abandona la última fila y Td8 es mate. Las negras tienen que dejar la dama.","sol":["e4c6"],"acc":[["e4c6"]],"side":"w"},{"fen":"6k1/2q3pp/8/6N1/8/8/6PP/5RK1 w - - 0 1","q":"Atracción: lleva al rey negro a una casilla donde tu caballo le haga una horquilla.","exp":"Tf8+ obliga a Rxf8, y entonces Ce6+ ataca a la vez al rey y a la dama.","sol":["f1f8"],"acc":[["f1f8"]],"side":"w"},{"fen":"3q1bk1/5pp1/8/4N3/8/8/5PP1/2B3KR w - - 0 1","q":"Atracción: sacrifica la torre para que el rey caiga en una horquilla.","exp":"Th8+ atrae al rey a h8, y Cxf7+ ataca al rey y a la dama.","sol":["h1h8"],"acc":[["h1h8"]],"side":"w"},{"fen":"r5k1/5ppp/5n2/7Q/8/3B4/1B3PPP/6K1 w - - 0 1","q":"Eliminar al defensor: el caballo de f6 es lo único que protege h7.","exp":"Tras Axf6 gxf6, Dxh7+ y Dh8+ ganan la torre de a8. Sin su defensor, el rey se queda desprotegido.","sol":["b2f6"],"acc":[["b2f6"]],"side":"w"}],"end":"Antes de descartar un sacrificio, pregúntate qué hace cada pieza del rival. Si una defiende dos cosas o su rey puede ser atraído a una casilla mala, puede haber una combinación."},{"id":"cuadrado","t":"Finales de peones: la regla del cuadrado","tipo":"ej","tema":"final","intro":"¿Puede el rey alcanzar a un peón que corre a coronar? Imagina un cuadrado desde el peón hasta su casilla de coronación. Si el rey puede entrar en ese cuadrado en su turno, lo alcanza; si no, el peón corona.","ej":[{"fen":"8/8/8/P3k3/8/8/8/6K1 w - - 0 1","q":"Tu rey está muy lejos. ¿Corona el peón? Juega la mejor jugada.","exp":"El rey negro está fuera del cuadrado: si avanzas ya, no llega a tiempo. Mover tu rey sería un error, porque el rey negro entraría en el cuadrado.","sol":["a5a6"],"acc":[["a5a6"]],"side":"w"},{"fen":"8/8/8/P3k3/8/8/8/6K1 b - - 0 1","q":"Juegas con negras. ¿Puedes alcanzar el peón?","exp":"Entrando en el cuadrado del peón (d5 o d6) lo alcanzas a tiempo y son tablas. Cualquier otra jugada llega tarde.","tablas":1,"sol":["e5d6"],"acc":[["e5d6","e5d5"]],"side":"b"}],"end":"La regla del cuadrado te ahorra calcular: cuenta casillas y sabrás al instante si el peón corona."},{"id":"oposicion","t":"Finales de peones: la oposición","tipo":"ej","intro":"Cuando los dos reyes están frente a frente con una casilla en medio, el que no tiene que mover «tiene la oposición»: obliga al otro a ceder el paso. En rey y peón contra rey, la oposición decide si se gana o son tablas.","ej":[{"fen":"8/8/3k4/8/8/3K4/3P4/8 b - - 0 1","q":"Juegas con negras: el rey blanco quiere abrir paso a su peón. ¿Cómo lo frenas?","exp":"Rd5 pone tu rey frente al blanco: tomas la oposición y no puede avanzar. Cualquier otra jugada pierde.","tablas":1,"sol":["d6d5"],"acc":[["d6d5"]],"side":"b"}],"end":"Regla práctica: el defensor se pone delante del peón y toma la oposición; el atacante adelanta su rey por delante del peón."},{"id":"kp","t":"Corona con rey y peón","tipo":"practica","goal":"corona","fen":"4k3/8/8/8/8/8/4P3/4K3 w - - 0 1","max":30,"intro":"Gana este final contra la máquina, que defiende perfectamente. La clave: adelanta primero el rey, por delante del peón, y usa la oposición. Si empujas el peón demasiado pronto, son tablas.","end":"Rey delante del peón y oposición: es la receta de todos los finales de peones."},{"id":"kpd","t":"Aguanta las tablas con el rey","tipo":"practica","goal":"tablas","fen":"8/8/3k4/8/8/3K4/3P4/8 b - - 0 1","max":25,"intro":"Ahora defiendes tú, con negras. Ponte delante del peón y toma la oposición cada vez que puedas. Si aguantas 25 jugadas sin que corone (o te comes el peón, o te ahogan), lo has conseguido.","end":"¡Tablas! Delante del peón y con la oposición, el rey solo no pierde."},{"id":"repertorio","t":"Tu repertorio de aperturas","tipo":"lecciones","les":["Ruy López (Española)","Gambito de Dama","Gambito de Rey","Defensa Siciliana","Defensa Caro-Kann","Defensa Francesa"],"intro":"Con una apertura para las blancas y una defensa contra 1.e4 y otra contra 1.d4 tienes para años. Prueba todas y quédate con las que más te gusten."}],"examen":{"min":8,"de":10,"rango":[1200,1600],"temas":null,"elo":1320}}]/*FINRUTA*/;
 const PUZ=/*PUZ*/[["3Qbk2/6R1/5P1B/8/2p5/P7/7K/8 b - - 0 1","c4c3","d8e7",550,"mate1"],["8/8/5Q2/8/1P5k/3B3P/P4KP1/8 b - - 0 1","h4h5","d3e2",550,"mate1"],["r7/p1nq3p/2N2Q2/4B1pk/6P1/1PP4P/1P3P2/R5K1 b - g3 0 1","h5h4","f6h6",550,"mate1"],["8/4k3/2P5/8/p7/2n5/5rp1/3K4 w - - 0 1","d1e1","g2g1q",550,"mate1"],["7k/8/8/6b1/1P4PP/8/B4q1K/r7 w - - 0 1","h2h3","a1h1",550,"mate1"],["8/6pp/4R3/3pP3/7k/5q1P/P1P1n2K/8 w - - 0 1","e6c6","f3h3",550,"mate1"],["5r2/2R2k2/pQ6/3p1pp1/6q1/1P1NP1Pp/r4P1P/5RK1 b - - 0 1","f7e8","b6b8",550,"mate1"],["4k1B1/6Q1/4P3/1P4p1/3K2P1/1P6/1P3PR1/8 b - - 0 1","e8d8","g7d7",550,"mate1"],["7k/4Q3/8/5N1p/7P/5K2/5P2/8 b - - 0 1","h8g8","e7g7",550,"mate1"],["5k2/8/5Q2/7P/2B3P1/8/6K1/8 b - - 0 1","f8e8","c4b5",550,"mate1"],["8/2p4k/1p4p1/7p/4qP2/2b5/1p2n3/3K4 w - - 0 1","f4f5","b2b1q",550,"mate1"],["5R2/1ppk4/6Q1/3pP3/1p5P/8/P5P1/6K1 b - - 0 1","c7c6","g6f7",550,"mate1"],["r4rk1/pp1bb1pp/4p3/5p2/n2qn3/P4K1P/R4PP1/1NB2BNR w - - 0 1","f1e2","d4f2",550,"mate1"],["8/2k5/1pp5/p5p1/P5P1/1P2p1n1/7r/3K4 w - - 0 1","d1e1","h2h1",550,"mate1"],["r1bN4/2P1k1Q1/1n4p1/3p1p1p/q4B1P/4P3/5PP1/2R3K1 b - - 0 1","e7e8","g7f7",550,"mate1"],["1k1r4/pp5R/8/2p2b2/2P5/1Bb4P/P1r5/2RK4 w - - 0 1","h7d7","d8d7",550,"mate1"],["3k4/8/8/5p2/8/8/6rp/4K3 w - - 0 1","e1f1","h2h1q",550,"mate1"],["rn3qnr/1p2k1pp/8/p5B1/2B1N3/P1N4R/1PP2PP1/R2QK3 b Q - 0 1","e7e8","d1d8",550,"mate1"],["3rr1k1/p1p2ppp/2p5/4P3/1PBP1qb1/P1N1b3/1QP3PP/R4K1R w - - 0 1","f1e1","f4f2",550,"mate1"],["6k1/6p1/p7/1p5R/Pp3r1P/6PK/2P5/1N3q2 w - - 0 1","h3h2","f4f2",550,"mate1"],["2Rr3k/1P1R4/p6p/P3B2P/3p4/4p3/8/4K3 b - - 0 1","h8g8","c8d8",550,"mate1"],["r2qkb2/pb1p1p1r/1pN3pp/2pN4/4PB2/8/PPP1BPPP/3RK2R b Kq - 0 1","d8c8","d5f6",550,"mate1"],["1q4k1/5p2/8/6pp/6P1/5PK1/2r4P/8 w - - 0 1","g3h3","c2h2",550,"mate1"],["8/p4kp1/8/5bp1/8/P7/2r3Kp/8 w - - 0 1","g2f1","h2h1q",550,"mate1"],["rnbqk2r/5pp1/p6p/1p2p2K/2p1P3/2N5/PPPNBbPP/R1B2Q1R w kq - 0 1","d2b1","g7g6",550,"mate1"],["kr6/1p3R2/pQ6/7p/8/6PK/PP6/8 b - - 0 1","b8d8","b6b7",550,"mate1"],["r3k3/p1R5/1p4Rp/4Qp1P/8/b1P5/P1P2P2/4KB2 b - - 0 1","e8f8","e5h8",550,"mate1"],["8/5k2/Pp6/1Pb1r3/5p1P/5bp1/6N1/7K w - - 0 1","a6a7","e5e1",550,"mate1"],["4rb1r/pp3kpp/2b5/4qp2/2pp4/5KPB/PP1P3P/RNB5 w - - 0 1","f3f2","e5e1",550,"mate1"],["6R1/2b3k1/4PN2/5K2/p7/8/6P1/2r5 b - - 0 1","g7h6","g8g6",550,"mate1"],["2k5/2p5/2b3p1/K6p/2p4P/8/8/1r6 w - - 0 1","a5a6","b1a1",550,"mate1"],["6Q1/3N4/p4p2/1p5k/P7/2P3P1/1P1BPK1P/1R6 b - - 0 1","b5a4","d7f6",550,"mate1"],["1r4k1/8/5pP1/8/2n5/7r/K7/8 w - - 0 1","a2a1","h3a3",550,"mate1"],["1Q2R3/3k4/8/1P3p2/5P1p/8/5P1P/6K1 b - - 0 1","h4h3","b8d8",550,"mate1"],["7r/pRNbkpp1/Q1p5/P3P3/3b3p/3n4/P7/5q1K w - - 0 1","h1h2","d4e5",550,"mate1"],["6k1/p5p1/1pb1p3/P1p1P2p/7b/2q4P/1B5R/K2r4 w - - 0 1","a1a2","c6d5",550,"mate1"],["6k1/2p4p/3p1qp1/p7/1p5P/1P1Q4/PK2r3/8 w - - 0 1","b2b1","f6b2",550,"mate1"],["8/K7/8/5r1k/2b2b2/8/8/1r6 w - - 0 1","a7a8","f5a5",550,"mate1"],["2r4k/p6p/1p2p1p1/4P2P/4b1P1/4q3/8/6K1 w - - 0 1","g1h2","c8c2",550,"mate1"],["8/8/7p/K6P/8/1q2b3/8/7k w - - 0 1","a5a6","b3b6",550,"mate1"],["rnbqkb1r/pp2pppp/5n2/3p4/2pPP3/P2BBP2/1PP4P/RN1QK1NR w KQkq - 0 1","b1c3","c4d3",600,"colgada"],["rnbqk2r/ppp1bppp/4p3/3pP1n1/3P1P2/4Q3/PPPN2PP/R1B1KBNR b KQkq f3 0 1","e8g8","f4g5",600,"colgada"],["rnbqk1nr/pp1p1ppp/3b4/2p1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq c6 0 1","f3e5","d6e5",600,"colgada"],["5r1k/ppq3pp/4Q3/2r4b/P1N2n1P/1BRP3P/1P6/2B1K2R w - - 0 1","c1f4","c7f4",600,"colgada"],["r1b1kbnr/ppp2ppp/n3pq2/3p4/3PP3/5N2/PPPN1PPP/R1BQKB1R w KQkq - 0 1","f3g5","f6g5",600,"colgada"],["r2r2k1/ppp2ppp/2p5/2P1P3/2b4q/8/P1P1QPPP/R1B2RK1 w - - 0 1","e2e3","c4f1",600,"colgada"],["rnbqkb1r/pp1p1p1p/4pnp1/8/3pP3/2N2Q2/PPP2PPP/R1B1KBNR w KQkq - 0 1","h2h3","d4c3",600,"colgada"],["8/5kpp/pB2qr2/8/2P3QP/8/P4PP1/6K1 w - - 0 1","g4d1","e6b6",600,"colgada"],["r1bqk2r/pppnbpp1/4N2p/4P3/2B5/2N1P3/PPQ2PPP/R3K2R b KQkq - 0 1","e7b4","e6d8",600,"colgada"],["rnbqkbnr/pppp1ppp/4p3/8/3PP3/5N1P/PPP2PP1/RNBQKB1R b KQkq d3 0 1","f8c5","d4c5",600,"colgada"],["rnbqk1nr/pppp1ppp/8/8/1b1pP3/7N/PPP2PPP/RNBQKB1R w KQkq - 0 1","d1d2","b4d2",600,"colgada"],["r1bqkb1r/pppp1ppp/5n2/1B2P3/3p4/8/PPPP1PPP/RNBQ1RK1 b kq - 0 1","a7a6","e5f6",600,"colgada"],["r4rk1/1bp2ppp/8/p2N4/8/P1p2Q2/1PqP1PPP/R1B3KR w - - 0 1","d2c3","b7d5",600,"colgada"],["rnbqkb1r/p3pppp/2p2n2/8/B2pP3/2N5/PPPPQPPP/R1B1K1NR w KQkq - 0 1","e4e5","d4c3",600,"colgada"],["r2qkb1r/pp3ppp/2n5/2pnp3/6b1/1PN1PNP1/P2P1PBP/R1BQK2R w KQkq - 0 1","a2a3","d5c3",600,"colgada"],["r1b1k2r/pppp1ppp/2n2n2/8/3N4/P7/PBP1BPqP/R2QK2R w KQkq - 0 1","e2f1","g2h1",600,"colgada"],["4q1k1/1p4p1/2b2prp/p1P2Q2/2P1p2P/P3BPP1/3R3K/8 w - - 0 1","f5d5","c6d5",600,"colgada"],["2r2r1k/6p1/B3p2p/3b4/N6P/4PN2/1Pp3Pq/R1Q2KR1 w - - 0 1","a6c8","d5f3",600,"colgada"],["2kr3r/1p1b1ppp/p6n/2p5/QbqN4/4B2P/PPP1BPP1/1K1RR3 w - - 0 1","e2c4","d7a4",600,"colgada"],["2k1r2r/1p3ppp/pB1n4/3B4/2b5/5N1P/PPP2PP1/1K4R1 w - - 0 1","g1c1","c4d5",600,"colgada"],["r1bqkb1r/pppp1ppp/2n2n2/8/3pP3/2N2N2/PPP2PPP/R1BQKB1R w KQkq - 0 1","f1d3","d4c3",600,"colgada"],["2k3nr/ppp3pp/4P3/4n3/3r2P1/2NBq3/PPP1Q2P/R4KNR b - - 0 1","e5d3","e2e3",600,"colgada"],["r4k1r/pR3pp1/p6p/3pq3/8/N2QPP2/3n2PP/2R3K1 b - - 0 1","d2f3","g2f3",600,"colgada"],["r1b1k1r1/pp3ppp/2n2n2/q1bp4/N7/1PB2N2/P1P2PPP/R2QKB1R b KQq - 0 1","a5c7","a4c5",600,"colgada"],["r1b1kb1r/pppqppp1/2n2n2/3P3p/6P1/2N2N2/PP2PPBP/R1BQK2R b KQ - 0 1","d7g4","d5c6",600,"colgada"],["r2Q1rk1/ppp2ppp/2n2n2/2B2b2/2N5/2N4P/PPP1pPP1/R3K2R b KQ - 0 1","a8d8","c5f8",600,"colgada"],["8/1p6/5pp1/P1p4p/2P1r1kP/1PpK2R1/5P2/8 b - - 0 1","g4h4","d3e4",600,"colgada"],["rnb2rk1/p1p1qpp1/5n1p/1pbpp3/4P1P1/2NP1N2/PPP1KP1P/R1B1QBR1 w - d6 0 1","c3d5","f6d5",600,"colgada"],["r3kb1r/1pp1qppp/8/3P4/Pn6/B1QpPb2/P2N1PPP/R3KB1R b KQkq - 0 1","e7f6","a3b4",600,"colgada"],["4r1k1/3rpp2/p1n3pp/1pp2q2/5PP1/PP1P1N2/2Q1B2P/bR3R1K b - g3 0 1","c6d4","f3d4",600,"colgada"],["r1b2rk1/pp3qpp/2n5/b2pp1B1/8/1Q3N2/PPPN1PPP/3RR1K1 w - - 0 1","f3e5","c6e5",600,"colgada"],["r1r3k1/1b3p1p/p1nNpp2/3n4/1p6/1P2PN2/P3BPPP/R2R2K1 b - - 0 1","d5c3","d6c8",600,"colgada"],["1r2k2r/1bp2pp1/5n1p/pPn5/P7/4p2N/1P1BPPBP/3RK2R w Kk - 0 1","d2a5","b7g2",600,"colgada"],["rn2qrk1/5pp1/5nbp/pNbp1P2/8/P1N1P3/1B2B1PP/R2Q1RK1 b - - 0 1","g6h5","e2h5",600,"colgada"],["r4rk1/p4ppp/2n1pn2/p1b5/P1Q5/4P1P1/1PP1KP1P/R6R b - - 0 1","a8c8","c4c5",600,"colgada"],["4r3/1k1r4/1pp3p1/p2N1p2/2P1nP1P/PP1pPN2/1RnP3P/3R2K1 w - - 0 1","d5b6","b7b6",600,"colgada"],["r1q2rk1/pp1nppb1/5np1/P6p/3Q4/3P1NPB/1P2PP1P/R1B1K2R b KQ - 0 1","d7e5","h3c8",600,"colgada"],["3q1rk1/5ppp/5b2/2pP4/PpP3n1/1N1b4/4NPPP/R2Q1K1R b - - 0 1","g4e3","f2e3",600,"colgada"],["6k1/5pp1/1q3n1p/1Nn5/r1Q1p2P/1p4P1/1B2PPB1/4R1K1 w - - 0 1","b5d6","a4c4",600,"colgada"],["7k/5p2/5p1p/2q1rB2/4p1QP/4P1P1/5P2/6K1 w - - 0 1","g4f4","e5f5",600,"colgada"],["4N3/8/5k2/1p2p3/4p1p1/P7/1P3PK1/7r b - - 0 1","f6f7","g2h1",600,"colgada"],["8/p7/1pr1k1p1/3Rpp1p/7P/P3PKP1/8/8 w - - 0 1","a3a4","e6d5",600,"colgada"],["r1bqkb1r/pppn1ppp/1n2P3/1B6/3P4/2P2N2/PP3PPP/RNBQK2R b KQkq - 0 1","c7c6","e6d7",600,"colgada"],["r4rk1/2qb1n1p/n1pp1p1b/p5PP/2BNP3/2N1B3/1pPQ2P1/1K1R3R b - - 0 1","h6g5","e3g5",600,"colgada"],["rn1qkb1r/pp2pppp/2p5/3nN3/3Pb1P1/8/PP2PP1P/RNBQKB1R w KQkq - 0 1","e5f7","e8f7",600,"colgada"],["2b1k3/p2pqpb1/2p5/1r4Rn/1n1PN2r/Q3P2P/PP2NPB1/R1B1K3 w Q - 0 1","g5c5","b5c5",600,"colgada"],["r1b1k2r/1pp1bp2/2n3p1/4p3/p7/P1nP3P/1PQ2P1P/R1B1KBNR b KQkq - 0 1","c6d4","c2c3",600,"colgada"],["4r1k1/pQ3p2/4p2b/2p5/2P4P/P7/RPK3PP/2q2B1R w - - 0 1","c2b3","c1d1 b3c3 h6g7",1050,"mate2"],["8/4kp2/p6R/2R1P3/r1PP4/1b4r1/3K4/8 w - - 0 1","h6h2","a4a2 d2c1 g3g1",1050,"mate2"],["r1bq1bkr/pp1np1p1/5n2/2p3N1/P1BP3p/2P5/1PQ2PPP/R1B1K2R b KQ - 0 1","f6d5","c4d5 e7e6 d5e6",1050,"mate2"],["r1b2QQ1/p1p2N2/qp2p2p/1k1p4/P7/3P4/1P1N1PPP/R1B1K2R b KQ a3 0 1","b5c6","f7d8 c6d7 g8e6",1050,"mate2"],["r2B1b1r/3R1Bp1/4pk1p/1pp1N3/2pn4/2K5/1Pb2PPP/4R3 b - - 0 1","f6f5","f7g6 f5f4 g2g3",1050,"mate2"],["r2r2k1/1pp2ppp/5qb1/p3n3/P1n1P1P1/2NN1B2/2P4P/R1KQ1R2 w - - 0 1","c3b5","e5d3 c2d3 f6b2",1050,"mate2"],["r3k2r/1pq1pp2/p3b1pp/2n5/2P1p1PP/1Nb1B3/P1p1KP2/5BR1 w kq - 0 1","b3c5","e6c4 c5d3 c4d3",1050,"mate2"],["rn1q1br1/2p1k3/p3Bp2/1p2N1pQ/3Pp3/1PN3P1/P2B1P1P/2R1K2R b K - 0 1","e7e6","h5f7 e6d6 c3e4",1050,"mate2"],["5k1r/p4pp1/3p3p/3Np3/q3P3/3b4/3b2PP/2B1K2R w K - 0 1","e1d2","a4c2 d2e3 c2e2",1050,"mate2"],["1r3k1r/3R3p/p3Q1p1/q3P3/P1P2P2/1p6/1P5P/1K5R b - - 0 1","a5e1","h1e1 a6a5 e6f7",1050,"mate2"],["8/p3b1R1/6Bk/1p3K1N/1P2P2P/P2p1PP1/2P5/2q5 b - - 0 1","c1f4","g3f4 d3d2 g7h7",1050,"mate2"],["rnbqrk1Q/5p2/R5B1/1p1pP3/3P1p1P/2P5/2P3P1/6K1 b - - 0 1","f8e7","h8f6 e7f8 f6f7",1050,"mate2"],["3q2k1/pp3pp1/2b3rp/2P1pQ2/2P5/P5PP/5P2/R1B3K1 w - - 0 1","a1a2","d8d1 g1h2 d1h1",1050,"mate2"],["5r1k/3Q2pp/8/8/p2B4/R7/P5PP/6K1 b - - 0 1","f8f1","g1f1 h8g8 d7g7",1050,"mate2"],["6k1/R1P5/7p/4N1p1/5P2/8/4P2P/5K2 b - - 0 1","g8g7","c7c8q g7f6 a7f7",1050,"mate2"],["r1b1r3/pp4pp/1k1B4/2Rp1p2/7P/1N6/PP2PPP1/4KB1R b K - 0 1","f5f4","d6c7 b6a6 c5a5",1050,"mate2"],["r2r2k1/p4pp1/b1pb3p/2K5/3NP3/P6P/1PP1NqP1/R1B3QR w - - 0 1","c5c6","a8c8 c6d5 c8c5",1050,"mate2"],["B5r1/p1p2nk1/Pp2p3/5p2/6Pq/8/1P1NQb2/R1B2R1K w - - 0 1","h1g2","h4g3 g2h1 g8h8",1050,"mate2"],["8/8/8/2p2K1p/P1P3P1/2R4k/8/8 b - - 0 1","h3h4","g4h5 h4h5 c3h3",1050,"mate2"],["5K2/4P2k/3q4/8/8/8/8/8 w - - 0 1","f8f7","d6g6 f7f8 g6g8",1050,"mate2"],["3R4/p1p3pk/p1q1p2p/1bP1n2N/n5P1/B6P/Pr6/7K w - - 0 1","d8d5","c6d5 h1g1 d5g2",1050,"mate2"],["1Q6/8/8/k7/2q3P1/1Q2B3/3K1P2/8 b - - 0 1","c4b3","b8b3 a5a6 b3b6",1050,"mate2"],["8/6k1/5P2/1r3B1p/3BPn2/2p5/5P1P/4R1K1 b - - 0 1","g7h8","f6f7 b5e5 d4e5",1050,"mate2"],["5bkr/1p4p1/8/3P3P/4pq2/8/r2P2P1/1R3K1R w - - 0 1","f1g1","f8c5 d2d4 c5d4",1050,"mate2"],["r1bk3r/pp1n2p1/3bp3/3N2Q1/P2P3p/3B3P/1P3PP1/R3K2R b KQ - 0 1","d8e8","d3g6 e8f8 g5d8",1050,"mate2"],["3k4/p2brp2/8/1Q2P2p/8/2P5/PP4B1/3R1RK1 b - - 0 1","d8e8","b5b8 d7c8 b8c8",1050,"mate2"],["3r1r1k/4p3/1q5p/8/4N3/4K1P1/1P6/R3Q2R w - - 0 1","e4c5","b6c5 e3e4 c5d4",1050,"mate2"],["b5r1/4Q3/pp6/4ppP1/P1PPk3/2P3R1/4B3/6K1 b - - 0 1","g8e8","e7e8 f5f4 e8e5",1050,"mate2"],["r5nr/ppk3p1/2p3Pp/3p4/4b3/b6B/P1q1PP1P/R2K3R w - - 0 1","d1e1","c2c3 e1d1 e4c2",1050,"mate2"],["8/5P2/k2N1P2/b6p/7P/5K2/8/3q2r1 w - - 0 1","f3e4","g1e1 e4f5 d1g4",1120,"mate2"],["r5k1/pp3ppp/4p3/1q1p4/1P6/3KPN2/P2N1PPP/b1r2B1R w - - 0 1","d2c4","b5c4 d3d2 c4c2",1120,"mate2"],["5r1k/p5pp/5p2/2qP4/P5P1/2nR3P/2P1r3/5K2 w - - 0 1","d3e3","c5e3 h3h4 e3f2",1120,"mate2"],["4r2r/3k1pp1/5P2/ppQ4p/3q3P/PPP5/4BB2/2KR1R2 b - - 0 1","e8e2","d1d4 d7e8 c5c8",1120,"mate2"],["4r3/p1p4k/Ppp2p1p/5P1P/5r2/8/1B6/5K2 w - - 0 1","f1g1","e8g8 g1h2 f4h4",1120,"mate2"],["R6Q/5pkp/3r4/6p1/1P4P1/8/5PP1/6K1 b - - 0 1","g7g6","a8g8 g6h6 h8g7",1120,"mate2"],["7k/7p/1p4p1/8/pP3qPP/P1N3R1/R5P1/1K3r2 w - - 0 1","c3d1","f1d1 b1c2 f4d2",1120,"mate2"],["1k4r1/1b6/1R4n1/1R6/P1p2P2/2P1B2p/1P3K1P/8 b - - 0 1","b8a8","b6b7 g6f4 b7a7",1120,"mate2"],["2b5/2p1k2r/p5p1/2P4p/2p1p2P/5b2/5P1K/7r w - - 0 1","h2g3","h7f7 c5c6 h1h3",1120,"mate2"],["5r2/1k1p1p2/R1pB4/1PP2p2/1P3P1p/8/4R2P/5K2 b - - 0 1","f8a8","a6b6 b7c8 e2e8",1120,"mate2"],["2r1qb1r/k3p1p1/2p1p3/1pQ1B2p/PP2BP1P/8/3P1RP1/1K6 b - - 0 1","a7a6","e5d4 e6e5 c5b6",1120,"mate2"],["7n/5pk1/5p1p/4r2q/2p2Q2/2Rp2P1/5P1K/8 w - - 0 1","h2g1","e5e1 g1g2 h5h1",1120,"mate2"],["8/1p3kR1/pPb5/P6p/7P/2Q2P2/q7/4K3 b - - 0 1","f7f8","c3f6 a2f7 f6f7",1120,"mate2"],["1r3k2/2p4p/2p1p1pQ/4p3/q3P3/3R1P2/6PK/8 b - - 0 1","f8g8","d3d7 c6c5 h6g7",1120,"mate2"],["3N4/1p4pp/pP1kp3/P2p2p1/8/R3nr1P/8/2r3K1 w - - 0 1","g1h2","c1c2 h2g1 f3f1",1120,"mate2"],["r1bq1b1r/pN2k3/4pnQ1/2B2p2/3Pp3/7P/PPP2PP1/R3KB1R b KQ - 0 1","d8d6","c5d6 e7d7 f1b5",1120,"mate2"],["1r2k3/5p2/2p4b/p1Rp1q2/1n1P4/2N1P3/PP2Kr2/R1BQ3n w - - 0 1","e2e1","f2f1 e1e2 f5f2",1120,"mate2"],["b5r1/p2Q4/1p2pk2/2p2pP1/P1P5/2P1P1R1/4B3/R5K1 b - - 0 1","f6e5","d7c7 e5e4 c7f4",1120,"mate2"],["2kr4/1p3p1p/p2ppb2/1N2P2P/2P2P2/P3q1r1/K5P1/1R2QB1R b - - 0 1","a6b5","e1e3 g3e3 e5f6",1150,"material"],["4r3/2k5/P7/8/4n3/3K4/1R6/6B1 b - - 0 1","c7c6","a6a7 e4c5 g1c5",1150,"material"],["7r/8/3pk2B/p2bbp2/R1p4P/5r2/1PP3P1/3KR3 w - - 0 1","g2f3","d5f3 d1c1 h8h6",1150,"material"],["6k1/5p2/1p6/1B1P2QP/P5P1/1q6/2r2P2/3K1R2 b - - 0 1","g8h7","g5f5 h7g8 f5c2",1150,"horquilla"],["6bk/1p1n2pp/pP6/P5q1/1B6/2r2P2/2B1Q2P/3R3K b - - 0 1","c3c8","d1d7 c8c2 e2c2",1150,"material"],["r1bqkb1r/1p1n1ppp/4pn2/pPPp4/3Q4/B1N1PN2/P1P2PPP/3RKB1R b Kkq - 0 1","d7c5","a3c5 f8c5 d4c5",1150,"material"],["r1bqk2r/ppp3pp/2nbPn2/3p2N1/3P4/2N5/PPP1BPPP/R1BQK2R b KQkq - 0 1","h7h6","g5f7 d8e7 f7h8",1150,"horquilla"],["4r3/4n3/1p3k2/2pbN2p/P1P1Pp2/8/2B2PP1/3R1K2 b - - 0 1","d5e4","e5d7 f6g5 c2e4",1150,"material"],["4k2r/1pp1qppp/2n4n/3rpb2/P2pP3/N2P1N2/2PQ1PPP/R3KB1R b KQk e3 0 1","d5a5","a3c4 a5c5 e4f5",1150,"material"],["1rb2rk1/1p3p2/p2b2p1/2q3Np/Pn2PPnP/3pN2B/1P6/R1B2QKR w - - 0 1","g1g2","g4e3 c1e3 c5e3",1150,"horquilla"],["1nr3k1/1p1r1pb1/1n2p1p1/p1p4p/P2PN2P/2P1P1P1/1P2BP2/R1BR2K1 b - - 0 1","g7f8","e4f6 g8g7 f6d7",1150,"horquilla"],["2r4r/pb1pkpp1/1p2pn2/4q2p/PQP5/2P1N3/3PBPPP/RR4K1 b - - 0 1","c8c5","d2d4 e5f4 d4c5",1150,"horquilla"],["r3kbnr/pp4p1/1qp3Pp/3pNb2/8/2N5/PPP1PP1P/R2QKB1R w KQkq - 0 1","e5f7","b6b2 c3d5 c6d5",1150,"material"],["2bk1br1/p1N2ppp/1p1P1n2/1B2Bq2/3Q4/8/PPP2PPP/3RR1K1 b - - 0 1","f5g6","e5f6 g7f6 e1e8",1190,"mate2"],["8/5k2/p7/P3Q1P1/3B3P/1P1K4/8/8 b - - 0 1","f7g6","e5e8 g6f5 e8e4",1190,"mate2"],["5R2/4k3/2p5/pp4np/8/1P1B2pK/P4P2/8 w - - 0 1","h3h4","g3g2 f8g8 g2g1q",1230,"final"],["6k1/2p3p1/3b4/8/p1K1nP2/P5R1/8/8 w - - 0 1","g3f3","e4d2 c4b5 d2f3",1230,"horquilla final"],["8/8/3N2p1/p2K1k2/P1p5/7P/3b2P1/8 b - - 0 1","f5g5","d6e4 g5h4 e4d2",1230,"horquilla final"],["3k3r/rp3Q2/3b1p2/P1p2P2/3pR1b1/3P2N1/6pP/4R1K1 b - - 0 1","c5c4","e4e8 h8e8 e1e8",1250,"mate2 sacrificio"],["4r1k1/1bq3pp/8/bP2r3/Q4PP1/8/PP1N3P/R1B1KR2 w Q - 0 1","f4e5","c7e5 a4e4 e5e4",1250,"clavada"],["r3qbkr/1p2p3/1nppb1Pp/5N2/3P2B1/p1NQB3/PPP2P2/2KR3R b - - 0 1","e8g6","f5e7 g8f7 d3g6",1250,"horquilla descubierta"],["2r3k1/7p/8/p1p1Rp2/P2p2q1/2P5/6PK/5b2 w - - 0 1","g2g3","g4h3 h2g1 h3g2",1260,"mate2"],["r3k3/1b1n1pQB/p2ppn2/P2p2N1/3P3P/1P6/RP3PP1/5KR1 b - - 0 1","f6h7","g7f7 e8d8 g5e6 d8c8 f7e8",1350,"mate3"],["r1bk4/bpp4p/p2p4/4n2B/4P1p1/1PPp2PP/P2r4/RN4K1 w - - 0 1","g1h1","d2d1 h1h2 e5f3 h2g2 d1g1",1350,"mate3"],["k1r5/p4p2/1R4r1/3B3p/P5p1/3R2P1/P4P1P/6K1 b - - 0 1","c8c6","d5c6 g6c6 d3d8 c6c8 d8c8",1350,"mate3"],["r2qk1nr/1p3ppp/4p3/1bnpP3/1b6/1P3N1P/2Q2PP1/5KNR w kq - 0 1","g1e2","a8a1 c2d1 a1d1 f3e1 d1e1",1350,"mate3"],["r3k1r1/2p1qp2/p2p3p/2p1p3/1PN1PnbP/P2PQN2/2P2P2/R1B4K w q - 0 1","b4c5","g4f3 e3f3 e7h4 f3h3 h4h3",1350,"mate3"],["r2qr2k/1pp5/2np1n1p/p1b3B1/4Pp2/2N2N1P/PP4P1/R2Q1R1K b - - 0 1","d8e7","c3d5 h6g5 d5e7",1350,"horquilla sacrificio"],["1r2r1k1/p1p2ppp/2pb3q/8/1PBP2b1/P1N1P3/2P3PP/R1Q3KR w - - 0 1","e3e4","d6f4 c1f4 h6f4",1350,"sacrificio"],["r3kb1r/pp3ppp/8/2ppP3/3Kn3/4P1Pb/PPP3qP/RNBQ3R w kq c6 0 1","d4d3","c5c4 d3d4 f8c5 d4d5 h3e6",1350,"mate3"],["4R3/2P1kpp1/p7/7p/5PP1/8/P2B3P/3b2K1 b - - 0 1","e7e8","c7c8q e8e7 d2b4 e7f6 c8a6",1350,"mate3"],["2bqk1r1/r1p1bp2/p2p4/3B1p1Q/2Pp1B2/7P/PP3PP1/RN2R1K1 b - - 0 1","g8g6","d5c6 c8d7 h5h8 g6g8 h8g8",1350,"mate3"],["1r2k2r/p1Bb1ppp/1pn5/3Q4/2NP4/2P5/PP2q1PP/R4RK1 b - - 0 1","h8f8","c4d6 e8e7 f1f7 f8f7 d5f7",1350,"mate3"],["5R2/1p4pk/2b2p1p/p1P5/P1P1p3/4BqP1/8/6K1 w - - 0 1","e3c1","e4e3 f8h8 h7h8 g3g4 f3g2",1350,"mate3"],["r1b2bnr/pppp3p/3k4/3P1qp1/4R3/2P1Bp2/PPB2P1P/R2QK3 b Q - 0 1","f5f7","d1d4 f7d5 d4h8",1350,"sacrificio"],["4n3/1p4k1/p1q5/b1p1pbN1/3pP3/1P1P4/2PKQPP1/r7 w - - 0 1","b3b4","a5b4 c2c3 b4c3 d2c2 c6a4",1350,"mate3"],["B5r1/p1p2nk1/Pp2p3/5p2/3q1PP1/8/1P1NQbKr/R1B2R2 w - - 0 1","g2h2","d4f4 h2g2 f4g3 g2h1 g8h8",1350,"mate3"],["8/1p3pk1/p5p1/P3n3/1P6/2P1b2p/K1Q1R3/3r1q2 w - - 0 1","e2e3","d1a1 a2b3 f1c4 b3b2 c4a2",1350,"mate3"],["r1b1k3/1pp2p2/p3ppq1/P1N3P1/3P4/2P3Q1/KP3P1r/6R1 b q - 0 1","g6h5","g5f6 h5c5 d4c5",1350,"sacrificio"],["6kr/2r2p2/bp2p1pb/1q6/p2P2N1/P4Q2/5PP1/1R3K1R w - - 0 1","f1g1","b5b1 f3d1 b1d1 g1h2 h6f4",1350,"mate3"],["5K1k/8/1n6/6N1/p5P1/4PB2/5r2/8 b - - 0 1","b6c8","g5f7 h8h7 f3e4 f2f5 e4f5",1350,"mate3"],["5r2/p4rk1/P1b3p1/2p5/2P1p2p/6qP/1PRN2P1/4nBKR w - - 0 1","h1h2","g3e3 g1h1 f7f1 d2f1 f8f1",1350,"mate3"],["3rk1r1/2p1p3/1p6/pP4qp/P3p3/8/4Q1PK/8 w - - 0 1","e2e4","g5g3 h2g1 d8d1 e4e1 d1e1",1350,"mate3"],["2k4r/2n1pp2/1p5p/2b1p3/p1P3P1/8/3r3P/1qBQ3K w - - 0 1","d1d2","b1e4 d2g2 e4e1 g2f1 e1f1",1350,"mate3"],["r1bkr3/1ppp2p1/p4B1p/3QR3/3N2P1/2P4P/P4P2/R2K4 b - - 0 1","g7f6","e5e8 d8e8 d5g8 e8e7 d4f5",1350,"mate3"],["1k6/p1p1qpp1/1p2p2r/8/Q2Pb2P/P1P3R1/1BP2r2/1K4R1 w - - 0 1","b2c1","e4c2 a4c2 f2c2",1350,"horquilla sacrificio"],["r1b1k1nr/pp1q1pb1/3P4/3Pn3/4P3/4B1Np/PPQ2PB1/R3K2R w KQkq - 0 1","e1c1","h3g2 h1h8 g7h8",1350,"sacrificio"],["rnbq1b2/2ppk3/pn2p1Qp/1p1PP3/2P2P2/1P6/P4BPP/R3K1NR b KQ - 0 1","f8g7","g6g7 e7e8 g7g8 e8e7 f2h4",1350,"mate3"],["1r3r2/1b3pkp/p4n2/Pp6/3B4/4P1P1/4Bq1P/RNR4K w - - 0 1","c1c6","b7c6 e3e4 c6e4 e2f3 e4f3",1350,"mate3"],["1k2r3/6P1/2pb1P1p/2p2R1P/7K/1r1p4/8/3R4 w - - 0 1","f5f1","b3b4 h4h3 e8e3 f1f3 e3f3",1400,"material"],["3n1k2/2r2p2/5bp1/1B5p/P1p1NP2/2pr4/1P2Q1PP/6K1 w - - 0 1","b5c4","f6d4 g1f1 d3e3 b2c3 e3e2",1400,"material"],["1r3rk1/1bQ2ppp/p4q2/Pp1pn3/4n3/4P1P1/1B2BP1P/RNR3K1 w - - 0 1","c7e5","f6f2 g1h1 d5d4 c1c6 b7c6",1400,"horquilla"],["1rb5/pp1k1Q1p/n2P4/1Np5/P5Nb/8/1PPP1PPP/2B1KB1R b K - 0 1","d7c6","g4e5 c6b6 e5c4 b6c6 b5a7",1420,"mate3"],["rnbqk2r/5pp1/p3pn1p/1pb5/2p1P3/2N1KN2/PPP1BPPP/R1B2Q1R w kq - 0 1","e3f4","f6h5 f4g4 e6e5 g4h5 g7g6",1420,"mate3"],["8/2R5/4pp2/pp6/2r5/P2k1N1P/1P1Q2PK/8 b - - 0 1","d3e4","c7c4 b5c4 d2d4 e4f5 d4g4",1420,"mate3"],["4r2k/pp6/6p1/1B2nr1p/3p4/2P1bN1b/PP2K1q1/R7 w - - 0 1","e2d1","e5f3 b5e2 d4d3 a2a3 g2e2",1420,"mate3"],["8/8/3R4/p4pk1/8/P5P1/4N3/4K3 b - - 0 1","a5a4","e2f4 g5g4 e1f2 g4g5 d6g6",1420,"mate3"],["2q5/1B2kp1p/pB4r1/2P1np2/5b2/PQ4P1/1P2P2P/1K6 b - - 0 1","c8b7","b6d8 e7d8 b3b7",1450,"descubierta sacrificio"],["8/1b5k/4qpp1/p1p1R2p/P2p1Q1P/1P3PN1/2P3P1/4K3 b - - 0 1","e6d6","e5h5 g6h5 f4d6",1450,"descubierta sacrificio"],["rn2kb1r/1b3ppp/p2pp3/qpP5/3Pn3/P7/2PNQPPP/RNBK1B1R b kq - 0 1","a5c3","e2e4 b7e4 b1c3",1450,"clavada sacrificio"],["8/2r3kp/3p4/P4p2/4p3/R2r2P1/1Pq2PB1/RK3Q2 w - - 0 1","b1a2","c7b7 f1c1 d3a3 a2a3 c2b3",1490,"mate3"],["rnbqk1nr/1ppp1ppp/p2b4/4N3/3PP3/PP6/2P2PPP/RNBQKB1R b KQkq - 0 1","f7f6","d1h5 g7g6 e5g6 h7g6 h5h8",1500,"clavada"],["2k5/1p6/3p2p1/p1r2P2/3p2R1/3Br3/1qP1K3/6R1 w - - 0 1","e2f2","c5c2 d3c2 b2c2 f2f1 c2e2",1550,"mate3 sacrificio"],["3r2k1/2R3pp/4p3/p2q1p2/3pnP2/1P1R2P1/P3Q2P/6K1 b - - 0 1","d8d6","e2h5 h7h6 h5f7 g8h8 f7g7",1560,"mate3"],["r1b1kb1r/1p3pp1/2Pp4/1B4Bp/p7/2Q5/PPP1KP1P/3R3q b - - 0 1","c8g4","f2f3 g4f3 c3f3 h1f3 e2f3",1600,"sacrificio"],["r4knr/1p3ppp/1Np5/p3nqBb/1b1p3P/1B1P1P2/PP2QK2/R5NR b - - 0 1","a8b8","e2e5 f5e5 b6d7 f8e8 d7e5",1700,"clavada sacrificio"]]/*FINPUZ*/.map((a,i)=>({id:i,fen:a[0],om:a[1],sol:a[2].split(' '),r:a[3],th:a[4].split(' ')}));
 const MORE=[
- {n:3,t:'Cálculo y finales',rango:'1200–1500',intro:'Ahora toca calcular combinaciones de varias jugadas, dominar los finales de peones y tener un repertorio de aperturas propio.',
-  temas:[{id:'comb',t:'Combinaciones: desviación, atracción y eliminar al defensor',prox:1},{id:'peones',t:'Finales de peones: la oposición y la regla del cuadrado',prox:1},
-   {id:'repertorio',t:'Tu repertorio de aperturas',tipo:'lecciones',les:['Ruy López (Española)','Gambito de Dama','Gambito de Rey','Defensa Siciliana','Defensa Caro-Kann','Defensa Francesa'],
-    intro:'Con una apertura para las blancas y una defensa contra 1.e4 y otra contra 1.d4 tienes para años. Prueba todas y quédate con las que más te gusten.'}],
-  examen:{min:8,de:10,rango:[1200,1600],temas:null,partida:4}},
  {n:4,t:'Estrategia',rango:'1500–1800',intro:'Cuando ya no regalas piezas, las partidas se ganan con planes: dónde colocar las piezas y qué debilidades atacar.',
   temas:[{id:'estr',t:'Estructuras de peones: aislados, doblados y pasados',prox:1},{id:'casillas',t:'Casillas débiles y puestos avanzados',prox:1},{id:'alfiles',t:'Alfil bueno y alfil malo',prox:1},{id:'columnas',t:'Columnas abiertas y torres en séptima',prox:1},{id:'torres',t:'Finales de torres: Lucena y Philidor',prox:1}],examen:null},
  {n:5,t:'Avanzado',rango:'1800 en adelante',intro:'Pensar también en los planes del rival, ganar espacio, saber cuándo pasar al final y preparar las aperturas a fondo.',
@@ -374,23 +405,28 @@ let pst=store.get('puz',{});pst=Object.assign({r:1000,n:0,ok:0,st:0,best:0,seen:
 let doneLines=store.get('lines',{});
 try{const old=JSON.parse(localStorage.getItem('ajedrez-hechas')||'{}');for(const i in old)if(LES[i])doneLines[LES[i].t]=1}catch(e){}
 let retoTh=store.get('retoTh','all');
+let coach=Object.assign({elo:null,n:0,w:0,d:0,l:0,auto:false,deck:[]},store.get('coach',{}));
+let games=store.get('games',[]);if(!Array.isArray(games))games=[];
+const saveCoach=()=>store.set('coach',coach),saveGames=()=>store.set('games',games);
+let game=null;
 const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveLines=()=>store.set('lines',doneLines);
 
-let prof=4,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
-try{const p=+localStorage.getItem('ajedrez-perfil');if(localStorage.getItem('ajedrez-perfil')!==null&&p>=0&&p<PROF.length)prof=p}catch(e){}
+let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
+const OLD=[600,900,1100,1320,1500,1700,1900,2100,2300,2500,2800,3190];
+try{const e=store.get('profElo',null);if(e!=null)prof=PROF.findIndex(p=>p.elo===e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=PROF.findIndex(x=>x.elo===OLD[+p])}if(prof<0)prof=6}catch(e){prof=6}
 let pc='w',moves=[],keys=[],sel=-1,hint=null,busy=false,over=null,evalW=0,promo=null,reqId=0,pending=null,worker=null;
 try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b')pc=cfgPc=s.pc}catch(e){}
-function saveCfg(){try{localStorage.setItem('ajedrez-perfil',String(prof));localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc}))}catch(e){}}
+function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc}))}catch(e){}}
 let tab='play',act=null,gameExam=0,examProf=0;
 
 // ---------- motores ----------
-const WK='onmessage=function(e){var o=e.data;B=o.B.slice();T=o.T;CS=o.CS;EP=o.EP;HM=o.HM;ST=[];postMessage({id:o.id,r:root(o.d,o.ms,o.noise)})};';
+const WK='onmessage=function(e){var o=e.data;B=o.B.slice();T=o.T;CS=o.CS;EP=o.EP;HM=o.HM;ST=[];postMessage({id:o.id,r:o.h?rootHuman(o):root(o.d,o.ms,o.noise)})};';
 function mkWorker(){
   try{const w=new Worker(URL.createObjectURL(new Blob([$('eng').textContent+'\n'+WK],{type:'text/javascript'})));
     w.onmessage=e=>{if(pending&&e.data.id===pending.id){const p=pending;pending=null;p.cb(e.data.r)}};
     w.onerror=ev=>{if(ev.preventDefault)ev.preventDefault();worker=null;if(pending)runLocal()};
     return w}catch(e){return null}}
-function runLocal(){const p=pending;if(!p)return;setTimeout(()=>{if(pending!==p)return;const r=root(p.msg.d,p.msg.ms,p.msg.noise);if(pending!==p)return;pending=null;p.cb(r)},40)}
+function runLocal(){const p=pending;if(!p)return;setTimeout(()=>{if(pending!==p)return;const R=()=>p.msg.h?rootHuman(p.msg):root(p.msg.d,p.msg.ms,p.msg.noise);const r=p.st?withSaved(()=>{B=p.st.B.slice();T=p.st.T;CS=p.st.CS;EP=p.st.EP;HM=p.st.HM;ST=[];return R()}):R();if(pending!==p)return;pending=null;p.cb(r)},40)}
 // 1) Stockfish rápido (WASM) si está junto a la página (GitHub Pages lo copia al publicar)
 // 2) Versión JavaScript desde CDN, que funciona aunque el navegador bloquee WebAssembly
 const SF_FILES=[{url:'stockfish/stockfish-19-lite-single.js',v:'wasm'},
@@ -409,22 +445,25 @@ function sfLoad(i){
 function sfReady(){render();if(sfWait){const f=sfWait;sfWait=null;busy=false;f()}}
 function sfLine(l){
   const j=sfCur;if(!j)return;
-  if(l.startsWith('info')&&l.indexOf(' pv ')>0){const d=l.match(/ depth (\d+)/),cp=l.match(/ score cp (-?\d+)/),mt=l.match(/ score mate (-?\d+)/);
-    if(d)j.d=+d[1];if(cp)j.s=+cp[1];if(mt){const n=+mt[1];j.s=n>0?MATE-(2*n-1):-(MATE-2*Math.abs(n))}}
+  if(l.startsWith('info')&&l.indexOf(' pv ')>0){const d=l.match(/ depth (\d+)/),cp=l.match(/ score cp (-?\d+)/),mt=l.match(/ score mate (-?\d+)/),mi=l.match(/ multipv (\d+)/),k=mi?+mi[1]:1;
+    let s=null;if(cp)s=+cp[1];if(mt){const n=+mt[1];s=n>0?MATE-(2*n-1):-(MATE-2*Math.abs(n))}
+    if(s!==null){const pv=l.split(' pv ')[1].trim().split(' ');(j.lines||(j.lines=[]))[k-1]={u:pv[0],s,pv:pv.slice(0,6)};if(k===1){j.s=s;if(d)j.d=+d[1]}}}
   else if(l.startsWith('bestmove')){sfCur=null;const mv=l.split(' ')[1];
-    if(!j.dead){if(mv&&mv!=='(none)')j.cb({f:sqi(mv.slice(0,2)),t:sqi(mv.slice(2,4)),pr:mv[4]?(j.T==='w'?mv[4].toUpperCase():mv[4]):'',s:j.s||0,d:j.d||0,sf:1});else j.cb(null)}
+    if(!j.dead){if(mv&&mv!=='(none)')j.cb({f:sqi(mv.slice(0,2)),t:sqi(mv.slice(2,4)),pr:mv[4]?(j.T==='w'?mv[4].toUpperCase():mv[4]):'',s:j.s||0,d:j.d||0,sf:1,lines:(j.lines||[]).filter(Boolean)});else j.cb(null)}
     if(sfQueue){const q=sfQueue;sfQueue=null;sfStart(q)}}}
 function sfStart(j){
   const lim=j.elo||0;
   if(lim!==sfLimit){if(lim){sf.postMessage('setoption name UCI_LimitStrength value true');sf.postMessage('setoption name UCI_Elo value '+lim)}else sf.postMessage('setoption name UCI_LimitStrength value false');sfLimit=lim}
+  const mp=j.mpv||1;if(mp!==sfMpv){sf.postMessage('setoption name MultiPV value '+mp);sfMpv=mp}
   sf.postMessage('position fen '+j.fen);sf.postMessage('go movetime '+j.ms);sfCur=j}
+let sfMpv=1;
 function toFen(){
   let f='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=B[r*8+c];if(!p)e++;else{if(e){f+=e;e=0}f+=p}}if(e)f+=e;if(r<7)f+='/'}
   const cs=(CS&1?'K':'')+(CS&2?'Q':'')+(CS&4?'k':'')+(CS&8?'q':'');
   return f+' '+T+' '+(cs||'-')+' '+(EP>=0?sqn(EP):'-')+' '+HM+' '+(Math.floor(moves.length/2)+1)}
-function think(o,cb){
-  if(o.sf&&sfState==='ready'&&sf){const j={fen:toFen(),T,elo:o.elo,ms:o.ms,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
-  const id=++reqId;pending={id,cb,msg:o};if(worker)worker.postMessage(Object.assign({id,B:B.slice(),T,CS,EP,HM},o));else runLocal()}
+function think(o,cb,st){
+  if(o.sf&&sfState==='ready'&&sf){const j={fen:st?st.fen:toFen(),T:st?st.T:T,elo:o.elo,ms:o.ms,mpv:o.mpv,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
+  const id=++reqId;pending={id,cb,msg:o,st};if(worker)worker.postMessage(Object.assign({id},st?{B:st.B,T:st.T,CS:st.CS,EP:st.EP,HM:st.HM}:{B:B.slice(),T,CS,EP,HM},o));else runLocal()}
 function cancel(){reqId++;lt++;sfWait=null;sfQueue=null;if(sfCur){sfCur.dead=true;try{sf.postMessage('stop')}catch(e){}}if(pending){pending=null;if(worker){worker.terminate();worker=mkWorker()}}busy=false}
 function later(fn,ms){const my=lt;setTimeout(()=>{if(my===lt)fn()},ms)}
 worker=mkWorker();
@@ -470,13 +509,27 @@ function checkEnd(){
   if(!act){
     if(over&&over.indexOf('Has ganado')>=0){evalW=pc==='w'?MATE:-MATE;if(gameExam){const e=prog.ex[gameExam]||{};e.g=1;prog.ex[gameExam]=e;saveProg();over+=' Has aprobado la partida del examen del nivel '+gameExam+'.'}}
     if(over&&over.indexOf('Gana la máquina')>=0)evalW=pc==='w'?-MATE:MATE;
-    if(over&&over.indexOf('Tablas')===0)evalW=0}}
+    if(over&&over.indexOf('Tablas')===0)evalW=0;
+    if(over)recordGame()}}
 function applyMove(m){const L=legal();m.san=san(m,L);make(m);moves.push(m);keys.push(key());sel=-1;hint=null;promo=null;checkEnd()}
 
 // ---------- partida libre ----------
 function newGame(exam){
-  cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?LEVELS.find(l=>l.n===exam).examen.partida:0;setHash('');
-  loadStart();render();if(T!==pc)engineMove()}
+  cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
+  if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
+  loadStart();game=newRecord(PROF[exam?examProf:prof].elo,null,0);render();if(T!==pc)engineMove()}
+function newRecord(opp,start,base){return{id:Date.now(),date:today(),pc,opp,start,base,aids:false,exam:gameExam,saved:false}}
+const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
+const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
+function recordGame(){
+  if(!game||game.saved)return;game.saved=true;
+  const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
+  const res=over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d';
+  const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,why:over};
+  g.rated=!g.aids&&mv.length>=10;
+  if(g.rated){if(coach.elo==null)coach.elo=g.opp;const E=1/(1+Math.pow(10,(g.opp-coach.elo)/400)),S=res==='w'?1:res==='d'?.5:0,K=coach.n<5?80:coach.n<15?40:20;
+    g.delta=Math.round(K*(S-E));coach.elo=Math.max(100,coach.elo+g.delta);coach.n++}
+  coach[res]++;games.unshift(g);games=games.slice(0,20);saveGames();saveCoach()}
 function bookMove(){
   if(moves.length>=12)return null;
   const h=moves.map(uci);
@@ -490,13 +543,14 @@ function engineMove(){
   const bk=P.elo<3190?bookMove():null;
   if(bk){later(()=>{busy=false;applyMove(bk);render()},500);return}
   think(lv,r=>{
-    const go=()=>{busy=false;if(!r){render();return}evalW=T==='w'?r.s:-r.s;const m=findMove(r);if(m){applyMove(m)}render()};
+    const go=()=>{busy=false;if(!r){render();return}if(!r.h)evalW=T==='w'?r.s:-r.s;const m=findMove(r);if(m){applyMove(m)}render()};
     const wait=Math.max(0,350-(Date.now()-t0));wait?later(go,wait):go()})}
 function askHint(){
-  if(busy||over||T!==pc||act)return;busy=true;sel=-1;render();
+  if(busy||over||T!==pc||act)return;busy=true;sel=-1;if(game)game.aids=true;render();
   think(sfState==='ready'?{sf:true,elo:0,ms:1500}:{d:40,ms:2200,noise:0},r=>{busy=false;if(r){const m=findMove(r);if(m){hint={m,san:san(m,legal()),s:r.s,d:r.d,sf:r.sf};evalW=T==='w'?r.s:-r.s}}render()})}
 function undo(){
   cancel();if(!moves.length){render();return}
+  if(game)game.aids=true;
   do{const m=moves.pop();keys.pop();unmake(m)}while(moves.length&&T!==pc);
   over=null;hint=null;sel=-1;promo=null;render();if(T!==pc)engineMove()}
 
@@ -550,6 +604,7 @@ function exSolved(){
   if(act.kind==='examen')act.res[act.i]=clean;
   if(act.kind==='tema'){act.res[act.i]=act.res[act.i]||clean||'r';if(act.list.every((_,j)=>act.res[j])){prog.t[act.topic]=1;saveProg()}}
   if(act.kind==='reto'){if(!act.rated&&!act.hinted&&!act.shown)rate(true);if(act.daily){pst.day=today();savePst()}}
+  if(act.kind==='repaso'&&clean){const f=act.list[act.i].fen;coach.deck=coach.deck.filter(d=>d.fen!==f);saveCoach()}
   render()}
 function exShow(){
   const e=act.list[act.i];if(act.st!=='ask'&&act.st!=='bad')return;
@@ -593,16 +648,184 @@ function startExam(n){
 function myMaterial(){let s=0;for(const p of B)if(p&&cOf(p)===pc&&p.toLowerCase()!=='k'&&p.toLowerCase()!=='p')s++;return s}
 function pracMove(m){
   if(act.st!=='ask')return;
-  const had=myMaterial();applyMove(m);act.n++;
-  if(over&&over.indexOf('Has ganado')>=0){act.st='ok';prog.t[act.topic]=1;saveProg();render();return}
-  if(over){act.st='bad';act.msg=over.indexOf('ahogado')>=0?'¡Ahogado! El rey rival no podía moverse pero no estaba en jaque: tablas.':over;render();return}
-  if(act.n>=act.tp.max){act.st='bad';act.msg=`Has llegado al límite de ${act.tp.max} jugadas sin dar mate.`;render();return}
+  const tp=act.tp,goal=tp.goal||'mate',had=myMaterial(),Q=pc==='w'?'Q':'q',Pn=pc==='w'?'P':'p',Qr=pc==='w'?'q':'Q';
+  applyMove(m);act.n++;
+  const fin=(ok,msg)=>{act.st=ok?'ok':'bad';act.msg=msg||'';if(ok){prog.t[act.topic]=1;saveProg()}render()};
+  const ahog='¡Ahogado! El rey rival no podía moverse pero no estaba en jaque: tablas.';
+  if(goal==='mate'){
+    if(over&&over.indexOf('Has ganado')>=0)return fin(true);
+    if(over)return fin(false,over.indexOf('ahogado')>=0?ahog:over);
+    if(act.n>=tp.max)return fin(false,`Has llegado al límite de ${tp.max} jugadas sin dar mate.`)}
+  else if(goal==='corona'){
+    if(over)return fin(over.indexOf('Has ganado')>=0,over.indexOf('ahogado')>=0?ahog:over);
+    if(act.n>=tp.max&&!m.pr)return fin(false,`Has llegado al límite de ${tp.max} jugadas sin coronar.`)}
+  else if(goal==='tablas'){
+    if(over)return fin(over.indexOf('Tablas')===0,over);
+    if(act.n>=tp.max)return fin(true)}
   busy=true;render();
   const go=r=>{busy=false;const mm=r&&findMove(r);if(mm)applyMove(mm);
-    if(myMaterial()<had){act.st='bad';act.msg='El rey rival se ha comido tu pieza. ¡Mantenla siempre protegida!'}
-    else if(over){act.st='bad';act.msg=over}
+    if(goal==='mate'){if(myMaterial()<had)return fin(false,'El rey rival se ha comido tu pieza. ¡Mantenla siempre protegida!');if(over)return fin(false,over)}
+    else if(goal==='corona'){const q=B.includes(Q);
+      if(m.pr)return q?fin(true):fin(false,'Has coronado, pero el rey rival se ha comido la dama nueva.');
+      if(!B.includes(Pn))return fin(false,'El rey rival se ha comido tu peón: tablas.');if(over)return fin(false,over)}
+    else if(goal==='tablas'){if(B.includes(Qr))return fin(false,'El peón ha coronado. Para aguantar, ponte delante del peón y toma la oposición.');if(over)return fin(over.indexOf('Tablas')===0,over)}
     render()};
   think(sfState==='ready'?{sf:true,elo:0,ms:300}:{d:6,ms:600,noise:0},go)}
+
+// ---------- entrenador: análisis de partidas ----------
+const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const V1={p:1,n:3,b:3,r:5,q:9,k:0};
+function withSaved(fn){const sv=[B.slice(),T,CS,EP,HM,ST.slice(),moves.slice(),keys.slice()];try{return fn()}finally{B=sv[0];T=sv[1];CS=sv[2];EP=sv[3];HM=sv[4];ST=sv[5];moves=sv[6];keys=sv[7]}}
+function setPos(f){const p=f.trim().split(/\s+/);B=[];for(const ch of p[0].replace(/\//g,'')){if(/\d/.test(ch))for(let i=0;i<+ch;i++)B.push('');else B.push(ch)}
+  T=p[1]||'w';const c=p[2]||'-';CS=(c.includes('K')?1:0)|(c.includes('Q')?2:0)|(c.includes('k')?4:0)|(c.includes('q')?8:0);EP=p[3]&&p[3]!=='-'?sqi(p[3]):-1;HM=+(p[4]||0);ST=[]}
+const snap=()=>({fen:toFen(),B:B.slice(),T,CS,EP,HM});
+function gamePos(g){return withSaved(()=>{setPos(g.start||START_FEN);moves=[];const out=[snap()],sans=[];
+  for(const u of g.moves){const m=uciMove(u);if(!m)break;sans.push(san(m,legal()));make(m);moves.push(m);out.push(snap())}g.sans=sans;return out})}
+const matFor=col=>{let s=0;for(const p of B)if(p){const v=V1[p.toLowerCase()];s+=cOf(p)===col?v:-v}return s};
+function attacksFrom(sq){const p=B[sq];if(!p)return[];const r=sq>>3,c=sq&7,t=p.toLowerCase(),w=p<'a',out=[];
+  if(t==='p'){const rr=r+(w?-1:1);for(const dc of[-1,1])if(on(rr,c+dc))out.push(rr*8+c+dc);return out}
+  if(t==='n'||t==='k'){for(const[dr,dc]of(t==='n'?KN:KG))if(on(r+dr,c+dc))out.push((r+dr)*8+c+dc);return out}
+  for(const[dr,dc]of(t==='b'?DB:t==='r'?DR:DQ)){let rr=r+dr,cc=c+dc;while(on(rr,cc)){out.push(rr*8+cc);if(B[rr*8+cc])break;rr+=dr;cc+=dc}}return out}
+function rayPairs(sq){const t=B[sq].toLowerCase(),r=sq>>3,c=sq&7,res=[];
+  for(const[dr,dc]of(t==='b'?DB:t==='r'?DR:t==='q'?DQ:[])){let rr=r+dr,cc=c+dc,first=-1;while(on(rr,cc)){const x=rr*8+cc;if(B[x]){if(first<0)first=x;else{res.push([first,x]);break}}rr+=dr;cc+=dc}}return res}
+function tacticThemes(m){
+  const me=T,enemy=x=>B[x]&&cOf(B[x])!==me,th=[],before={};
+  for(let s=0;s<64;s++)if(B[s]&&cOf(B[s])===me&&'brq'.includes(B[s].toLowerCase()))before[s]=attacksFrom(s).filter(enemy).map(x=>B[x].toLowerCase());
+  make(m);const to=m.t,mv=V1[m.p.toLowerCase()];
+  const hit=attacksFrom(to).filter(enemy).map(x=>B[x].toLowerCase()),big=hit.filter(t=>t==='k'||V1[t]>=3);
+  if(big.length>=2&&(hit.includes('k')||big.some(t=>V1[t]>mv)))th.push('horquilla');
+  if('brq'.includes(m.p.toLowerCase()))for(const[a,b]of rayPairs(to)){if(!enemy(a)||!enemy(b))continue;const ta=B[a].toLowerCase(),tb=B[b].toLowerCase();
+    if((ta==='k'||ta==='q')&&V1[tb]<(ta==='k'?99:V1[ta])&&tb!=='p')th.push('enfilada');if((tb==='k'||tb==='q'||tb==='r')&&(tb==='k'?99:V1[tb])>V1[ta])th.push('clavada')}
+  for(let s=0;s<64;s++){if(s===to||!B[s]||cOf(B[s])!==me||!'brq'.includes(B[s].toLowerCase()))continue;
+    if(attacksFrom(s).filter(enemy).map(x=>B[x].toLowerCase()).some(t=>(t==='k'||t==='q')&&!(before[s]||[]).includes(t))){th.push('descubierta');break}}
+  unmake(m);return th}
+const cpOf=s=>Math.abs(s)>MATE-1000?(s>0?1000:-1000):Math.max(-1000,Math.min(1000,s));
+const Wp=cp=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+// precisión de la partida como en Lichess: media entre la media normal y la armónica (castiga los errores gordos)
+const avg=a=>{if(!a.length)return null;const m=a.reduce((x,y)=>x+y,0)/a.length,h=a.length/a.reduce((x,y)=>x+1/Math.max(y,1),0);return Math.round((m+h)/2)};
+function errTheme(g,P,i){
+  const ev=g.an.ev,aft=ev[i+1],me=g.pc;
+  if(aft.s>MATE-1000)return'mate';
+  const r=withSaved(()=>{
+    // ¿qué gana el rival tras mi jugada?
+    setPos(P[i+1].fen);const m0=matFor(me),pv=aft.pv||[],n=Math.min(4,pv.length);let loss=0,first=null,th=[];
+    for(let k=0;k<n;k++){const m=uciMove(pv[k]);if(!m)break;if(k===0){first=m;th=tacticThemes(m)}make(m);if(k%2===1||k===n-1)loss=Math.max(loss,m0-matFor(me))}
+    if(loss>=2)return th[0]||(first&&first.c?'colgada':'tactica');
+    // ¿qué se me escapó?
+    if(ev[i].s>MATE-1000)return'mate';
+    setPos(P[i].fen);const g0=matFor(me),bp=ev[i].pv||[],nb=Math.min(4,bp.length);let gain=0,bt=[];
+    for(let k=0;k<nb;k++){const m=uciMove(bp[k]);if(!m)break;if(k===0)bt=tacticThemes(m);make(m);if(k%2===1||k===nb-1)gain=Math.max(gain,matFor(me)-g0)}
+    if(gain>=2)return bt[0]||'tactica';
+    return null});
+  if(r)return r;
+  if(!g.start&&i<24)return'apertura';
+  const npm=withSaved(()=>{setPos(P[i].fen);let n=0;for(const p of B)if(p&&!'pk'.includes(p.toLowerCase()))n+=V1[p.toLowerCase()];return n});
+  return npm<=14?'finales':'estrategia'}
+function analyze(g){
+  if(!g.an)g.an={ev:[],done:false};if(g.an.done)return;
+  const P=gamePos(g);
+  const run=()=>{
+    if(!act||act.type!=='review'||act.g!==g)return;
+    const i=g.an.ev.length;if(i>=P.length){finishAnalysis(g,P);return}
+    if(sfState==='loading'){sfWait=run;return}
+    const st=P[i],term=withSaved(()=>{setPos(st.fen);return legal().length?null:{s:inCheck(T)?-MATE:0}});
+    if(term){g.an.ev.push({s:term.s,b:null,pv:[],l:[]});render();later(run,0);return}
+    const mine=st.T===g.pc,o=sfState==='ready'?{sf:true,elo:0,ms:sfVer==='wasm'?220:420,mpv:mine?3:1}:{d:30,ms:350,noise:0};
+    think(o,r=>{
+      if(!act||act.g!==g)return;
+      const b=r?sqn(r.f)+sqn(r.t)+(r.pr?r.pr.toLowerCase():''):null;
+      g.an.ev.push({s:r?r.s:0,b,pv:r&&r.lines&&r.lines[0]?r.lines[0].pv:(b?[b]:[]),l:r&&r.lines?r.lines.map(x=>[x.u,x.s]):(b?[[b,r.s]]:[])});
+      if(g.an.ev.length%8===0)saveGames();render();run()},st)};
+  run()}
+function finishAnalysis(g,P){
+  const ev=g.an.ev,N=g.moves.length,cls=[],aU=[],aM=[];
+  for(let i=0;i<N;i++){
+    const side=P[i].T,u=g.moves[i],best=ev[i].b;
+    let drop=u===best?0:Math.max(0,Wp(cpOf(ev[i].s))-Wp(cpOf(-ev[i+1].s)));
+    const a=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*drop)-3.1669));
+    const it={c:drop>=15?'grave':drop>=10?'error':drop>=5?'impre':u===best?'mejor':'',side};
+    if(side===g.pc){aU.push(a);if(it.c==='grave'||it.c==='error')it.th=errTheme(g,P,i)}else aM.push(a);
+    cls.push(it)}
+  g.an.cls=cls;g.an.acc=[avg(aU),avg(aM)];g.an.done=true;
+  cls.forEach((it,i)=>{if(it.side!==g.pc||!(it.c==='grave'||it.c==='error')||!ev[i].b)return;
+    const sb=cpOf(ev[i].s),acc=[...new Set([ev[i].b].concat((ev[i].l||[]).filter(x=>cpOf(x[1])>=sb-60).map(x=>x[0])))];
+    if(!coach.deck.some(d=>d.fen===P[i].fen))coach.deck.unshift({fen:P[i].fen,best:ev[i].b,acc,th:it.th,played:g.sans[i],g:g.id})});
+  coach.deck=coach.deck.slice(0,40);saveCoach();saveGames();render()}
+const WTH={colgada:{t:'Piezas colgadas',d:'dejaste piezas sin defender',ruta:[1,'colgadas'],reto:'colgada'},
+  mate:{t:'Mates',d:'se te pasó un mate, a favor o en contra',ruta:[2,'mates2'],reto:'mate'},
+  horquilla:{t:'Horquillas',d:'hubo horquillas, tuyas o del rival',ruta:[2,'horquilla'],reto:'horquilla'},
+  clavada:{t:'Clavadas',d:'hubo clavadas, tuyas o del rival',ruta:[2,'clavada'],reto:'clavada'},
+  enfilada:{t:'Enfiladas',d:'hubo enfiladas, tuyas o del rival',ruta:[2,'enfilada'],reto:'enfilada'},
+  descubierta:{t:'Ataques a la descubierta',d:'hubo ataques a la descubierta',ruta:[2,'descubierta'],reto:'descubierta'},
+  tactica:{t:'Golpes tácticos',d:'se ganó o perdió material con un golpe táctico',ruta:[3,'comb'],reto:'material'},
+  apertura:{t:'Apertura',d:'te equivocaste en las primeras jugadas',ruta:[2,'apertura'],reto:null},
+  finales:{t:'Finales',d:'te equivocaste en el final',ruta:[3,'oposicion'],reto:'final'},
+  estrategia:{t:'Medio juego',d:'jugadas imprecisas sin pérdida inmediata de material',ruta:null,reto:null}};
+function weak(){const w={};let ng=0;for(const g of games){if(!g.an||!g.an.done)continue;if(++ng>10)break;g.an.cls.forEach(c=>{if(c.th)w[c.th]=(w[c.th]||0)+(c.c==='grave'?1.5:1)})}
+  return{list:Object.entries(w).sort((a,b)=>b[1]-a[1]),ng}}
+function plan(){
+  const out=[],W=weak();
+  if(!games.length){out.push({t:'Juega una partida completa',d:'Contra la máquina, hasta el final. Luego la analizo contigo.',a:'play'});return out}
+  const pend=games.find(g=>!g.an||!g.an.done);if(pend)out.push({t:'Analiza tu última partida',d:'Mira dónde se torció y qué podías haber jugado.',a:'openg',g:pend.id});
+  if(coach.deck.length)out.push({t:`Repasa tus errores (${coach.deck.length})`,d:'Posiciones de tus partidas donde había algo mejor. ¿Las encuentras ahora?',a:'deck'});
+  const top=W.list.find(([k])=>WTH[k]&&(WTH[k].ruta||WTH[k].reto));
+  if(top){const T0=WTH[top[0]],n=Math.round(top[1]);
+    if(T0.ruta){const tp=topicOf(T0.ruta[0],T0.ruta[1]);if(tp)out.push({t:'Estudia: '+tp.t,d:`Tu punto débil ahora mismo: ${T0.t.toLowerCase()} (${n} errores en tus últimas partidas).`,a:'topic',lv:T0.ruta[0],tp:T0.ruta[1]})}
+    if(T0.reto)out.push({t:'Practica: desafíos de '+T0.t.toLowerCase(),d:'Problemas del mismo tema para fijar el patrón.',a:'retoth',th:T0.reto})}
+  const e=coach.elo!=null?coach.elo:PROF[prof].elo,i=nearestProf(e);
+  out.push({t:`Juega contra ${PROF[i].elo} Elo`,d:coach.elo!=null?'Una partida a tu nivel, sin deshacer ni pistas, para afinar tu Elo.':'Una partida sin deshacer ni pistas para estimar tu Elo.',a:'playlv',i});
+  return out.slice(0,5)}
+function openReview(g){cancel();tab='coach';setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();render();analyze(g)}
+function reviewPos(){
+  const g=act.g,p=act.sel,it=g.an&&g.an.done?g.an.cls[p-1]:null,bad=it&&it.side===g.pc&&['grave','error','impre'].includes(it.c),upto=bad?p-1:p;
+  loadStart(g.start);for(let k=0;k<upto;k++){const m=uciMove(g.moves[k]);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}
+  act.arrows=[];if(bad){const pm=uciMove(g.moves[p-1]),b=g.an.ev[p-1].b,bm=b&&b!==g.moves[p-1]?uciMove(b):null;if(pm)act.arrows.push({m:pm,c:'#d0453a'});if(bm)act.arrows.push({m:bm,c:'#2f6fed'})}}
+function reviewGo(p){if(!act||act.type!=='review')return;act.sel=Math.max(0,Math.min(act.g.moves.length,p));reviewPos();render()}
+const RES={w:'Ganaste',l:'Perdiste',d:'Tablas'},CL={grave:['Error grave','??'],error:['Error','?'],impre:['Imprecisión','?!'],mejor:['La mejor jugada',''],'':['Buena jugada','']};
+function graphSvg(g){
+  const ev=g.an.ev,n=Math.max(1,g.moves.length),s0=(g.start||START_FEN).split(' ')[1];
+  const pts=ev.map((e,i)=>{const side=i%2===0?s0:(s0==='w'?'b':'w'),wv=Wp(cpOf(side==='w'?e.s:-e.s));return[i,100-wv]});
+  const poly=pts.map(p=>p[0]+','+p[1].toFixed(1)).join(' ');
+  const errs=g.an.done?g.an.cls.map((c,i)=>c.side===g.pc&&(c.c==='grave'||c.c==='error')?`<line x1="${i+1}" x2="${i+1}" y1="0" y2="100" stroke="#d0453a" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity=".7"/>`:'').join(''):'';
+  return `<svg class="graph" data-graph="1" viewBox="0 0 ${n} 100" preserveAspectRatio="none" role="img" aria-label="Evolución de la ventaja durante la partida"><rect width="${n}" height="100" fill="#2a2018"/>${pts.length>1?`<polygon points="0,100 ${poly} ${pts[pts.length-1][0]},100" fill="#f6ecda"/>`:''}<line x1="0" x2="${n}" y1="50" y2="50" stroke="#a8774f" stroke-width="1" vector-effect="non-scaling-stroke"/>${errs}<line x1="${act.sel}" x2="${act.sel}" y1="0" y2="100" stroke="#2f6fed" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`}
+function reviewPanel(){
+  const g=act.g,N=g.moves.length,an=g.an||{ev:[]},done=an.done,p=act.sel;
+  let x=`<button class="back" data-a="coach">← Volver al entrenador</button><p class="lg">${g.date.split('-').reverse().join('/')} · con ${g.pc==='w'?'blancas':'negras'} contra ${g.opp} Elo · ${RES[g.res]}${g.delta!=null?` (${g.delta>=0?'+':''}${g.delta})`:''}</p><h2>Análisis de la partida</h2>`;
+  if(!done)x+=`<p class="ln">Stockfish está revisando cada jugada… ${an.ev.length} de ${N+1} posiciones.</p><div class="prog"><i style="width:${Math.round(100*an.ev.length/(N+1))}%"></i></div>`;
+  else{const c=t=>an.cls.filter(k=>k.side===g.pc&&k.c===t).length;
+    const pl=(n,a,b)=>n+' '+(n===1?a:b);
+    x+=`<div class="two"><div><b>${an.acc[0]??'—'}%</b><span>tu precisión</span></div><div><b>${an.acc[1]??'—'}%</b><span>precisión de la máquina</span></div></div><p class="sub"><span class="c-impre">${pl(c('impre'),'imprecisión','imprecisiones')}</span> · <span class="c-error">${pl(c('error'),'error','errores')}</span> · <span class="c-grave">${pl(c('grave'),'error grave','errores graves')}</span></p>`}
+  if(an.ev.length>1)x+=graphSvg(g);
+  if(p===0)x+=`<p class="ln">Posición inicial. Usa las flechas o toca una jugada.</p>`;
+  else{const it=done?an.cls[p-1]:null,mine=(p-1)%2===((g.start||START_FEN).split(' ')[1]===g.pc?0:1),who=mine?'Tú':'La máquina',nm=Math.floor((p-1+((g.start||START_FEN).split(' ')[1]==='b'?1:0))/2)+1;
+    x+=`<p class="ask">${nm}. ${who}: <b>${g.sans[p-1]}</b>${it?` · <span class="c-${it.c||'ok'}">${CL[it.c][0]}</span>`:''}</p>`;
+    if(it&&mine&&['grave','error','impre'].includes(it.c)){const b=an.ev[p-1].b,bs=b?withSaved(()=>{setPos(gamePos(g)[p-1].fen);const m=uciMove(b);return m?san(m,legal()):b}):'';
+      x+=`<p class="ln">Lo mejor era <b class="best">${bs}</b> (flecha azul). Tu jugada es la roja.${it.th&&WTH[it.th]?` Tema: ${WTH[it.th].t.toLowerCase()}.`:''}</p>`}}
+  x+=`<div class="nav">${btn('rv0','«')}${btn('rvp','‹ Anterior')}${btn('rvn','Siguiente ›',1)}${btn('rvN','»')}</div>`;
+  let ml='';const off=(g.start||START_FEN).split(' ')[1]==='b'?1:0;
+  for(let i=0;i<N;i++){const c=done?an.cls[i].c:'';if((i+off)%2===0||i===0)ml+=`${i?'</span>':''}<span class="mrow"><i>${Math.floor((i+off)/2)+1}.</i>${i===0&&off?'<b class="mv">…</b>':''}`;
+    ml+=`<button class="mv${p===i+1?' on':''}${c?' c-'+c:''}" data-ply="${i+1}">${g.sans[i]}${CL[c]?CL[c][1]:''}</button>`}
+  x+=`<div class="rv">${ml}</span></div>`;
+  if(done&&coach.deck.some(d=>d.g===g.id))x+=`<div class="lact">${btn('deck','Repasar mis errores',1)}</div>`;
+  return x}
+function startDeck(){
+  if(!coach.deck.length)return;tab='coach';setHash('entrenador');
+  startEx({kind:'repaso',list:coach.deck.slice(0,10).map(d=>({fen:d.fen,sol:[d.best],acc:[d.acc],th:d.th?[d.th]:[],q:'En esta posición de tu partida había algo mejor. ¿Lo encuentras?',exp:`En la partida jugaste ${d.played}.`}))})}
+function renderCoach(){
+  const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
+  const W=weak(),pr=coach.n<5;
+  let x=`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
+    <p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel.</p>
+    <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
+  x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
+  x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
+  if(!W.ng)x+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
+  else if(!W.list.length)x+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
+  else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
+      (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
+  x+=`</article><article class="card"><h2>Tus partidas</h2>`;
+  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
+  x+=`</article>`;M.innerHTML=x}
 
 // ---------- pintado ----------
 const xy=sq=>{let r=sq>>3,c=sq&7;if(pc==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
@@ -617,17 +840,19 @@ function renderBoard(){
     const cl='sq'+((r+c)&1?' d':'')+(last&&(last.f===sq||last.t===sq)?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'');
     let co='';if((di>>3)===7)co+=`<span class="co f">${'abcdefgh'[c]}</span>`;if((di&7)===0)co+=`<span class="co r">${8-r}</span>`;
     h+=`<button class="${cl}" data-sq="${sq}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(p<'a'?' blanco':' negro'):''}">${co}${p?glyph(p):''}</button>`}
-  if(hint&&!hint.only){const[x1,y1]=xy(hint.m.f),[x2,y2]=xy(hint.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
+  const AR=hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:[];
+  if(AR.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const a of AR){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
     const ex=x2-ux*.18,ey=y2-uy*.18,bx=ex-ux*.42,by=ey-uy*.42,px=-uy*.27,py=ux*.27;
-    h+=`<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true"><line x1="${x1+ux*.15}" y1="${y1+uy*.15}" x2="${bx}" y2="${by}" stroke="#2f6fed" stroke-opacity=".88" stroke-width=".2" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+px},${by+py} ${bx-px},${by-py}" fill="#2f6fed" fill-opacity=".88"/></svg>`}
+    h+=`<line x1="${x1+ux*.15}" y1="${y1+uy*.15}" x2="${bx}" y2="${by}" stroke="${a.c}" stroke-opacity=".88" stroke-width=".2" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${a.c}" fill-opacity=".88"/>`}h+='</svg>'}
   if(promo){const w=T==='w';h+=`<div class="ov"><div class="pbox"><p>¿En qué quieres coronar?</p><div class="prow">${['q','r','b','n'].map(x=>`<button data-pr="${x}" aria-label="${NAME[x]}">${glyph(w?x.toUpperCase():x)}</button>`).join('')}</div><button class="btn" data-act="nopromo">Cancelar</button></div></div>`}
-  if(over&&!act)h+=`<div class="endb"><strong>${over}</strong><button class="btn pri" data-act="new">Jugar otra</button></div>`;
+  if(over&&!act)h+=`<div class="endb"><strong>${over}</strong><div class="lact">${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">Analizar</button>':''}<button class="btn pri" data-act="new">Jugar otra</button></div></div>`;
   $('board').innerHTML=h}
 const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-a="${a}">${t}</button>`;
 function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${act.res[j]===true?'y':act.res[j]===false?'n':act.res[j]?'y':''}${j===act.i?' cur':''}"></span>`).join('')}</div>`}
 function renderPanel(){
   const P=$('panel');if(!act){P.hidden=true;return}P.hidden=false;let x='';
-  const back=act.kind==='reto'?'':`<button class="back" data-a="ruta">← Volver a la ruta</button>`;
+  if(act.type==='review'){P.innerHTML=reviewPanel();return}
+  const back=act.kind==='reto'?'':act.kind==='repaso'?`<button class="back" data-a="coach">← Volver al entrenador</button>`:`<button class="back" data-a="ruta">← Volver a la ruta</button>`;
   if(act.type==='line'){
     const L=LES[act.li],N=L.mv.length,done=act.step>=N,ex=!done&&T===pc&&!busy?lineExpected():null;
     x=`${act.back?back:''}<p class="lg">${L.g} · ${Math.min(act.step,N)} de ${N} jugadas</p><h2>${L.t}</h2><div class="prog"><i style="width:${(act.step/N*100).toFixed(0)}%"></i></div><p class="ln">${act.note}</p>`;
@@ -641,10 +866,11 @@ function renderPanel(){
   else if(act.type==='ej'){
     const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
     const q=e.q||(N?`${side}: mate en ${N}.`:`${side}. Encuentra la mejor jugada.`);
+    if(act.kind==='repaso')x=`${back}<p class="lg">Repaso de tus errores · ${act.i+1} de ${act.list.length}</p><h2>¿Qué había que jugar?</h2>${dots()}`;
     if(act.kind==='tema'){const tp=act.tp;
       x=`${back}<p class="lg">Nivel ${act.level} · ejercicio ${act.i+1} de ${act.list.length}</p><h2>${tp.t}</h2>${act.i===0&&act.st!=='ok'?`<p class="ln">${tp.intro}</p>`:''}${dots()}`}
     else if(act.kind==='examen')x=`${back}<p class="lg">Examen del nivel ${act.level} · problema ${act.i+1} de ${act.list.length}</p><h2>Demuestra lo que sabes</h2><p class="ln">Necesitas ${act.min} aciertos a la primera. Sin pistas.</p>${dots()}`;
-    else x=`<p class="lg">${act.daily?'Desafío del día':'Desafío'}${act.st==='ok'||act.shown||act.rated?` · dificultad ${e.r}`:''}</p>`;
+    else if(act.kind!=='repaso')x=`<p class="lg">${act.daily?'Desafío del día':'Desafío'}${act.st==='ok'||act.shown||act.rated?` · dificultad ${e.r}`:''}</p>`;
     if(act.st==='intro')x+=`<p class="ask">Mira la última jugada del rival…</p>`;
     else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;
       x+='<div class="lact">';
@@ -655,6 +881,7 @@ function renderPanel(){
     else if(act.st==='ok'){
       const ok=act.tries===0&&!act.shown;
       if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p><p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p><div class="lact">${btn('nextreto','Siguiente desafío',1)}</div>`}
+      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp}${ok?' La quito de tu lista de errores.':''}</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}</div>`}
       else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}<div class="lact">`;
         const pend=act.list.findIndex((_,j)=>!act.res[j]);
         if(act.i<act.list.length-1)x+=btn('next','Siguiente ejercicio',1);else if(pend>=0)x+=btn('goto'+pend,'Ejercicio pendiente',1);else x+=btn('ruta','Volver a la ruta',1);
@@ -667,14 +894,14 @@ function renderPanel(){
     if(act.kind==='examen'&&act.st==='done'){}
   }
   else if(act.type==='prac'){const tp=act.tp;
-    x=`${back}<p class="lg">Nivel ${act.level} · práctica contra la máquina</p><h2>${tp.t}</h2><p class="ln">${tp.intro}</p><p class="sub">Jugada ${act.n} de ${tp.max} como máximo. La máquina defiende lo mejor posible.</p>`;
-    if(act.st==='ok')x+=`<p class="okm">¡Jaque mate en ${act.n} jugadas!</p><p class="ln">${tp.end}</p><div class="lact">${btn('ruta','Volver a la ruta',1)}${btn('retry','Repetir')}</div>`;
+    x=`${back}<p class="lg">Nivel ${act.level} · práctica contra la máquina</p><h2>${tp.t}</h2><p class="ln">${tp.intro}</p><p class="sub">Jugada ${act.n} de ${tp.max}${(tp.goal||'mate')==='tablas'?'':' como máximo'}. La máquina juega lo mejor posible.</p>`;
+    if(act.st==='ok')x+=`<p class="okm">${(tp.goal||'mate')==='corona'?`¡Has coronado en ${act.n} jugadas!`:(tp.goal||'mate')==='tablas'?'¡Tablas! Has aguantado.':`¡Jaque mate en ${act.n} jugadas!`}</p><p class="ln">${tp.end}</p><div class="lact">${btn('ruta','Volver a la ruta',1)}${btn('retry','Repetir')}</div>`;
     else if(act.st==='bad')x+=`<p class="warn">${act.msg}</p><div class="lact">${btn('retry','Intentarlo otra vez',1)}</div>`;
     else x+=`<div class="lact">${btn('retry','Empezar de nuevo')}</div>`}
   if(act.type==='ej'&&act.kind==='examen'&&act.st==='result'){
     const ok=act.res.filter(r=>r===true).length,pass=ok>=act.min,e=prog.ex[act.level]||{};
     x=`${back}<p class="lg">Examen del nivel ${act.level}</p><h2>${pass?'¡Aprobado!':'Casi…'}</h2>${dots()}<p class="ln">Has acertado ${ok} de ${act.list.length} a la primera${pass?'.':`; necesitabas ${act.min}. Repasa los temas del nivel y vuelve a intentarlo.`}</p>`+
-      (pass&&!e.g?`<p class="ln">Te falta la segunda parte: ganar una partida a la máquina de ${PROF[LEVELS.find(l=>l.n===act.level).examen.partida].elo} Elo.</p>`:'')+
+      (pass&&!e.g?`<p class="ln">Te falta la segunda parte: ganar una partida a la máquina de ${LEVELS.find(l=>l.n===act.level).examen.elo} Elo.</p>`:'')+
       `<div class="lact">${pass&&!e.g?btn('examgame','Jugar la partida del examen',1):''}${pass?'':btn('examagain','Repetir el examen',1)}${btn('ruta','Volver a la ruta')}</div>`}
   P.innerHTML=x}
 function levelStats(lv){
@@ -687,17 +914,17 @@ function renderMap(){
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}"><header><span class="num">${s.complete?'✓':lv.n}</span><div><h2>${lv.t}</h2><p>${lv.rango} Elo</p></div>${lv.n===rec?'<span class="badge">Tu nivel</span>':''}</header>
       <p class="lintro">${lv.intro}</p>${s.avail?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}<div class="topics">`;
-    lv.temas.forEach((t,j)=>{const d=prog.t[t.id];const kind=t.prox?'Próximamente':t.tipo==='ej'?`${t.ej.length} ejercicios`+(t.lecciones?' + lección':''):t.tipo==='practica'?'Práctica contra la máquina':(t.les.length===1?'1 lección guiada':`${t.les.length} lecciones guiadas`);
+    lv.temas.forEach((t,j)=>{const d=prog.t[t.id];const kind=t.prox?'Próximamente':t.tipo==='ej'?(t.ej.length===1?'1 ejercicio':`${t.ej.length} ejercicios`)+(t.lecciones?' + lección':''):t.tipo==='practica'?'Práctica contra la máquina':(t.les.length===1?'1 lección guiada':`${t.les.length} lecciones guiadas`);
       x+=`<button class="topic${d?' hecho':''}${t.prox?' prox':''}" ${t.prox?'disabled':''} data-lv="${lv.n}" data-tp="${t.id}"><span class="tick">${d?'✓':j+1}</span><span class="tt">${t.t}<small>${kind}</small></span></button>`});
     x+='</div>';
-    if(lv.examen){const g=PROF[lv.examen.partida].elo;
+    if(lv.examen){const g=lv.examen.elo;
       x+=`<div class="exam"><p><b>Examen del nivel ${lv.n}</b></p><div class="ex2"><button class="topic${s.e.p?' hecho':''}" data-exam="${lv.n}"><span class="tick">${s.e.p?'✓':'1'}</span><span class="tt">Problemas<small>${lv.examen.min} de ${lv.examen.de} a la primera</small></span></button>
         <button class="topic${s.e.g?' hecho':''}" data-examg="${lv.n}"><span class="tick">${s.e.g?'✓':'2'}</span><span class="tt">Partida<small>Gana a la máquina de ${g} Elo</small></span></button></div></div>`}
     else x+=`<p class="sub">Examen: próximamente.</p>`;
     x+='</article>'}
   M.innerHTML=x}
 function renderSide(){
-  $('cardPlay').hidden=tab!=='play';$('cardMoves').hidden=tab!=='play';$('cardReto').hidden=tab!=='reto';$('cardRuta').hidden=tab!=='ruta';
+  $('cardPlay').hidden=tab!=='play';$('cardMoves').hidden=tab!=='play';$('cardReto').hidden=tab!=='reto';$('cardRuta').hidden=tab!=='ruta';$('cardCoach').hidden=tab!=='coach';
   if(tab==='reto'){
     const pr=pst.n<10;
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
@@ -719,16 +946,19 @@ function renderSide(){
     $('cardRuta').innerHTML=x}}
 function render(){
   renderBoard();renderPanel();renderMap();renderSide();
-  $('boardWrap').hidden=tab==='ruta'&&!act;
+  renderCoach();
+  $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
   let st;const chk=inCheck(T);
   if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
-    const pre=act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:`Nivel ${act.level}`;
+    const pre=act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
     st=act.st==='ask'?`${pre} · <b>${e.q||(N?side+': mate en '+N+'.':side+'.')}</b>`:act.st==='intro'?`${pre} · mira la jugada del rival…`:act.st==='ok'?`${pre} · <b>¡Bien!</b>`:pre}
-  else if(act&&act.type==='prac')st=busy?'La máquina defiende…':act.st==='ok'?'<b>¡Conseguido!</b>':act.st==='bad'?'<b>Esta vez no ha salido.</b> Prueba otra vez.':'Te toca: da mate.';
+  else if(act&&act.type==='prac')st=busy?'La máquina defiende…':act.st==='ok'?'<b>¡Conseguido!</b>':act.st==='bad'?'<b>Esta vez no ha salido.</b> Prueba otra vez.':({corona:'Te toca: corona el peón.',tablas:'Te toca: aguanta las tablas.'}[act.tp.goal]||'Te toca: da mate.');
+  else if(act&&act.type==='review')st=act.g.an&&act.g.an.done?'Análisis de la partida':'Analizando la partida…';
   else if(tab==='ruta')st='Tu ruta para mejorar el Elo, paso a paso.';
+  else if(tab==='coach')st='Tu entrenador: análisis, puntos débiles y plan.';
   else if(tab==='reto')st='Desafíos';
   else if(over)st=`<b>${over}</b>`;
   else if(busy&&sfWait)st='Cargando Stockfish…';
@@ -746,9 +976,10 @@ function render(){
   $('moves').innerHTML=ml;$('empty').hidden=moves.length>0;const ol=$('moves');ol.scrollTop=ol.scrollHeight;
   $('bHint').disabled=!(play&&canMove())||!!gameExam;$('bUndo').disabled=!moves.some(m=>cOf(m.p)===pc)||!!gameExam;
   $('bHint').textContent=busy&&T===pc&&play?'Analizando…':'Mejor jugada';
-  const P=PROF[prof];$('eloR').value=prof;$('eloN').textContent=P.elo;
+  $('autoNote').hidden=!(coach.auto&&coach.elo!=null);
+  const P=PROF[prof];$('eloR').max=PROF.length-1;$('eloR').value=prof;$('eloN').textContent=P.elo;
   $('eloL').textContent=P.lab+(P.sf?'':' · Elo estimado');
-  $('engNote').textContent=P.sf?(sfState==='ready'?'Motor: Stockfish 19'+(sfVer==='wasm'?'':' (versión JavaScript)')+' con su limitador oficial de Elo.':sfState==='loading'?'Cargando Stockfish 19…':'No se pudo cargar Stockfish aquí: juega el motor básico (unos 1500 Elo como mucho).'):'Por debajo de 1320 juega un motor más sencillo; el Elo es aproximado.';
+  $('engNote').textContent=P.sf?(sfState==='ready'?'Motor: Stockfish 19'+(sfVer==='wasm'?'':' (versión JavaScript)')+' con su limitador oficial de Elo.':sfState==='loading'?'Cargando Stockfish 19…':'No se pudo cargar Stockfish aquí: juega el motor básico (unos 1500 Elo como mucho).'):'Por debajo de 1320 juega un rival «humano»: a veces no calcula y deja piezas colgadas, como un jugador de ese nivel. Elo aproximado.';
   $('examNote').hidden=!gameExam;if(gameExam)$('examNote').textContent=`Partida de examen contra ${PROF[examProf].elo} Elo. Al terminar, vuelve a «Jugar» para tu nivel normal.`;
   document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===tab));
   document.querySelectorAll('#segCol button').forEach(b=>b.classList.toggle('on',b.dataset.c===pc))}
@@ -756,7 +987,7 @@ function render(){
 // ---------- eventos ----------
 $('board').addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='new')newGame(gameExam&&over&&over.indexOf('Has ganado')<0?gameExam:0);if(a.dataset.act==='nopromo'){promo=null;sel=-1;render()}return}
+  if(a){if(a.dataset.act==='analyze'&&games[0]){openReview(games[0]);return}if(a.dataset.act==='new')newGame(gameExam&&over&&over.indexOf('Has ganado')<0?gameExam:0);if(a.dataset.act==='nopromo'){promo=null;sel=-1;render()}return}
   const pb=e.target.closest('[data-pr]');
   if(pb&&promo){const m=promo.find(x=>x.pr.toLowerCase()===pb.dataset.pr);if(m)userMove(m);return}
   const b=e.target.closest('[data-sq]');if(!b||!canMove())return;
@@ -773,13 +1004,16 @@ $('hint').addEventListener('click',e=>{if(e.target.closest('[data-act="play"]')&
 $('bHint').addEventListener('click',askHint);
 $('bUndo').addEventListener('click',undo);
 $('bNew').addEventListener('click',()=>newGame());
-$('eloR').addEventListener('input',e=>{prof=+e.target.value;saveCfg();render()});
+$('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach.auto=false;saveCoach()}if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
 $('segCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cfgPc=b.dataset.c;saveCfg();newGame()});
 $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='play'){if(tab!=='play'||act)newGame()}
   else if(m==='ruta'){cancel();tab='ruta';act=null;setHash('ruta');render()}
-  else if(m==='reto'){if(!(tab==='reto'&&act))startReto()}});
+  else if(m==='reto'){if(!(tab==='reto'&&act))startReto()}
+  else if(m==='coach'){cancel();tab='coach';act=null;setHash('entrenador');render()}});
 document.addEventListener('click',e=>{
+  const g0=e.target.closest('[data-graph]');if(g0&&act&&act.type==='review'){const r=g0.getBoundingClientRect();reviewGo(Math.round((e.clientX-r.left)/r.width*act.g.moves.length));return}
+  const pl=e.target.closest('[data-ply]');if(pl&&act&&act.type==='review'){reviewGo(+pl.dataset.ply);return}
   const t=e.target.closest('[data-tp],[data-exam],[data-examg],[data-a],[data-line],[data-th]');if(!t||t.closest('#board'))return;
   if(t.dataset.tp){startTopic(+t.dataset.lv,t.dataset.tp);window.scrollTo({top:0,behavior:'smooth'});return}
   if(t.dataset.exam){startExam(+t.dataset.exam);window.scrollTo({top:0,behavior:'smooth'});return}
@@ -790,13 +1024,21 @@ document.addEventListener('click',e=>{
   if(a==='ruta'){cancel();act=null;tab='ruta';setHash('ruta');render();return}
   if(a==='morereto'){retoTh=t.dataset.th;store.set('retoTh',retoTh);startReto();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='daily'){startReto(true);return}
+  if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
+  if(a==='auto'){coach.auto=!coach.auto;saveCoach();if(coach.auto&&coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}render();return}
+  if(a==='deck'){startDeck();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='openg'){const g=games.find(g=>String(g.id)===t.dataset.g);if(g){openReview(g);window.scrollTo({top:0,behavior:'smooth'})}return}
+  if(a==='plan'){const s=plan()[+t.dataset.i];if(!s)return;window.scrollTo({top:0,behavior:'smooth'});
+    if(s.a==='play')newGame();else if(s.a==='openg'){const g=games.find(g=>g.id===s.g);if(g)openReview(g)}else if(s.a==='deck')startDeck();
+    else if(s.a==='topic')startTopic(s.lv,s.tp);else if(s.a==='retoth'){retoTh=s.th;store.set('retoTh',retoTh);startReto()}else if(s.a==='playlv'){prof=s.i;saveCfg();newGame()}return}
+  if(act&&act.type==='review'){if(a==='rv0')reviewGo(0);if(a==='rvp')reviewGo(act.sel-1);if(a==='rvn')reviewGo(act.sel+1);if(a==='rvN')reviewGo(act.g.moves.length);return}
   if(!act)return;
   if(act.type==='line'){
     if(a==='arrow'){const ex=lineExpected();if(ex){hint={m:ex};render()}}
     if(a==='again')startLine(act.li,act.back);
     if(a==='nextline'){const tp=topicOf(act.back[0],act.back[1]);const nx=tp.les.find(t=>!doneLines[t]);if(nx)startLine(lineIdx(nx),act.back)}
     if(a==='totopic'){startTopic(act.back[0],act.back[1]);return}
-    if(a==='free'){act=null;tab='play';gameExam=0;hint=null;setHash('');render();if(!over&&T!==pc)engineMove()}
+    if(a==='free'){act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
     return}
   if(act.type==='ej'){const ex=act.list[act.i];
     if(a==='hint'&&act.st==='ask'){act.hinted=true;const m=act.alt?null:uciMove(ex.sol[act.k*2]);if(m)hint={m,only:act.kind==='reto'};render()}
@@ -810,10 +1052,12 @@ document.addEventListener('click',e=>{
     if(a==='examgame')newGame(act.level);
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
-if(/[?&]test\b/.test(location.search))window.__cm={act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+if(/[?&]test\b/.test(location.search))window.__cm={legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+document.addEventListener('keydown',e=>{if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}
 else if(H==='#desafios'){loadStart();startReto()}
+else if(H==='#entrenador'){loadStart();tab='coach';render()}
 else newGame();
 sfLoad(0);
 }

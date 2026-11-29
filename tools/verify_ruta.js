@@ -32,7 +32,7 @@ const RUTA = require('./ruta_src');
         console.log(`${tag} mejor ${L[0].move} (${L[0].mate ? 'M' + L[0].mate : L[0].cp}) aceptadas ${ok.map(l => l.move).join(',')} ventaja sobre la siguiente ${gap}`);
         if (e.mate && !(L[0].mate > 0 && L[0].mate <= want - k)) { console.log('  ⚠ no es mate en ' + (want - k)); problems++; }
         if (!e.mate && gap < 150 && !(e.alt && k === 0) && !e.umbral) { console.log('  ⚠ poco margen'); problems++; }
-        if (b < 150 && !L[0].mate && tema.id !== 'valor') { console.log('  ⚠ la solución no gana claramente'); problems++; }
+        if (b < 150 && !L[0].mate && tema.id !== 'valor' && !e.tablas) { console.log('  ⚠ la solución no gana claramente'); problems++; }
         sol.push(L[0].move); C.play(L[0].move);
         if (C.isMate() || k === want - 1) break;
         const R = await sf.analyse(C.getFen(), { depth: 16 });

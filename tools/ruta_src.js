@@ -35,7 +35,7 @@ module.exports = [
     intro: 'Más difícil que con la dama. La torre corta al rey en una fila o columna y tu rey se pone enfrente del rival (la «oposición»). Entonces, jaque con la torre y el rey enemigo retrocede una fila. Repite hasta llegar al borde.',
     end: 'Ya sabes dar mate con torre: en tus partidas, cambiar piezas cuando tienes una torre de más es una buena idea.' },
   ],
-  examen: { min: 6, de: 8, rango: [500, 800], temas: ['mate1', 'colgada', 'material'], partida: 0 } },
+  examen: { min: 6, de: 8, rango: [500, 800], temas: ['mate1', 'colgada', 'material'], elo: 600 } },
 
 { n: 2, t: 'Táctica básica', rango: '800–1200',
   intro: 'La táctica decide la mayoría de las partidas: golpes que ganan material o dan mate. Aprende a reconocer los patrones y a abrir bien la partida.',
@@ -81,5 +81,37 @@ module.exports = [
       { fen: '5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 0 1', q: 'Mate en dos. Pista: el rey está muy apretado.', exp: '¡El mate de Philidor! Ofreces la dama para que la torre tape la última salida y el caballo da mate.', mate: 2 },
     ], end: 'Si el rey rival tiene pocas casillas, busca jaques aunque cuesten material.' },
   ],
-  examen: { min: 8, de: 10, rango: [800, 1250], temas: ['horquilla', 'clavada', 'enfilada', 'descubierta', 'mate2', 'material', 'mate1', 'sacrificio'], partida: 2 } },
+  examen: { min: 8, de: 10, rango: [800, 1250], temas: ['horquilla', 'clavada', 'enfilada', 'descubierta', 'mate2', 'material', 'mate1', 'sacrificio'], elo: 1000 } },
+{ n: 3, t: 'Cálculo y finales', rango: '1200–1500',
+  intro: 'Ahora toca calcular combinaciones de varias jugadas, dominar los finales de peones y tener un repertorio de aperturas propio.',
+  temas: [
+  { id: 'comb', t: 'Combinaciones: desviación, atracción y eliminar al defensor', tipo: 'ej', tema: 'sacrificio',
+    intro: 'Una combinación es una serie de jugadas forzadas, a menudo con un sacrificio, que gana material o da mate. Tres ideas clave: desviar a un defensor de su puesto, atraer una pieza (o el rey) a una casilla mala y eliminar la pieza que defiende algo importante.',
+    ej: [
+      { fen: '2r3k1/5ppp/2q5/8/4Q3/8/5PPP/3R2K1 w - - 0 1', q: 'Desviación: la torre de c8 defiende la dama y también la última fila. ¿Puede con las dos cosas?', exp: 'Si la torre recaptura en c6, abandona la última fila y Td8 es mate. Las negras tienen que dejar la dama.' },
+      { fen: '6k1/2q3pp/8/6N1/8/8/6PP/5RK1 w - - 0 1', q: 'Atracción: lleva al rey negro a una casilla donde tu caballo le haga una horquilla.', exp: 'Tf8+ obliga a Rxf8, y entonces Ce6+ ataca a la vez al rey y a la dama.' },
+      { fen: '3q1bk1/5pp1/8/4N3/8/8/5PP1/2B3KR w - - 0 1', q: 'Atracción: sacrifica la torre para que el rey caiga en una horquilla.', exp: 'Th8+ atrae al rey a h8, y Cxf7+ ataca al rey y a la dama.' },
+      { fen: 'r5k1/5ppp/5n2/7Q/8/3B4/1B3PPP/6K1 w - - 0 1', q: 'Eliminar al defensor: el caballo de f6 es lo único que protege h7.', exp: 'Tras Axf6 gxf6, Dxh7+ y Dh8+ ganan la torre de a8. Sin su defensor, el rey se queda desprotegido.' },
+    ], end: 'Antes de descartar un sacrificio, pregúntate qué hace cada pieza del rival. Si una defiende dos cosas o su rey puede ser atraído a una casilla mala, puede haber una combinación.' },
+  { id: 'cuadrado', t: 'Finales de peones: la regla del cuadrado', tipo: 'ej', tema: 'final',
+    intro: '¿Puede el rey alcanzar a un peón que corre a coronar? Imagina un cuadrado desde el peón hasta su casilla de coronación. Si el rey puede entrar en ese cuadrado en su turno, lo alcanza; si no, el peón corona.',
+    ej: [
+      { fen: '8/8/8/P3k3/8/8/8/6K1 w - - 0 1', q: 'Tu rey está muy lejos. ¿Corona el peón? Juega la mejor jugada.', exp: 'El rey negro está fuera del cuadrado: si avanzas ya, no llega a tiempo. Mover tu rey sería un error, porque el rey negro entraría en el cuadrado.' },
+      { fen: '8/8/8/P3k3/8/8/8/6K1 b - - 0 1', q: 'Juegas con negras. ¿Puedes alcanzar el peón?', exp: 'Entrando en el cuadrado del peón (d5 o d6) lo alcanzas a tiempo y son tablas. Cualquier otra jugada llega tarde.', tablas: 1 },
+    ], end: 'La regla del cuadrado te ahorra calcular: cuenta casillas y sabrás al instante si el peón corona.' },
+  { id: 'oposicion', t: 'Finales de peones: la oposición', tipo: 'ej',
+    intro: 'Cuando los dos reyes están frente a frente con una casilla en medio, el que no tiene que mover «tiene la oposición»: obliga al otro a ceder el paso. En rey y peón contra rey, la oposición decide si se gana o son tablas.',
+    ej: [
+      { fen: '8/8/3k4/8/8/3K4/3P4/8 b - - 0 1', q: 'Juegas con negras: el rey blanco quiere abrir paso a su peón. ¿Cómo lo frenas?', exp: 'Rd5 pone tu rey frente al blanco: tomas la oposición y no puede avanzar. Cualquier otra jugada pierde.', tablas: 1 },
+    ], end: 'Regla práctica: el defensor se pone delante del peón y toma la oposición; el atacante adelanta su rey por delante del peón.' },
+  { id: 'kp', t: 'Corona con rey y peón', tipo: 'practica', goal: 'corona', fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', max: 30,
+    intro: 'Gana este final contra la máquina, que defiende perfectamente. La clave: adelanta primero el rey, por delante del peón, y usa la oposición. Si empujas el peón demasiado pronto, son tablas.',
+    end: 'Rey delante del peón y oposición: es la receta de todos los finales de peones.' },
+  { id: 'kpd', t: 'Aguanta las tablas con el rey', tipo: 'practica', goal: 'tablas', fen: '8/8/3k4/8/8/3K4/3P4/8 b - - 0 1', max: 25,
+    intro: 'Ahora defiendes tú, con negras. Ponte delante del peón y toma la oposición cada vez que puedas. Si aguantas 25 jugadas sin que corone (o te comes el peón, o te ahogan), lo has conseguido.',
+    end: '¡Tablas! Delante del peón y con la oposición, el rey solo no pierde.' },
+  { id: 'repertorio', t: 'Tu repertorio de aperturas', tipo: 'lecciones', les: ['Ruy López (Española)', 'Gambito de Dama', 'Gambito de Rey', 'Defensa Siciliana', 'Defensa Caro-Kann', 'Defensa Francesa'],
+    intro: 'Con una apertura para las blancas y una defensa contra 1.e4 y otra contra 1.d4 tienes para años. Prueba todas y quédate con las que más te gusten.' },
+  ],
+  examen: { min: 8, de: 10, rango: [1200, 1600], temas: null, elo: 1320 } }
 ];

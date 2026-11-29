@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cheesmaster: queso con corona">
+  <ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/>
+  <g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cara frontal del queso -->
+    <path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/>
+    <!-- corteza -->
+    <path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/>
+    <!-- cara superior -->
+    <path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/>
+  </g>
+  <!-- agujeros -->
+  <g fill="#d68a14">
+    <ellipse cx="34" cy="86" rx="7" ry="6"/>
+    <ellipse cx="62" cy="91" rx="5" ry="4.5"/>
+    <ellipse cx="83" cy="80" rx="8" ry="7"/>
+    <path d="M44 100 a6 5 0 0 1 12 0 Z"/>
+    <ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/>
+  </g>
+  <g fill="#fff" opacity=".35">
+    <path d="M20 69 L78 44 L84 47 L26 72 Z"/>
+  </g>
+  <!-- sombra de la corona -->
+  <ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/>
+  <!-- corona -->
+  <g transform="rotate(-9 66 34)">
+    <g stroke="#3b2415" stroke-width="4" stroke-linejoin="round">
+      <path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/>
+      <rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/>
+    </g>
+    <path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/>
+    <g stroke="#3b2415" stroke-width="3">
+      <circle cx="39" cy="18" r="4" fill="#ffbf1f"/>
+      <circle cx="93" cy="18" r="4" fill="#ffbf1f"/>
+      <path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="54" cy="49" r="3" fill="#e0392b"/>
+      <circle cx="66" cy="49" r="3.4" fill="#2f6fed"/>
+      <circle cx="78" cy="49" r="3" fill="#e0392b"/>
+    </g>
+  </g>
+</svg>

@@ -10,10 +10,12 @@ const pairs=process.argv[2].split(',').map(x=>x.split('-')),N=+process.argv[3]||
  const sf=await createSF().init();let lim=-1;
  const move=async(e)=>{
    if(P[e]){const r=G.rootHuman(P[e])||G.root(1,100,0);return C.sqn(r.f)+C.sqn(r.t)+(r.pr?r.pr.toLowerCase():'')}
-   if(lim!==e){await sf.opt('UCI_LimitStrength','true');await sf.opt('UCI_Elo',e);lim=e}return sf.bestmove(C.getFen(),100)};
+   if(lim!==e){await sf.opt('UCI_LimitStrength','true');await sf.opt('UCI_Elo',e);lim=e}
+   const t0=Date.now(),u=await sf.bestmoveClock(C.getFen(),clock,clock,600);clock+=600-(Date.now()-t0);return u};
+ let clock=60000;
  for(const [a,b] of pairs){let sa=0;const res=[];
   for(let g=0;g<N;g++){const W=g%2?b:a,Bk=g%2?a:b;C.setFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
-   const keys={};let r=0.5;
+   const keys={};let r=0.5;clock=60000;
    for(let ply=0;ply<240;ply++){
      const L=G.legal();if(!L.length){r=G.inCheck(G.T)?(G.T==='w'?0:1):0.5;break}
      if(G.HM>=100)break;const k=G.B.join(',')+G.T;keys[k]=(keys[k]||0)+1;if(keys[k]>=3)break;

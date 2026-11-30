@@ -27,6 +27,8 @@ function createSF(flavor='lite-single'){
       if(!res.length&&bm&&bm!=='(none)')res.push({move:bm,pv:[bm],cp:0,mate:null});
       return res;
     },
+    // como en la calibración de UCI_Elo: reloj de 60 s + 0,6 s por jugada
+    async bestmoveClock(fen,wtime,btime,inc){await cmd('setoption name MultiPV value 1');await cmd(`position fen ${fen}`);const out=await cmd(`go wtime ${Math.max(50,Math.round(wtime))} btime ${Math.max(50,Math.round(btime))} winc ${inc} binc ${inc}`,true);return out.find(l=>l.startsWith('bestmove')).split(' ')[1]},
     async bestmove(fen,ms){await cmd('setoption name MultiPV value 1');await cmd(`position fen ${fen}`);const out=await cmd(`go movetime ${ms}`,true);return out.find(l=>l.startsWith('bestmove')).split(' ')[1]},
     quit(){eng.terminate()}
   };

@@ -126,7 +126,11 @@ b.best{color:var(--acc2)}
 .qmeter i{display:block;height:100%;background:radial-gradient(circle at 18% 55%,#e3a52a 0 2.5px,transparent 3px),radial-gradient(circle at 52% 35%,#e3a52a 0 2px,transparent 2.5px),radial-gradient(circle at 80% 62%,#e3a52a 0 3px,transparent 3.5px),linear-gradient(#ffd862,#f4b32c);background-size:34px 16px,34px 16px,34px 16px,100% 100%;transition:width .4s ease}
 .qpct{font:800 16px Archivo,Inter,sans-serif;min-width:3.2em;text-align:right}
 .qstats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.qstats b{color:var(--ink);font-size:15px}
-.live.lv-dec,.live.lv-forz{border-left-color:var(--mut)}.c-dec,.c-forz{color:var(--mut)}.qfb{margin:0}.qplus{font-weight:800;color:var(--acc2)}.c-ok{color:#7a8a4b}.up{color:var(--acc2)}
+.live.lv-dec,.live.lv-forz{border-left-color:var(--mut)}.c-dec,.c-forz{color:var(--mut)}.qfb{margin:0;line-height:1.9}
+.sym{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .3em;border-radius:999px;font:800 12px/1 Inter,sans-serif;font-style:normal;color:#fff;background:#8a9a5b;vertical-align:middle}
+.mk{position:absolute;top:3%;right:3%;z-index:4;min-width:38%;height:38%;padding:0 6%;border-radius:999px;display:grid;place-items:center;font:800 4.4cqw/1 Inter,sans-serif;color:#fff;background:#8a9a5b;box-shadow:0 2px 4px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.85);pointer-events:none}
+.sym-brillante{background:#1baca6}.sym-mejor{background:#2f6fed}.sym-impre{background:#e3b23c}.sym-error{background:#e07b1a}.sym-grave{background:#d0453a}
+.c-brillante{color:#1baca6}.qplus{font-weight:800;color:var(--acc2)}.c-ok{color:#7a8a4b}.up{color:var(--acc2)}
 @media(prefers-reduced-motion:reduce){.qmeter i{transition:none}}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:8px}.brand h1{margin:0}
 .logo{width:clamp(64px,12vw,88px);height:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
@@ -201,7 +205,7 @@ b.best{color:var(--acc2)}
       <p class="lab">Juegas con</p>
       <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
       <p class="lab">Modo de partida</p>
-      <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Quesómetro</button></div>
+      <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Catador</button></div>
       <p class="note" id="qNote" style="margin:0 0 14px"></p>
       <p class="note warn" id="examNote" hidden></p>
       <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
@@ -486,14 +490,14 @@ function sfStart(j){
   const lim=j.elo||0;
   if(lim!==sfLimit){if(lim){sf.postMessage('setoption name UCI_LimitStrength value true');sf.postMessage('setoption name UCI_Elo value '+lim)}else sf.postMessage('setoption name UCI_LimitStrength value false');sfLimit=lim}
   const mp=j.mpv||1;if(mp!==sfMpv){sf.postMessage('setoption name MultiPV value '+mp);sfMpv=mp}
-  sf.postMessage('position fen '+j.fen);sf.postMessage('go movetime '+j.ms);sfCur=j}
+  sf.postMessage('position fen '+j.fen);sf.postMessage(j.clock?`go wtime ${j.clock} btime ${j.clock} winc 600 binc 600`:'go movetime '+j.ms);sfCur=j}
 let sfMpv=1;
 function toFen(){
   let f='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=B[r*8+c];if(!p)e++;else{if(e){f+=e;e=0}f+=p}}if(e)f+=e;if(r<7)f+='/'}
   const cs=(CS&1?'K':'')+(CS&2?'Q':'')+(CS&4?'k':'')+(CS&8?'q':'');
   return f+' '+T+' '+(cs||'-')+' '+(EP>=0?sqn(EP):'-')+' '+HM+' '+(Math.floor(moves.length/2)+1)}
 function think(o,cb,st){
-  if(o.sf&&sfState==='ready'&&sf){const j={fen:st?st.fen:toFen(),T:st?st.T:T,elo:o.elo,ms:o.ms,mpv:o.mpv,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
+  if(o.sf&&sfState==='ready'&&sf){const j={fen:st?st.fen:toFen(),T:st?st.T:T,elo:o.elo,ms:o.ms,mpv:o.mpv,clock:o.clock,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
   const id=++reqId;pending={id,cb,msg:o,st};if(worker)worker.postMessage(Object.assign({id},st?{B:st.B,T:st.T,CS:st.CS,EP:st.EP,HM:st.HM}:{B:B.slice(),T,CS,EP,HM},o));else runLocal()}
 function cancel(){reqId++;lt++;sfWait=null;sfQueue=null;if(sfCur){sfCur.dead=true;try{sf.postMessage('stop')}catch(e){}}if(pending){pending=null;if(worker){worker.terminate();worker=mkWorker()}}busy=false}
 function later(fn,ms){const my=lt;setTimeout(()=>{if(my===lt)fn()},ms)}
@@ -549,7 +553,7 @@ function newGame(exam){
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
   loadStart();liveMsg=null;livePre=null;game=newRecord(PROF[exam?examProf:prof].elo,null,0);render();if(T!==pc)engineMove();else livePreStart()}
-function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),date:today(),pc,opp,start,base,aids:q,quesometro:q,exam:gameExam,saved:false,q:{pts:0,acc:[],st:0,best:0,n:{mejor:0,'':0,impre:0,error:0,grave:0}}}}
+function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),date:today(),pc,opp,start,base,aids:q,quesometro:q,exam:gameExam,saved:false,q:{pts:0,acc:[],st:0,best:0,n:{brillante:0,mejor:0,'':0,impre:0,error:0,grave:0}}}}
 const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 function recordGame(){
@@ -558,14 +562,20 @@ function recordGame(){
   const res=over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d';
   const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,qm:game.quesometro,why:over};
   g.rated=!g.aids&&mv.length>=10;
-  if(g.rated){if(coach.elo==null)coach.elo=g.opp;const E=1/(1+Math.pow(10,(g.opp-coach.elo)/400)),S=res==='w'?1:res==='d'?.5:0,K=coach.n<5?80:coach.n<15?40:20;
-    g.delta=Math.round(K*(S-E));coach.elo=Math.max(100,coach.elo+g.delta);coach.n++}
+  if(g.rated){const S=res==='w'?1:res==='d'?.5:0,n=coach.n+1,old=coach.elo;
+    coach.hist=(coach.hist||[]).concat([{o:g.opp,s:S}]).slice(-50);
+    if(n<=5||old==null){// Elo de rendimiento, como el Elo inicial de la FIDE: media de los rivales ± 400·(V−D)/partidas
+      // con una partida virtual de tablas contra 1000 para que una sola partida no dé un Elo absurdo
+      const H=coach.hist.slice(-n).concat([{o:1000,s:.5}]),ao=H.reduce((a,h)=>a+h.o,0)/H.length,sc=H.reduce((a,h)=>a+h.s,0);
+      coach.elo=Math.max(100,Math.round(ao+400*(2*sc-H.length)/H.length))}
+    else{const E=1/(1+Math.pow(10,(g.opp-old)/400)),K=n<15?40:20;coach.elo=Math.max(100,Math.round(old+K*(S-E)))}
+    g.delta=old==null?null:coach.elo-old;coach.n=n}
   coach[res]++;games.unshift(g);games=games.slice(0,20);saveGames();saveCoach()}
-// ---------- Quesómetro: valoración instantánea de cada jugada ----------
-const QPTS={mejor:3,'':2,impre:1,error:0,grave:0,dec:0,forz:0};
+// ---------- Catador: valoración instantánea de cada jugada ----------
+const QPTS={brillante:5,mejor:3,'':2,impre:1,error:0,grave:0,dec:0,forz:0};
 // los puntos salen de las notas de las jugadas que siguen en el tablero (deshacer no deja sumar dos veces)
-function qRecalc(){if(!game||!game.q)return;const q=game.q;q.pts=0;q.acc=[];q.st=0;q.best=0;q.n={mejor:0,'':0,impre:0,error:0,grave:0};
-  for(const m of moves.slice(game.base)){if(cOf(m.p)!==pc||m.mark==null||m.mark==='dec'||m.mark==='forz')continue;q.pts+=QPTS[m.mark];q.n[m.mark]++;q.acc.push(m.qa);if(m.mark==='mejor'||m.mark===''){q.st++;q.best=Math.max(q.best,q.st)}else q.st=0}}
+function qRecalc(){if(!game||!game.q)return;const q=game.q;q.pts=0;q.acc=[];q.st=0;q.best=0;q.n={brillante:0,mejor:0,'':0,impre:0,error:0,grave:0};
+  for(const m of moves.slice(game.base)){if(cOf(m.p)!==pc||m.mark==null||m.mark==='dec'||m.mark==='forz')continue;q.pts+=QPTS[m.mark];q.n[m.mark]++;q.acc.push(m.qa);if(m.mark==='brillante'||m.mark==='mejor'||m.mark===''){q.st++;q.best=Math.max(q.best,q.st)}else q.st=0}}
 function qFinish(){const q=game.q;game.qdone=true;const a=avg(q.acc);q.final=a;
   q.rec=a!=null&&q.acc.length>=5&&(a>qrec.acc||q.pts>qrec.pts);if(q.acc.length>=5){qrec={acc:Math.max(qrec.acc,a||0),pts:Math.max(qrec.pts,q.pts)};store.set('qrec',qrec)}}
 const liveOn=()=>live&&!gameExam&&!act;
@@ -583,11 +593,17 @@ function liveJudge(before,k,played,next){
     // si la partida ya estaba decidida (y lo sigue), la nota no dice nada: sin puntos ni racha
     const nl=withSaved(()=>{setPos(before.fen);return legal().length});
     const c=nl<=1?'forz':wb<5&&wa<5?'dec':played===best?'mejor':wb>95&&wa>95?'dec':drop>=15?'grave':drop>=10?'error':drop>=5?'impre':'';
-    const lm=moves[moves.length-1];if(lm&&cOf(lm.p)===pc)lm.mark=c;
+    let cc=c;
+    // ¡brillante!: la mejor jugada y además un sacrificio (pierdes material tras la respuesta) sin estropear la posición
+    if(c==='mejor'&&r&&r.lines&&r.lines[0]&&r.lines[0].pv.length>=1&&wa>=45&&wb<92){
+      const mb=withSaved(()=>{setPos(before.fen);return matFor(pc)});
+      const m2=withSaved(()=>{setPos(after.fen);for(const u of r.lines[0].pv.slice(0,2)){const x=uciMove(u);if(!x)break;make(x)}return matFor(pc)});
+      if(m2-mb<=-2)cc='brillante'}
+    const lm=moves[moves.length-1];if(lm&&cOf(lm.p)===pc)lm.mark=cc;
     if(lm&&cOf(lm.p)===pc)lm.qa=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*drop)-3.1669));
-    if(game&&game.q){qRecalc();game.q.last=QPTS[c]}
+    if(game&&game.q){qRecalc();game.q.last=QPTS[cc]}
     const bs=best&&played!==best&&c?withSaved(()=>{setPos(before.fen);const mm=uciMove(best);return mm?san(mm,legal()):''}):'';
-    liveMsg={c,san:lm?lm.san:'',best:bs};busy=false;render();next()},after);
+    liveMsg={c:cc,san:lm?lm.san:'',best:bs};busy=false;render();next()},after);
   if(livePre&&livePre.k===k&&livePre.best)fin(livePre.s,livePre.best);
   else think(liveOpts(),r=>fin(r?r.s:0,rUci(r)),before)}
 function bookMove(){
@@ -599,10 +615,13 @@ function engineMove(){
   busy=true;const P=PROF[gameExam?examProf:prof],t0=Date.now();
   if(P.sf&&sfState==='loading'){sfWait=engineMove;render();return}
   render();
-  const lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo>=3190?0:P.elo,ms:P.elo>=2500?1500:900}:FALLBACK):P;
+  // Stockfish calibra UCI_Elo con un reloj de 60 s + 0,6 s por jugada: le damos ese mismo reloj
+  if(game&&game.sfc==null)game.sfc=60000;
+  const lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo>=3190?0:P.elo,clock:Math.max(1500,Math.round(game?game.sfc:60000))}:FALLBACK):P;
   const bk=P.elo<3190?bookMove():null;
   if(bk){later(()=>{busy=false;applyMove(bk);render();livePreStart()},500);return}
   think(lv,r=>{
+    if(lv.clock&&game)game.sfc=game.sfc+600-(Date.now()-t0);
     const go=()=>{busy=false;if(!r){render();return}if(!r.h)evalW=T==='w'?r.s:-r.s;const m=findMove(r);if(m){applyMove(m)}render();livePreStart()};
     const wait=Math.max(0,350-(Date.now()-t0));wait?later(go,wait):go()})}
 function askHint(){
@@ -875,7 +894,7 @@ function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
   const W=weak(),pr=coach.n<5;
   let x=`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
-    <p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel.</p>
+    <p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida. Es orientativo: usa la escala de la máquina.</p>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
   x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
@@ -884,7 +903,7 @@ function renderCoach(){
   else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
   x+=`</article><article class="card"><h2>Tus partidas</h2>`;
-  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}${g.qm?' · Quesómetro':''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
+  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}${g.qm?' · Catador':''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
   x+=`</article>`;M.innerHTML=x}
 
 // ---------- pintado ----------
@@ -894,12 +913,14 @@ function canMove(){if(busy||over||T!==pc||promo)return false;if(!act)return true
 function renderBoard(){
   const my=canMove(),L=my?legal():[],flip=pc==='b',last=moves[moves.length-1];
   const chk=inCheck(T)?kingSq(T):-1,tg=sel>=0?L.filter(m=>m.f===sel):[];
+  const SYM={brillante:'!!',mejor:'!','':'✓',impre:'?!',error:'?',grave:'??'};
+  let bq=null;if(!act&&tab==='play'&&liveOn()){for(let i=moves.length-1;i>=0;i--){const m=moves[i];if(cOf(m.p)===pc){if(m.mark!=null&&SYM[m.mark]!=null&&B[m.t]&&cOf(B[m.t])===pc)bq={sq:m.t,c:m.mark};break}}}
   let h='';
   for(let di=0;di<64;di++){
     const sq=flip?63-di:di,r=sq>>3,c=sq&7,p=B[sq],t=tg.find(m=>m.t===sq);
     const cl='sq'+((r+c)&1?' d':'')+(last&&(last.f===sq||last.t===sq)?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'');
     let co='';if((di>>3)===7)co+=`<span class="co f">${'abcdefgh'[c]}</span>`;if((di&7)===0)co+=`<span class="co r">${8-r}</span>`;
-    h+=`<button class="${cl}" data-sq="${sq}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(p<'a'?' blanco':' negro'):''}">${co}${p?glyph(p):''}</button>`}
+    h+=`<button class="${cl}" data-sq="${sq}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(p<'a'?' blanco':' negro'):''}">${co}${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
   const AR=hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:[];
   if(AR.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const a of AR){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
     const ex=x2-ux*.18,ey=y2-uy*.18,bx=ex-ux*.42,by=ey-uy*.42,px=-uy*.27,py=ux*.27;
@@ -1023,33 +1044,33 @@ function render(){
   else if(over)st=`<b>${over}</b>`;
   else if(busy&&sfWait)st='Cargando Stockfish…';
   else if(busy)st=T===pc?'Buscando la mejor jugada…':'La máquina está pensando…';
-  else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Quesómetro</b> · ':'')+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
+  else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Catador</b> · ':'')+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
   $('status').innerHTML=st;
   const adv=pc==='w'?evalW:-evalW,mate=Math.abs(adv)>MATE-1000;
   const pct=mate?(adv>0?100:0):50+50*Math.tanh(adv/600);
   $('efill').style.width=pct.toFixed(1)+'%';$('ebar').classList.toggle('inv',pc==='b');
   $('etxt').textContent=over&&over.indexOf('Tablas')===0?'0,0':(mate?(adv>0?'Ganas':'Pierdes'):fmtEval(adv));
-  const LV={mejor:['¡La mejor jugada!','!'],'':['Buena jugada',''],impre:['Imprecisión','?!'],error:['Error','?'],grave:['Error grave','??'],dec:['La partida ya está decidida: esta jugada no puntúa',''],forz:['Jugada forzada: no había otra','']};
+  const LV={brillante:['brillante','!!'],mejor:['la mejor','!'],'':['buena','✓'],impre:['imprecisión','?!'],error:['error','?'],grave:['error grave','??'],dec:['la partida ya está decidida: no puntúa',''],forz:['forzada: no había otra','']};
   const lb=$('live');
   if(play&&liveOn()&&game&&game.q){const q=game.q,a=avg(q.acc);lb.hidden=false;lb.className='live'+(liveMsg&&!liveMsg.wait?' lv-'+(liveMsg.c||'ok'):'');
-    let x=`<div class="qtop"><span class="qname">Quesómetro</span><div class="qmeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a??0}" aria-label="Precisión"><i style="width:${a??0}%"></i></div><b class="qpct">${a!=null?a+'%':'—'}</b></div>
-      <div class="qstats"><span><b>${q.pts}</b> puntos</span><span><b>${q.st}</b> racha</span><span><b>${q.n.mejor}</b> ${q.n.mejor===1?'mejor jugada':'mejores jugadas'}</span></div>`;
+    let x=`<div class="qtop"><span class="qname">Catador</span><div class="qmeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a??0}" aria-label="Precisión"><i style="width:${a??0}%"></i></div><b class="qpct">${a!=null?a+'%':'—'}</b></div>
+      <div class="qstats"><span><b>${q.pts}</b> puntos</span><span><b>${q.st}</b> racha</span><span><b>${q.n.mejor+q.n.brillante}</b> <i class="sym sym-mejor">!</i></span>${q.n.brillante?`<span><b>${q.n.brillante}</b> <i class="sym sym-brillante">!!</i></span>`:''}</div>`;
     if(over&&game.qdone)x+=`<p class="qfb">Fin de la partida: precisión <b>${q.final??'—'}%</b>, <b>${q.pts}</b> puntos y una racha máxima de <b>${q.best}</b>.${q.rec?' <b class="up">¡Nuevo récord!</b>':''} Tu récord: ${qrec.acc}% y ${qrec.pts} puntos.</p>`;
-    else if(!liveMsg)x+=`<p class="qfb">Haz tu jugada: el Quesómetro la valora al instante. Mejor jugada +3, buena +2, imprecisión +1.</p>`;
+    else if(!liveMsg)x+=`<p class="qfb">Haz tu jugada: el Catador la prueba al instante. <i class="sym sym-brillante">!!</i> +5 · <i class="sym sym-mejor">!</i> +3 · <i class="sym sym-">✓</i> +2 · <i class="sym sym-impre">?!</i> +1 · <i class="sym sym-error">?</i> <i class="sym sym-grave">??</i> 0</p>`;
     else if(liveMsg.wait)x+='<p class="qfb">Valorando tu jugada…</p>';
-    else x+=`<p class="qfb"><b>${liveMsg.san}</b> · <b class="c-${liveMsg.c||'ok'}">${LV[liveMsg.c][0]}</b>${q.last&&liveMsg.c!=='dec'&&liveMsg.c!=='forz'?` <span class="qplus">+${q.last}</span>`:''}${liveMsg.best?` Lo mejor era <b>${liveMsg.best}</b>.`:''}</p>${(liveMsg.c==='error'||liveMsg.c==='grave')&&!over?'<button class="btn" data-a="liveundo">Deshacer y probar otra</button>':''}`;
+    else x+=`<p class="qfb">${LV[liveMsg.c][1]?`<i class="sym sym-${liveMsg.c}">${LV[liveMsg.c][1]}</i> `:''}<b>${liveMsg.san}</b> <span class="sub">${LV[liveMsg.c][0]}</span>${q.last&&liveMsg.c!=='dec'&&liveMsg.c!=='forz'?` <span class="qplus">+${q.last}</span>`:''}${liveMsg.best?` · lo mejor era <b>${liveMsg.best}</b>`:''}</p>${(liveMsg.c==='error'||liveMsg.c==='grave')&&!over?'<button class="btn" data-a="liveundo">Deshacer y probar otra</button>':''}`;
     lb.innerHTML=x}
   else lb.hidden=true;
   const hb=$('hint');
   if(hint&&play&&hint.san){hb.hidden=false;hb.innerHTML=`<div><p class="big">Mejor jugada: <b>${hint.san}</b></p><p class="sub">${Math.abs(hint.s)>MATE-1000?fmtEval(hint.s):'Evaluación '+fmtEval(hint.s)+' para ti'} · ${hint.sf?'Stockfish, ':''}profundidad ${hint.d}</p></div><button class="btn pri" data-act="play">Jugarla</button>`}
   else hb.hidden=true;
-  const mk=m=>m.mark!=null&&LV[m.mark]&&LV[m.mark][1]?`<i class="c-${m.mark}">${LV[m.mark][1]}</i>`:'';
+  const mk=m=>m.mark!=null&&m.mark!==''&&LV[m.mark]&&LV[m.mark][1]?`<i class="c-${m.mark}">${LV[m.mark][1]}</i>`:'';
   let ml='';for(let i=0;i<moves.length;i+=2)ml+=`<li><span${i===moves.length-1?' class="cur"':''}>${moves[i].san}${mk(moves[i])}</span><span${i+1===moves.length-1?' class="cur"':''}>${moves[i+1]?moves[i+1].san+mk(moves[i+1]):''}</span></li>`;
   $('moves').innerHTML=ml;$('empty').hidden=moves.length>0;const ol=$('moves');ol.scrollTop=ol.scrollHeight;
   $('bHint').disabled=!(play&&canMove())||!!gameExam;$('bUndo').disabled=!moves.some(m=>cOf(m.p)===pc)||!!gameExam;
   $('bHint').textContent=busy&&T===pc&&play?'Analizando…':'Mejor jugada';
   $('autoNote').hidden=!(coach.auto&&coach.elo!=null);
-  document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',(b.dataset.q==='1')===live));$('qNote').textContent=live?'Quesómetro: cada jugada tuya recibe una nota al instante. Puedes deshacer. No cuenta para tu Elo.':'Partida normal: sin ayudas, cuenta para tu Elo estimado.';
+  document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',(b.dataset.q==='1')===live));$('qNote').textContent=live?'Catador: cada jugada tuya recibe su nota al instante (!!, !, ✓, ?!, ?, ??). Puedes deshacer. No cuenta para tu Elo.':'Partida normal: sin ayudas, cuenta para tu Elo estimado.';
   const P=PROF[prof];$('eloR').max=PROF.length-1;$('eloR').value=prof;$('eloN').textContent=P.elo;
   $('eloL').textContent=P.lab+(P.sf?'':' · Elo estimado');
   $('engNote').textContent=P.sf?(sfState==='ready'?'Motor: Stockfish 19'+(sfVer==='wasm'?'':' (versión JavaScript)')+' con su limitador oficial de Elo.':sfState==='loading'?'Cargando Stockfish 19…':'No se pudo cargar Stockfish aquí: juega el motor básico (unos 1500 Elo como mucho).'):'Por debajo de 1320 juega un rival «humano»: a veces no calcula y deja piezas colgadas, como un jugador de ese nivel. Elo aproximado.';

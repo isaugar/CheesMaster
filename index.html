@@ -1075,6 +1075,7 @@ function renderSide(){
     x+=`<p class="note" style="margin-top:12px">Tu progreso se guarda en este navegador.</p>`;
     $('cardRuta').innerHTML=x}}
 function render(){
+  if(!drag)clearGhosts();
   renderBoard();renderPanel();renderMap();renderSide();
   renderCoach();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
@@ -1130,22 +1131,32 @@ function render(){
 
 // ---------- eventos ----------
 let drag=null,noClickUntil=0;
+const clearGhosts=()=>document.querySelectorAll('.ghost').forEach(g=>g.remove());
+// arrastrar piezas: sin redibujar el tablero mientras se arrastra (en Android el toque queda enganchado
+// a la casilla donde empezó) y limpiando cualquier figura flotante que pudiera quedar suelta
 $('board').addEventListener('pointerdown',e=>{
-  if(e.button>0)return;const b=e.target.closest('[data-sq]');if(!b||!canMove())return;const sq=+b.dataset.sq;
+  if(e.button>0||e.isPrimary===false)return;
+  if(drag){clearGhosts();drag=null}
+  const b=e.target.closest('[data-sq]');if(!b||!canMove())return;const sq=+b.dataset.sq;
   if(!B[sq]||cOf(B[sq])!==T)return;drag={from:sq,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!canMove()){drag=null;return}
-    drag.on=true;sel=drag.from;render();const r=$('board').getBoundingClientRect(),w=r.width/8,g=document.createElement('div');
+    drag.on=true;sel=drag.from;clearGhosts();
+    const bd=$('board'),r=bd.getBoundingClientRect(),w=r.width/8,g=document.createElement('div');
     g.className='ghost';g.style.width=g.style.height=w+'px';g.innerHTML=glyph(B[drag.from]);document.body.appendChild(g);drag.g=g;drag.w=w;
-    const f=$('board').querySelector(`[data-sq="${drag.from}"]`);if(f)f.classList.add('dragfrom')}
+    const f=bd.querySelector(`[data-sq="${drag.from}"]`);if(f)f.classList.add('sel','dragfrom');
+    for(const m of legal().filter(m=>m.f===drag.from)){const t=bd.querySelector(`[data-sq="${m.t}"]`);if(t){t.classList.add('tg');if(B[m.t]||m.fl===1)t.classList.add('cap')}}}
   drag.g.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.w*.62}px) scale(1.12)`;e.preventDefault()},{passive:false});
 const endDrag=e=>{
-  if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;if(!d.on)return;d.g.remove();noClickUntil=Date.now()+150;
+  if(!drag||(e&&e.pointerId!=null&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearGhosts();
+  if(!d.on)return;noClickUntil=Date.now()+150;
   const el=e&&e.type==='pointerup'?document.elementFromPoint(e.clientX,e.clientY):null,t=el&&el.closest('#board [data-sq]');
   if(t&&canMove()){const to=+t.dataset.sq,c=legal().filter(m=>m.f===d.from&&m.t===to);if(c.length){if(c.length>1){promo=c;render()}else userMove(c[0]);return}}
   sel=-1;render()};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+window.addEventListener('blur',()=>{if(drag)endDrag({type:'cancel'})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDrag({type:'cancel'})});
 $('board').addEventListener('click',e=>{
   if(Date.now()<noClickUntil)return;
   const a=e.target.closest('[data-act]');

@@ -31,7 +31,7 @@
   - **Puntos débiles y plan**: con tus últimas 10 partidas analizadas te propone el tema de la Ruta y los desafíos que más te ayudan.
   - **Repaso de errores**: las posiciones donde te equivocaste vuelven como ejercicios hasta que las resuelves.
   - **Elo estimado** con tus resultados (solo partidas terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel) y **nivel automático** opcional.
-- **Desafíos**: problemas tácticos con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
+- **Desafíos**: 379 problemas tácticos (de unos 500 a 2200) con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
 - Hay 19 lecciones guiadas: las 13 de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) y 6 de planes estratégicos, repartidas por la Ruta.
 - El progreso se guarda en el navegador (`localStorage`).
 - Mover tocando o **arrastrando** las piezas (ratón o dedo), **nombre de la apertura** mientras juegas, **sonidos** (se pueden quitar), **copiar la partida en PGN** para Lichess o Chess.com, deshacer, jugar con blancas o negras, historial en notación española (R, D, T, A, C) y modo claro u oscuro.

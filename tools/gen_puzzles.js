@@ -12,7 +12,7 @@ Math.random = rnd; // el ruido del motor propio también usa esta semilla
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const PLAYERS = process.env.FUERTES === '2' ? [{ k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }, { k: 'sf', elo: 2500 }, { k: 'mine', d: 3, ms: 500, noise: 30 }] : process.env.FUERTES ? [{ k: 'mine', d: 3, ms: 400, noise: 35 }, { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }] : [
+const PLAYERS = process.env.FUERTES === '3' ? [{ k: 'sf', elo: 2000 }, { k: 'sf', elo: 2200 }, { k: 'sf', elo: 2400 }, { k: 'sf', elo: 2600 }] : process.env.FUERTES === '2' ? [{ k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }, { k: 'sf', elo: 2500 }, { k: 'mine', d: 3, ms: 500, noise: 30 }] : process.env.FUERTES ? [{ k: 'mine', d: 3, ms: 400, noise: 35 }, { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 }] : [
   { k: 'mine', d: 1, ms: 200, noise: 260 }, { k: 'mine', d: 2, ms: 300, noise: 90 }, { k: 'mine', d: 3, ms: 400, noise: 35 },
   { k: 'sf', elo: 1320 }, { k: 'sf', elo: 1500 }, { k: 'sf', elo: 1700 }, { k: 'sf', elo: 1900 }, { k: 'sf', elo: 2100 }, { k: 'sf', elo: 2300 },
 ];
@@ -83,7 +83,7 @@ function themes(sol, mateN) {
       if (ply < 8) { // apertura rápida, sin análisis
         await setLimit(1500 + Math.floor(rnd() * 4) * 200); const mv0 = rnd() < 0.3 ? C.uci(G.legal()[Math.floor(rnd() * G.legal().length)]) : await sf.bestmove(fen, 20);
         C.play(mv0); prev = null; continue; }
-      const lines = await analyse(fen, 2, 10);
+      const lines = await analyse(fen, 2, +(process.env.SCAN || 10));
       if (!lines.length) break;
       const bestS = score(lines[0]);
       // ¿la última jugada del rival ha regalado algo?
@@ -91,14 +91,14 @@ function themes(sol, mateN) {
       if (prev && ply > 6 && !cool) {
         const swing = bestS + prev.best;
         const sec = lines[1] ? score(lines[1]) : -1e9;
-        const isMate = lines[0].mate > 0 && lines[0].mate <= 3;
+        const MAXM = +(process.env.MAXM || 3), isMate = lines[0].mate > 0 && lines[0].mate <= MAXM;
         const unique = isMate ? (lines[0].mate === 1 || !(lines[1] && lines[1].mate > 0)) : sec <= bestS - 180;
-        const F2 = process.env.FUERTES === '2', skip = isMate && (lines[0].mate === 1 ? rnd() < (F2 ? 1 : 0.93) : rnd() < (F2 ? 0.6 : 0.5));
+        const F2 = process.env.FUERTES >= '2', skip = isMate && (lines[0].mate === 1 ? rnd() < (F2 ? 1 : 0.93) : rnd() < (F2 ? 0.6 : 0.5));
         if (!skip && !seen.has(prev.fen) && unique && (isMate || (bestS >= 180 && bestS < 2500 && swing >= 150 && prev.best > -500))) {
           const p = await buildPuzzle(fen, lines, analyse);
           if (p) {
             const rec = { fen: prev.fen, om: prev.move, sol: p.sol, r: p.r, d: p.d, th: p.th };
-            seen.add(prev.fen); fs.appendFileSync(OUT, JSON.stringify(rec) + '\n'); found++; cool = 8;
+            if (p.r >= +(process.env.MIN_R || 0)) { seen.add(prev.fen); fs.appendFileSync(OUT, JSON.stringify(rec) + '\n'); found++; } cool = 8;
           }
           C.setFen(fen);
         }
@@ -124,7 +124,8 @@ async function buildPuzzle(fen, lines, analyse) {
   const th = themes([lines[0].move], mateN);
   const sol = [];
   let cur = lines;
-  for (let k = 0; k < 3; k++) {
+  const MAXK = +(process.env.MAXM || 3);
+  for (let k = 0; k < MAXK; k++) {
     sol.push(cur[0].move); C.play(cur[0].move);
     if (C.isMate()) break;
     if (mateN && k === mateN - 1) return null;
@@ -136,7 +137,7 @@ async function buildPuzzle(fen, lines, analyse) {
       const rm = C.play(rep[0].move); const g2 = C.material() * (me === 'w' ? 1 : -1) - mat0; G.unmake(rm);
       if (g2 >= 2) break;
     }
-    if (k === 2) return null;
+    if (k === MAXK - 1) return null;
     sol.push(rep[0].move); C.play(rep[0].move);
     cur = await analyse(C.getFen(), 2);
     if (!cur.length) return null;

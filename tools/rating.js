@@ -1,7 +1,7 @@
 // Dificultad de un desafío en una escala parecida a la de Lichess.
 // Es una estimación: lo ideal sería recalibrarla con los resultados de los jugadores.
 function rateOf(th, nMine, minD) {
-  let r = th.includes('mate1') ? 550 : th.includes('mate2') ? 1050 : th.includes('mate3') ? 1350
+  let r = th.includes('mate1') ? 550 : th.includes('mate2') ? 1050 : th.includes('mate3') ? 1350 : th.includes('mate4') ? 1650 : th.includes('mate5') ? 1900
     : th.includes('colgada') ? 600 : 900 + 250 * (nMine - 1);
   r += 70 * (Math.min(minD, 12) - 1);
   if (th.includes('sacrificio')) r += 200;

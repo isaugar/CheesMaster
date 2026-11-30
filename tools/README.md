@@ -7,6 +7,8 @@ cd tools
 npm install                  # descarga Stockfish 19 (npm)
 npm run verificar-ruta       # comprueba los ejercicios de ruta_src.js y escribe ruta.json
 npm run generar              # juega 100 partidas y guarda desafíos nuevos en nuevos.jsonl
+# desafíos difíciles: rivales de 1320 a 2300, mates de hasta 5 y combinaciones de hasta 5 jugadas, solo ≥1300
+FUERTES=1 MAXM=5 MIN_R=1300 node gen_puzzles.js 500 dificiles.jsonl 42
 node update_data.js nuevos.jsonl   # mete Ruta + desafíos en ../index.html
 node ../tests/engine.test.js       # y comprueba que todo sigue siendo correcto
 ```

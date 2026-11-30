@@ -33,7 +33,7 @@
 - **Desafíos**: problemas tácticos con tu propio **Elo de problemas**, que sube al acertar y baja al fallar. Los desafíos se adaptan a tu nivel; hay racha, desafío del día y filtro por temas (mates, horquillas, clavadas, sacrificios, piezas colgadas, finales…).
 - Hay 19 lecciones guiadas: las 13 de antes (mates del Pastor, del Loco, de Legal y del pasillo; aperturas y defensas; horquilla y clavada) y 6 de planes estratégicos, repartidas por la Ruta.
 - El progreso se guarda en el navegador (`localStorage`).
-- Deshacer, jugar con blancas o negras, historial de jugadas en notación española (R, D, T, A, C) y modo claro u oscuro.
+- Mover tocando o **arrastrando** las piezas (ratón o dedo), **nombre de la apertura** mientras juegas, **sonidos** (se pueden quitar), **copiar la partida en PGN** para Lichess o Chess.com, deshacer, jugar con blancas o negras, historial en notación española (R, D, T, A, C) y modo claro u oscuro.
 - Funciona en el móvil.
 
 ## Cómo está hecho

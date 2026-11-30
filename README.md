@@ -15,6 +15,7 @@
 - **Niveles por Elo**, de 400 a 3190:
   - Desde **1320** juega **Stockfish 19** con su limitador oficial de fuerza (`UCI_LimitStrength` / `UCI_Elo`).
   - Por debajo (400, 600, 800, 1000 y 1150) juega un rival «humano»: a veces mueve sin pensar y, en los niveles más bajos, ni siquiera ve tu respuesta, así que deja piezas colgadas como un principiante. Los niveles están calibrados jugando partidas entre ellos y contra Stockfish 1320 (`tools/calibrar_niveles.js`): hay unos 150–220 puntos entre uno y el siguiente. Aun así, el Elo es aproximado.
+- **Modo Quesómetro**: corrección instantánea. Tras cada jugada tuya, Stockfish te dice si era la mejor (+3 puntos), buena (+2), una imprecisión (+1), un error o un error grave, y cuál era la buena. Lleva puntos, racha y precisión con un medidor de queso, y al final un resumen con tu récord. Stockfish analiza mientras piensas, así que la nota sale al momento. Se puede deshacer y no cuenta para el Elo; las jugadas forzadas o en partidas ya decididas no puntúan.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque.
 - **Barra de evaluación**: quién va ganando y por cuánto.
 - **Ruta**: qué aprender y en qué orden para subir de Elo, en cinco niveles. Cada nivel tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina) y un **examen** en dos partes: resolver problemas a la primera y ganar una partida a la máquina con el Elo del nivel.

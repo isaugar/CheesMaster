@@ -115,6 +115,19 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .mv.on.c-grave,.mv.on.c-error,.mv.on.c-impre,.mv.on.c-mejor{color:#fff}
 b.best{color:var(--acc2)}
 .endb .lact{flex:0 0 auto}
+.live{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.live p{margin:0}.live .btn{min-height:40px}
+.live.lv-mejor{border-left-color:var(--acc)}.live.lv-ok{border-left-color:#8a9a5b}.live.lv-impre{border-left-color:#e3b23c}.live.lv-error{border-left-color:#e07b1a}.live.lv-grave{border-left-color:#d0453a}
+.moves i{font-style:normal;margin-left:2px}
+.live{display:grid;gap:8px;justify-content:stretch}
+.qtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.qname{font:800 15px Archivo,Inter,sans-serif;color:#c98a0b}
+.qmeter{height:16px;border-radius:8px;background:light-dark(#efe6d6,#33291f);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.qmeter i{display:block;height:100%;background:radial-gradient(circle at 18% 55%,#e3a52a 0 2.5px,transparent 3px),radial-gradient(circle at 52% 35%,#e3a52a 0 2px,transparent 2.5px),radial-gradient(circle at 80% 62%,#e3a52a 0 3px,transparent 3.5px),linear-gradient(#ffd862,#f4b32c);background-size:34px 16px,34px 16px,34px 16px,100% 100%;transition:width .4s ease}
+.qpct{font:800 16px Archivo,Inter,sans-serif;min-width:3.2em;text-align:right}
+.qstats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.qstats b{color:var(--ink);font-size:15px}
+.live.lv-dec,.live.lv-forz{border-left-color:var(--mut)}.c-dec,.c-forz{color:var(--mut)}.qfb{margin:0}.qplus{font-weight:800;color:var(--acc2)}.c-ok{color:#7a8a4b}.up{color:var(--acc2)}
+@media(prefers-reduced-motion:reduce){.qmeter i{transition:none}}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:8px}.brand h1{margin:0}
 .logo{width:clamp(64px,12vw,88px);height:auto;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
 .tag{margin:2px 0 0;font:500 16px/1.3 Archivo,Inter,sans-serif;color:var(--mut)}
@@ -161,6 +174,7 @@ b.best{color:var(--acc2)}
     <div id="boardWrap" class="bw">
     <div class="evalrow" id="evalrow"><span>Tú</span><div class="evalbar" id="ebar"><i id="efill"></i></div><span>Máquina</span><b id="etxt">0,0</b></div>
     <div class="frame"><div class="board" id="board"></div></div>
+    <div id="live" class="live" hidden></div>
     <div class="actions" id="actPlay">
       <button id="bHint" class="btn pri">Mejor jugada</button>
       <button id="bUndo" class="btn">Deshacer</button>
@@ -186,6 +200,9 @@ b.best{color:var(--acc2)}
       <div class="ticks"><span>400 · principiante</span><span>3190 · máximo</span></div>
       <p class="lab">Juegas con</p>
       <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
+      <p class="lab">Modo de partida</p>
+      <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Quesómetro</button></div>
+      <p class="note" id="qNote" style="margin:0 0 14px"></p>
       <p class="note warn" id="examNote" hidden></p>
       <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
       <p class="note" id="engNote">Cargando Stockfish 19…</p>
@@ -422,7 +439,7 @@ let retoTh=store.get('retoTh','all');
 let coach=Object.assign({elo:null,n:0,w:0,d:0,l:0,auto:false,deck:[]},store.get('coach',{}));
 let games=store.get('games',[]);if(!Array.isArray(games))games=[];
 const saveCoach=()=>store.set('coach',coach),saveGames=()=>store.set('games',games);
-let game=null;
+let game=null,live=store.get('qmode',false),liveMsg=null,livePre=null,qrec=store.get('qrec',{acc:0,pts:0});
 const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveLines=()=>store.set('lines',doneLines);
 
 let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
@@ -524,26 +541,55 @@ function checkEnd(){
     if(over&&over.indexOf('Has ganado')>=0){evalW=pc==='w'?MATE:-MATE;if(gameExam){const e=prog.ex[gameExam]||{};e.g=1;prog.ex[gameExam]=e;saveProg();over+=' Has aprobado la partida del examen del nivel '+gameExam+'.'}}
     if(over&&over.indexOf('Gana la máquina')>=0)evalW=pc==='w'?-MATE:MATE;
     if(over&&over.indexOf('Tablas')===0)evalW=0;
-    if(over)recordGame()}}
+    if(over){recordGame();if(game&&game.quesometro&&!game.qdone)qFinish()}}}
 function applyMove(m){const L=legal();m.san=san(m,L);make(m);moves.push(m);keys.push(key());sel=-1;hint=null;promo=null;checkEnd()}
 
 // ---------- partida libre ----------
 function newGame(exam){
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
-  loadStart();game=newRecord(PROF[exam?examProf:prof].elo,null,0);render();if(T!==pc)engineMove()}
-function newRecord(opp,start,base){return{id:Date.now(),date:today(),pc,opp,start,base,aids:false,exam:gameExam,saved:false}}
+  loadStart();liveMsg=null;livePre=null;game=newRecord(PROF[exam?examProf:prof].elo,null,0);render();if(T!==pc)engineMove();else livePreStart()}
+function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),date:today(),pc,opp,start,base,aids:q,quesometro:q,exam:gameExam,saved:false,q:{pts:0,acc:[],st:0,best:0,n:{mejor:0,'':0,impre:0,error:0,grave:0}}}}
 const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 function recordGame(){
   if(!game||game.saved)return;game.saved=true;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
   const res=over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d';
-  const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,why:over};
+  const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,qm:game.quesometro,why:over};
   g.rated=!g.aids&&mv.length>=10;
   if(g.rated){if(coach.elo==null)coach.elo=g.opp;const E=1/(1+Math.pow(10,(g.opp-coach.elo)/400)),S=res==='w'?1:res==='d'?.5:0,K=coach.n<5?80:coach.n<15?40:20;
     g.delta=Math.round(K*(S-E));coach.elo=Math.max(100,coach.elo+g.delta);coach.n++}
   coach[res]++;games.unshift(g);games=games.slice(0,20);saveGames();saveCoach()}
+// ---------- Quesómetro: valoración instantánea de cada jugada ----------
+const QPTS={mejor:3,'':2,impre:1,error:0,grave:0,dec:0,forz:0};
+// los puntos salen de las notas de las jugadas que siguen en el tablero (deshacer no deja sumar dos veces)
+function qRecalc(){if(!game||!game.q)return;const q=game.q;q.pts=0;q.acc=[];q.st=0;q.best=0;q.n={mejor:0,'':0,impre:0,error:0,grave:0};
+  for(const m of moves.slice(game.base)){if(cOf(m.p)!==pc||m.mark==null||m.mark==='dec'||m.mark==='forz')continue;q.pts+=QPTS[m.mark];q.n[m.mark]++;q.acc.push(m.qa);if(m.mark==='mejor'||m.mark===''){q.st++;q.best=Math.max(q.best,q.st)}else q.st=0}}
+function qFinish(){const q=game.q;game.qdone=true;const a=avg(q.acc);q.final=a;
+  q.rec=a!=null&&q.acc.length>=5&&(a>qrec.acc||q.pts>qrec.pts);if(q.acc.length>=5){qrec={acc:Math.max(qrec.acc,a||0),pts:Math.max(qrec.pts,q.pts)};store.set('qrec',qrec)}}
+const liveOn=()=>live&&!gameExam&&!act;
+const liveOpts=()=>sfState==='ready'?{sf:true,elo:0,ms:sfVer==='wasm'?300:450,mpv:1}:{d:30,ms:300,noise:0};
+const rUci=r=>r?sqn(r.f)+sqn(r.t)+(r.pr?r.pr.toLowerCase():''):null;
+// mientras piensas, Stockfish ya analiza la posición: así la valoración sale al instante
+function livePreStart(){
+  if(!liveOn()||over||T!==pc||busy)return;const k=key(),st=snap();livePre={k};
+  think(liveOpts(),r=>{if(livePre&&livePre.k===k&&r)livePre={k,best:rUci(r),s:r.s}},st)}
+function liveJudge(before,k,played,next){
+  const after=snap();busy=true;liveMsg={wait:1};render();
+  const fin=(sb,best)=>think(liveOpts(),r=>{
+    const sa=r?-r.s:sb,drop=played===best?0:Math.max(0,Wp(cpOf(sb))-Wp(cpOf(sa)));
+    const wb=Wp(cpOf(sb)),wa=Wp(cpOf(sa));
+    // si la partida ya estaba decidida (y lo sigue), la nota no dice nada: sin puntos ni racha
+    const nl=withSaved(()=>{setPos(before.fen);return legal().length});
+    const c=nl<=1?'forz':wb<5&&wa<5?'dec':played===best?'mejor':wb>95&&wa>95?'dec':drop>=15?'grave':drop>=10?'error':drop>=5?'impre':'';
+    const lm=moves[moves.length-1];if(lm&&cOf(lm.p)===pc)lm.mark=c;
+    if(lm&&cOf(lm.p)===pc)lm.qa=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*drop)-3.1669));
+    if(game&&game.q){qRecalc();game.q.last=QPTS[c]}
+    const bs=best&&played!==best&&c?withSaved(()=>{setPos(before.fen);const mm=uciMove(best);return mm?san(mm,legal()):''}):'';
+    liveMsg={c,san:lm?lm.san:'',best:bs};busy=false;render();next()},after);
+  if(livePre&&livePre.k===k&&livePre.best)fin(livePre.s,livePre.best);
+  else think(liveOpts(),r=>fin(r?r.s:0,rUci(r)),before)}
 function bookMove(){
   if(moves.length>=12)return null;
   const h=moves.map(uci);
@@ -555,9 +601,9 @@ function engineMove(){
   render();
   const lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo>=3190?0:P.elo,ms:P.elo>=2500?1500:900}:FALLBACK):P;
   const bk=P.elo<3190?bookMove():null;
-  if(bk){later(()=>{busy=false;applyMove(bk);render()},500);return}
+  if(bk){later(()=>{busy=false;applyMove(bk);render();livePreStart()},500);return}
   think(lv,r=>{
-    const go=()=>{busy=false;if(!r){render();return}if(!r.h)evalW=T==='w'?r.s:-r.s;const m=findMove(r);if(m){applyMove(m)}render()};
+    const go=()=>{busy=false;if(!r){render();return}if(!r.h)evalW=T==='w'?r.s:-r.s;const m=findMove(r);if(m){applyMove(m)}render();livePreStart()};
     const wait=Math.max(0,350-(Date.now()-t0));wait?later(go,wait):go()})}
 function askHint(){
   if(busy||over||T!==pc||act)return;busy=true;sel=-1;if(game)game.aids=true;render();
@@ -566,7 +612,7 @@ function undo(){
   cancel();if(!moves.length){render();return}
   if(game)game.aids=true;
   do{const m=moves.pop();keys.pop();unmake(m)}while(moves.length&&T!==pc);
-  over=null;hint=null;sel=-1;promo=null;render();if(T!==pc)engineMove()}
+  over=null;hint=null;sel=-1;promo=null;liveMsg=null;livePre=null;qRecalc();if(game&&game.q)game.q.last=0;render();if(T!==pc)engineMove();else livePreStart()}
 
 // ---------- lección guiada ----------
 function startLine(i,back){
@@ -838,7 +884,7 @@ function renderCoach(){
   else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
   x+=`</article><article class="card"><h2>Tus partidas</h2>`;
-  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
+  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}${g.qm?' · Quesómetro':''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
   x+=`</article>`;M.innerHTML=x}
 
 // ---------- pintado ----------
@@ -977,20 +1023,33 @@ function render(){
   else if(over)st=`<b>${over}</b>`;
   else if(busy&&sfWait)st='Cargando Stockfish…';
   else if(busy)st=T===pc?'Buscando la mejor jugada…':'La máquina está pensando…';
-  else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:'')+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
+  else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Quesómetro</b> · ':'')+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
   $('status').innerHTML=st;
   const adv=pc==='w'?evalW:-evalW,mate=Math.abs(adv)>MATE-1000;
   const pct=mate?(adv>0?100:0):50+50*Math.tanh(adv/600);
   $('efill').style.width=pct.toFixed(1)+'%';$('ebar').classList.toggle('inv',pc==='b');
   $('etxt').textContent=over&&over.indexOf('Tablas')===0?'0,0':(mate?(adv>0?'Ganas':'Pierdes'):fmtEval(adv));
+  const LV={mejor:['¡La mejor jugada!','!'],'':['Buena jugada',''],impre:['Imprecisión','?!'],error:['Error','?'],grave:['Error grave','??'],dec:['La partida ya está decidida: esta jugada no puntúa',''],forz:['Jugada forzada: no había otra','']};
+  const lb=$('live');
+  if(play&&liveOn()&&game&&game.q){const q=game.q,a=avg(q.acc);lb.hidden=false;lb.className='live'+(liveMsg&&!liveMsg.wait?' lv-'+(liveMsg.c||'ok'):'');
+    let x=`<div class="qtop"><span class="qname">Quesómetro</span><div class="qmeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a??0}" aria-label="Precisión"><i style="width:${a??0}%"></i></div><b class="qpct">${a!=null?a+'%':'—'}</b></div>
+      <div class="qstats"><span><b>${q.pts}</b> puntos</span><span><b>${q.st}</b> racha</span><span><b>${q.n.mejor}</b> ${q.n.mejor===1?'mejor jugada':'mejores jugadas'}</span></div>`;
+    if(over&&game.qdone)x+=`<p class="qfb">Fin de la partida: precisión <b>${q.final??'—'}%</b>, <b>${q.pts}</b> puntos y una racha máxima de <b>${q.best}</b>.${q.rec?' <b class="up">¡Nuevo récord!</b>':''} Tu récord: ${qrec.acc}% y ${qrec.pts} puntos.</p>`;
+    else if(!liveMsg)x+=`<p class="qfb">Haz tu jugada: el Quesómetro la valora al instante. Mejor jugada +3, buena +2, imprecisión +1.</p>`;
+    else if(liveMsg.wait)x+='<p class="qfb">Valorando tu jugada…</p>';
+    else x+=`<p class="qfb"><b>${liveMsg.san}</b> · <b class="c-${liveMsg.c||'ok'}">${LV[liveMsg.c][0]}</b>${q.last&&liveMsg.c!=='dec'&&liveMsg.c!=='forz'?` <span class="qplus">+${q.last}</span>`:''}${liveMsg.best?` Lo mejor era <b>${liveMsg.best}</b>.`:''}</p>${(liveMsg.c==='error'||liveMsg.c==='grave')&&!over?'<button class="btn" data-a="liveundo">Deshacer y probar otra</button>':''}`;
+    lb.innerHTML=x}
+  else lb.hidden=true;
   const hb=$('hint');
   if(hint&&play&&hint.san){hb.hidden=false;hb.innerHTML=`<div><p class="big">Mejor jugada: <b>${hint.san}</b></p><p class="sub">${Math.abs(hint.s)>MATE-1000?fmtEval(hint.s):'Evaluación '+fmtEval(hint.s)+' para ti'} · ${hint.sf?'Stockfish, ':''}profundidad ${hint.d}</p></div><button class="btn pri" data-act="play">Jugarla</button>`}
   else hb.hidden=true;
-  let ml='';for(let i=0;i<moves.length;i+=2)ml+=`<li><span${i===moves.length-1?' class="cur"':''}>${moves[i].san}</span><span${i+1===moves.length-1?' class="cur"':''}>${moves[i+1]?moves[i+1].san:''}</span></li>`;
+  const mk=m=>m.mark!=null&&LV[m.mark]&&LV[m.mark][1]?`<i class="c-${m.mark}">${LV[m.mark][1]}</i>`:'';
+  let ml='';for(let i=0;i<moves.length;i+=2)ml+=`<li><span${i===moves.length-1?' class="cur"':''}>${moves[i].san}${mk(moves[i])}</span><span${i+1===moves.length-1?' class="cur"':''}>${moves[i+1]?moves[i+1].san+mk(moves[i+1]):''}</span></li>`;
   $('moves').innerHTML=ml;$('empty').hidden=moves.length>0;const ol=$('moves');ol.scrollTop=ol.scrollHeight;
   $('bHint').disabled=!(play&&canMove())||!!gameExam;$('bUndo').disabled=!moves.some(m=>cOf(m.p)===pc)||!!gameExam;
   $('bHint').textContent=busy&&T===pc&&play?'Analizando…':'Mejor jugada';
   $('autoNote').hidden=!(coach.auto&&coach.elo!=null);
+  document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',(b.dataset.q==='1')===live));$('qNote').textContent=live?'Quesómetro: cada jugada tuya recibe una nota al instante. Puedes deshacer. No cuenta para tu Elo.':'Partida normal: sin ayudas, cuenta para tu Elo estimado.';
   const P=PROF[prof];$('eloR').max=PROF.length-1;$('eloR').value=prof;$('eloN').textContent=P.elo;
   $('eloL').textContent=P.lab+(P.sf?'':' · Elo estimado');
   $('engNote').textContent=P.sf?(sfState==='ready'?'Motor: Stockfish 19'+(sfVer==='wasm'?'':' (versión JavaScript)')+' con su limitador oficial de Elo.':sfState==='loading'?'Cargando Stockfish 19…':'No se pudo cargar Stockfish aquí: juega el motor básico (unos 1500 Elo como mucho).'):'Por debajo de 1320 juega un rival «humano»: a veces no calcula y deja piezas colgadas, como un jugador de ese nivel. Elo aproximado.';
@@ -1010,7 +1069,11 @@ $('board').addEventListener('click',e=>{
   sel=(B[sq]&&cOf(B[sq])===T&&sel!==sq)?sq:-1;render()});
 function userMove(m){
   promo=null;
-  if(!act){applyMove(m);render();if(!over&&T!==pc)engineMove();return}
+  if(!act){
+    const before=snap(),k=key(),played=uci(m);applyMove(m);render();
+    const next=()=>{if(!over&&T!==pc)engineMove()};
+    if(liveOn()&&!over)liveJudge(before,k,played,next);else{liveMsg=null;next()}
+    return}
   if(act.type==='line'){const ex=lineExpected();if(ex&&ex.f===m.f&&ex.t===m.t)lineDone(ex);else{act.wrong=true;sel=-1;render()}return}
   if(act.type==='ej')return exMove(m);
   if(act.type==='prac')return pracMove(m)}
@@ -1019,6 +1082,7 @@ $('bHint').addEventListener('click',askHint);
 $('bUndo').addEventListener('click',undo);
 $('bNew').addEventListener('click',()=>newGame());
 $('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach.auto=false;saveCoach()}if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
+$('segQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1';if(v===live&&tab==='play'&&!act)return;live=v;store.set('qmode',live);newGame()});
 $('segCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cfgPc=b.dataset.c;saveCfg();newGame()});
 $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='play'){if(tab!=='play'||act)newGame()}
@@ -1038,6 +1102,7 @@ document.addEventListener('click',e=>{
   if(a==='ruta'){cancel();act=null;tab='ruta';setHash('ruta');render();return}
   if(a==='morereto'){retoTh=t.dataset.th;store.set('retoTh',retoTh);startReto();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='daily'){startReto(true);return}
+  if(a==='liveundo'){undo();return}
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
   if(a==='auto'){coach.auto=!coach.auto;saveCoach();if(coach.auto&&coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}render();return}
   if(a==='deck'){startDeck();window.scrollTo({top:0,behavior:'smooth'});return}

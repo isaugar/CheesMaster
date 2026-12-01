@@ -1184,7 +1184,15 @@ function bkRestore(o){
   catch(e){for(const k of bkKeys())localStorage.removeItem(k);for(const k in old)try{localStorage.setItem(k,old[k])}catch(e2){}
     bk.err='No se ha podido restaurar (falta espacio en el navegador). Tu progreso sigue como estaba.';bk.mode='restore';render();return}
   bkDone=true;location.reload()}
-function bkDownload(){
+// dentro del visor de Claude las descargas pasan por su permiso «downloads»; fuera (GitHub Pages, archivo local) un enlace normal
+const dlP=(window.claude&&typeof window.claude.use==='function')?Promise.resolve().then(()=>window.claude.use('downloads')).catch(()=>null):Promise.resolve(undefined);
+async function bkDownload(){
+  const dl=await dlP;
+  if(dl!==undefined){
+    if(!dl){toast('Aquí no se pueden descargar archivos: usa «Copiar código».');return}
+    try{await dl.save({filename:`cheesmaster-copia-${today()}.json`,data:JSON.stringify(bkData(false))});store.set('bkLast',today());toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
+    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Cheesmaster en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
+    return}
   const s=JSON.stringify(bkData(false)),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`cheesmaster-copia-${today()}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);

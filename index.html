@@ -123,6 +123,19 @@ b.best{color:var(--acc2)}
 .fenbox{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fenbox summary{cursor:pointer;font-weight:600;min-height:28px}
 .fenbox textarea{width:100%;margin:8px 0;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
 .fenbox .lact{margin-bottom:6px}
+.hoypill{margin-left:auto;flex:none;display:grid;justify-items:center;gap:1px;background:none;border:0;padding:4px;color:var(--mut);font:600 11px Inter,sans-serif;cursor:pointer;border-radius:12px;min-width:48px}
+.hoypill svg{width:38px;height:38px}.hoypill .rb{fill:none;stroke:var(--line);stroke-width:4}.hoypill .rf{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round}.hoypill .rf.ok{stroke:#3d9a50}
+.hoypill text{font:700 10.5px Inter,sans-serif;fill:var(--ink);text-anchor:middle}.hoypill:focus-visible{outline:3px solid var(--acc2)}
+.hoyh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hoyh h2{margin:0}
+.rch{font-size:14px;color:var(--mut)}.rch b{font:800 20px Archivo,Inter,sans-serif;color:var(--ink)}.rch.on b{color:#e0702a}
+.week{display:flex;justify-content:space-between;margin:12px 0 14px}
+.wd{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mut);width:34px}
+.wd i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;border:2px solid var(--line)}
+.wd.y i{background:#3d9a50;border-color:#3d9a50;color:#fff}.wd.r i{border-style:dashed;color:var(--mut)}.wd.p i{border-color:#e0a64a}.wd.t i{border-color:var(--acc)}.wd.t{color:var(--ink);font-weight:700}
+.hoyc .tick{width:auto;min-width:28px;padding:0 7px;border-radius:14px;font-weight:700}
+.hoyc .topic.hecho .tick{background:#3d9a50}.hoyc .topic.hecho .tt{opacity:.7}
+.tipbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg)}.tipbox .ln{margin:0 0 8px}
+.hoyl{margin:6px 0 0;font-weight:600}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
 .clk b{font:800 26px/1.15 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .clk.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}.clk.on b{color:var(--acc2)}
@@ -186,7 +199,7 @@ b.best{color:var(--acc2)}
 </defs></svg>
 <div class="wrap">
   <header class="hd">
-    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" class="logo"><ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/><path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/><path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/></g><g fill="#d68a14"><ellipse cx="34" cy="86" rx="7" ry="6"/><ellipse cx="62" cy="91" rx="5" ry="4.5"/><ellipse cx="83" cy="80" rx="8" ry="7"/><path d="M44 100 a6 5 0 0 1 12 0 Z"/><ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/></g><g fill="#fff" opacity=".35"><path d="M20 69 L78 44 L84 47 L26 72 Z"/></g><ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/><g transform="rotate(-9 66 34)"><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round"><path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/><rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/></g><path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/><g stroke="#3b2415" stroke-width="3"><circle cx="39" cy="18" r="4" fill="#ffbf1f"/><circle cx="93" cy="18" r="4" fill="#ffbf1f"/><path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="49" r="3" fill="#e0392b"/><circle cx="66" cy="49" r="3.4" fill="#2f6fed"/><circle cx="78" cy="49" r="3" fill="#e0392b"/></g></g></svg><div><h1>Cheesmaster</h1><p class="tag">Ajedrez: juega y aprende</p></div></div>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" class="logo"><ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/><path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/><path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/></g><g fill="#d68a14"><ellipse cx="34" cy="86" rx="7" ry="6"/><ellipse cx="62" cy="91" rx="5" ry="4.5"/><ellipse cx="83" cy="80" rx="8" ry="7"/><path d="M44 100 a6 5 0 0 1 12 0 Z"/><ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/></g><g fill="#fff" opacity=".35"><path d="M20 69 L78 44 L84 47 L26 72 Z"/></g><ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/><g transform="rotate(-9 66 34)"><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round"><path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/><rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/></g><path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/><g stroke="#3b2415" stroke-width="3"><circle cx="39" cy="18" r="4" fill="#ffbf1f"/><circle cx="93" cy="18" r="4" fill="#ffbf1f"/><path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="49" r="3" fill="#e0392b"/><circle cx="66" cy="49" r="3.4" fill="#2f6fed"/><circle cx="78" cy="49" r="3" fill="#e0392b"/></g></g></svg><div><h1>Cheesmaster</h1><p class="tag">Ajedrez: juega y aprende</p></div><button id="hoyPill" class="hoypill" data-a="hoygo" type="button"></button></div>
     <p id="status" class="status">Te toca mover.</p>
     <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button><button data-m="coach">Entrenador</button></div>
   </header>
@@ -758,7 +771,7 @@ function lineAuto(){
   later(()=>{busy=false;const m=uciMove(L.mv[act.step][0]);if(m)lineDone(m);else render()},850)}
 function lineDone(m){
   const L=LES[act.li];applyMove(m);act.note=L.mv[act.step][1];act.step++;act.wrong=false;
-  if(act.step>=L.mv.length){doneLines[L.t]=1;saveLines();if(act.back){const tp=topicOf(act.back[0],act.back[1]);if(tp.tipo==='lecciones'&&tp.les.every(t=>doneLines[t])){prog.t[tp.id]=1;saveProg()}}}
+  if(act.step>=L.mv.length){doneLines[L.t]=1;saveLines();hoyAdd('learn');if(act.back){const tp=topicOf(act.back[0],act.back[1]);if(tp.tipo==='lecciones'&&tp.les.every(t=>doneLines[t])){prog.t[tp.id]=1;saveProg()}}}
   render();lineAuto()}
 const lineExpected=()=>{const L=LES[act.li];return act.step<L.mv.length?uciMove(L.mv[act.step][0]):null};
 
@@ -797,13 +810,15 @@ function exSolved(){
   act.st='ok';busy=false;const clean=act.tries===0&&!act.shown;
   if(act.kind==='examen')act.res[act.i]=clean;
   if(act.kind==='tema'){act.res[act.i]=act.res[act.i]||clean||'r';if(act.list.every((_,j)=>act.res[j])){prog.t[act.topic]=1;saveProg()}}
-  if(act.kind==='reto'){if(!act.rated&&!act.hinted&&!act.shown)rate(true);if(act.daily){pst.day=today();savePst()}}
+  if(act.kind==='reto'){if(!act.rated&&!act.hinted&&!act.shown)rate(true);if(act.daily){pst.day=today();savePst()}hoyAdd('puz',act.puz)}
+  else if(['repaso','tema','examen'].includes(act.kind))hoyAdd('learn');
   if(act.kind==='repaso'&&clean){const f=act.list[act.i].fen;coach.deck=coach.deck.filter(d=>d.fen!==f);saveCoach()}
   render()}
 function exShow(){
   const e=act.list[act.i];if(act.st!=='ask'&&act.st!=='bad')return;
   if(act.kind==='reto'&&!act.rated)rate(false);
   act.shown=true;act.msg='';
+  if(act.tries>0)hoyAdd(act.kind==='reto'?'puz':'learn',act.puz);
   if(act.alt){act.st='ok';render();return}
   act.st='play';render();
   const step=()=>{if(act.k*2>=e.sol.length||!legal().length){act.st='ok';render();return}
@@ -844,7 +859,7 @@ function pracMove(m){
   if(act.st!=='ask')return;
   const tp=act.tp,goal=tp.goal||'mate',had=myMaterial(),Q=pc==='w'?'Q':'q',Pn=pc==='w'?'P':'p',Qr=pc==='w'?'q':'Q';
   applyMove(m);act.n++;
-  const fin=(ok,msg)=>{act.st=ok?'ok':'bad';act.msg=msg||'';if(ok){prog.t[act.topic]=1;saveProg()}render()};
+  const fin=(ok,msg)=>{act.st=ok?'ok':'bad';act.msg=msg||'';if(ok){prog.t[act.topic]=1;saveProg();hoyAdd('learn')}render()};
   const ahog='¡Ahogado! El rey rival no podía moverse pero no estaba en jaque: tablas.';
   if(goal==='mate'){
     if(over&&over.indexOf('Has ganado')>=0)return fin(true);
@@ -1010,7 +1025,7 @@ function startDeck(){
 function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
   const W=weak(),pr=coach.n<5;
-  let x=`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
+  let x=hoyCard()+`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
     <p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida. Es orientativo: usa la escala de la máquina.</p>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
@@ -1022,6 +1037,101 @@ function renderCoach(){
   x+=`</article><article class="card"><h2>Tus partidas</h2>`;
   x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
   x+=`</article>`;M.innerHTML=x}
+
+// ---------- objetivos del día ----------
+const HOYT={10:{puz:3,learn:2,game:0},20:{puz:4,learn:3,game:1},40:{puz:8,learn:5,game:2}};
+let hoyMin=store.get('hoyMin',20);if(!HOYT[hoyMin])hoyMin=20;
+let hoy=store.get('hoy',null),racha=Object.assign({cur:0,best:0,last:'',frz:'',log:{},part:{}},store.get('racha',{}));
+const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const dstr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()};
+const saveHoy=()=>{store.set('hoy',hoy);store.set('racha',racha)};
+const trimLog=o=>{const ks=Object.keys(o).sort((a,b)=>dnum(b)-dnum(a));ks.slice(40).forEach(k=>delete o[k])};
+const thName=th=>(FILT.find(f=>f[0]===th)||[0,th])[1].toLowerCase();
+function rutaNext(){const rec=recLevel(),lv=LEVELS.find(l=>l.n===rec);const t=lv&&lv.temas.find(t=>!t.prox&&!prog.t[t.id]);return t?{lv:rec,t}:null}
+function hoyGoals(){
+  const T0=HOYT[hoyMin],W=weak(),out=[];
+  const top=W.list.find(([k])=>WTH[k]&&WTH[k].reto&&PUZ.filter(p=>matchTh(p,WTH[k].reto)).length>=12);
+  out.push({k:'puz',n:T0.puz,th:top?WTH[top[0]].reto:'all',weak:top?WTH[top[0]].t:null});
+  if(coach.deck.length||rutaNext())out.push({k:'learn',n:T0.learn});else out[0].n+=T0.learn;
+  if(T0.game)out.push({k:'game',n:T0.game});
+  return out}
+function hoyGet(){
+  const d=today();
+  if(!hoy||hoy.day!==d){
+    if(hoy&&hoy.day&&hoy.goals){racha.part[hoy.day]=hoyFrac();trimLog(racha.part)}
+    hoy={day:d,min:hoyMin,goals:hoyGoals(),p:{puz:0,learn:0},ann:{},done:false};saveHoy()}
+  else if(hoy.min!==hoyMin){hoy.min=hoyMin;hoy.goals=hoyGoals();hoy.ann={};saveHoy()}
+  return hoy}
+function hoyGames(){return games.filter(g=>g.date===hoy.day&&!g.from&&g.moves.length>=10)}
+function goalSt(g){
+  if(g.k!=='game'){const v=hoy.p[g.k]||0;return{v:Math.min(v,g.n),n:g.n,ok:v>=g.n}}
+  const G=hoyGames(),ana=G.some(x=>x.an&&x.an.done);return{v:Math.min(G.length,g.n)+(ana?1:0),n:g.n+1,ok:G.length>=g.n&&ana,played:G.length,ana}}
+const hoyFrac=()=>{const st=hoy.goals.map(goalSt);return st.reduce((a,x)=>a+x.v/x.n,0)/st.length};
+function hoyAdd(k,p){
+  hoyGet();const g=hoy.goals.find(g=>g.k===k);if(!g)return;
+  if(k==='puz'&&p&&!matchTh(p,g.th))return;
+  if(act&&act.type==='ej'){act.cnt=act.cnt||{};if(act.cnt[act.i])return;act.cnt[act.i]=1}
+  hoy.p[k]=(hoy.p[k]||0)+1;saveHoy()}
+const rachaFrzOk=d=>!racha.frz||(d-1)-dnum(racha.frz)>=7;
+function rachaNow(){
+  if(!racha.last)return{cur:0};const d=dnum(today()),L=dnum(racha.last);
+  if(L>=d-1)return{cur:racha.cur,today:L===d};
+  if(L===d-2&&rachaFrzOk(d))return{cur:racha.cur,rest:true};
+  return{cur:0}}
+function rachaDone(){
+  const d=dnum(hoy.day),L=racha.last?dnum(racha.last):-99;if(L===d)return;
+  if(L===d-1)racha.cur++;else if(L===d-2&&rachaFrzOk(d)){racha.cur++;racha.frz=dstr(d-1)}else racha.cur=1;
+  racha.best=Math.max(racha.best,racha.cur);racha.last=hoy.day;racha.log[hoy.day]=1;trimLog(racha.log)}
+const GNAME={puz:'desafíos',learn:'repaso',game:'partida'};
+function hoyCheck(){
+  hoyGet();let msg=null;
+  for(const g of hoy.goals){const s=goalSt(g);
+    if(g.k==='game'&&s.played>=g.n&&!s.ana&&!hoy.ann.g1){hoy.ann.g1=1;msg=g.n>1?'Partidas hechas. Ahora analiza una para tu objetivo de hoy.':'Partida hecha. Ahora analízala para cumplir tu objetivo de hoy.'}
+    if(s.ok&&!hoy.ann[g.k]){hoy.ann[g.k]=1;msg='Objetivo de hoy cumplido: '+GNAME[g.k]+' ✓'}}
+  if(!hoy.done&&hoy.goals.every(g=>goalSt(g).ok)){hoy.done=true;rachaDone();msg=`¡Objetivos de hoy cumplidos! Racha: ${racha.cur} ${racha.cur===1?'día':'días'}.`}
+  if(msg){saveHoy();toast(msg)}}
+function goalText(g){
+  const s=goalSt(g);
+  if(g.k==='puz')return{t:`Haz ${g.n} desafíos${g.th!=='all'?' de '+thName(g.th):''}`,d:(g.weak?`Tu punto débil ahora mismo (${g.weak.toLowerCase()}).`:`Cerca de tu Elo de problemas (${pst.r}).`)+' Cuenta hacerlos con calma, no acertarlos todos.',s};
+  if(g.k==='learn'){const R=rutaNext(),dl=coach.deck.length;
+    if(dl)return{t:dl>=g.n-s.v?`Repasa ${g.n} errores de tus partidas`:`Repasa tus errores y sigue la Ruta (${g.n})`,d:'Lo que antes sube el Elo: no repetir tus propios fallos.',s};
+    return{t:R?`Ruta: ${g.n} ${R.t.tipo==='lecciones'?'lecciones':'ejercicios'} de «${R.t.t}»`:`Repasa ${g.n} ejercicios`,d:R?`Lo siguiente de tu nivel ${R.lv}. Ejercicios, lecciones o prácticas: todo cuenta.`:'',s}}
+  const lv=coach.elo!=null?`Contra ${PROF[nearestProf(coach.elo)].elo} Elo, tu nivel, sin prisa. `:'Elige un nivel que te cueste pero no te arrolle. ';
+  return{t:g.n>1?`Juega ${g.n} partidas y analiza una`:'Juega una partida y analízala',d:lv+(s.played>=g.n?(s.ana?'':'Ya la has jugado: falta el análisis.'):'Revisar tus errores es lo que más enseña.'),s}}
+function hoyTip(){
+  const d=dnum(today()),past=k=>{const s=dstr(d-k);return racha.log[s]?1:racha.part[s]};
+  const prev=[1,2,3].map(past).filter(x=>x!=null),i=[10,20,40].indexOf(hoyMin);
+  if(i>0&&prev.length>=2&&prev.every(x=>x<.5))return{t:'Los últimos días no te ha dado tiempo a todo. Mejor poco y cada día que mucho de vez en cuando.',v:[10,20,40][i-1]};
+  if(i<2&&[1,2,3,4,5,6,7].every(k=>racha.log[dstr(d-k)]))return{t:'Llevas una semana cumpliéndolo todo. Si te sobra tiempo, puedes subir un poco.',v:[10,20,40][i+1]};
+  return null}
+const pl2=(n,a,b)=>n+' '+(n===1?a:b);
+function hoyCard(){
+  hoyGet();const R=rachaNow(),d=dnum(today()),DL='DLMXJVS';
+  let wk='';for(let k=6;k>=0;k--){const s=dstr(d-k),wd=DL[new Date((d-k)*864e5).getUTCDay()];
+    const c=racha.log[s]?'y':s===racha.frz?'r':k===0?'t':(racha.part[s]>0?'p':'n');
+    wk+=`<span class="wd ${c}"><i>${c==='y'?'✓':c==='r'?'–':''}</i>${wd}</span>`}
+  let x=`<article class="card hoyc"><div class="hoyh"><h2>Hoy</h2><span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span></div><div class="week">${wk}</div>`;
+  if(R.rest)x+=`<p class="sub">Ayer fue tu día libre. Cumple hoy y mantienes la racha.</p>`;
+  x+=`<div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span></button>`}).join('')}</div>`;
+  if(hoy.done)x+=`<p class="okm" style="margin-top:10px">¡Hecho por hoy! Mañana, más.</p>`;
+  x+=`<p class="lab" style="margin-top:14px">Tiempo al día</p><div class="seg" id="segHoy">${[10,20,40].map(v=>`<button data-a="hoymin" data-v="${v}" class="${v===hoyMin?'on':''}">${v} min</button>`).join('')}</div>`;
+  x+=`<p class="sub" style="margin-top:6px">${hoyMin===10?'Desafíos y repaso. Para una partida necesitas algo más de rato.':hoyMin===20?'Desafíos, repaso y una partida analizada.':'Más desafíos y repaso, y dos partidas.'} Un día libre a la semana no rompe la racha.${racha.best>1?' Mejor racha: '+pl2(racha.best,'día','días')+'.':''}</p>`;
+  const tip=hoyTip();if(tip)x+=`<div class="tipbox"><p class="ln">${tip.t}</p><button class="btn" data-a="hoymin" data-v="${tip.v}">Cambiar a ${tip.v} min</button></div>`;
+  return x+`</article>`}
+function hoyPill(){
+  const e=$('hoyPill');if(!e)return;hoyGet();const st=hoy.goals.map(goalSt),ok=st.filter(x=>x.ok).length,f=hoyFrac(),R=rachaNow(),C=2*Math.PI*15;
+  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}<text x="18" y="22.5">${hoy.done?'✓':ok+'/'+st.length}</text></svg><span>${R.cur?'racha '+R.cur:'hoy'}</span>`;
+  e.setAttribute('aria-label',`Objetivos de hoy: ${ok} de ${st.length}${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}`)}
+function hoyLine(){
+  if(!act||act.type!=='ej')return'';const k=act.kind==='reto'?'puz':['repaso','tema','examen'].includes(act.kind)?'learn':null;if(!k||!hoy)return'';
+  const g=hoy.goals.find(g=>g.k===k);if(!g)return'';if(k==='puz'&&act.puz&&!matchTh(act.puz,g.th))return'';const s=goalSt(g);
+  return `<p class="sub hoyl">${s.ok?'Objetivo de hoy cumplido ✓':`Objetivo de hoy: ${s.v} de ${s.n}`}</p>`}
+function hoyGo(k){
+  window.scrollTo({top:0,behavior:'smooth'});const g=hoy.goals.find(g=>g.k===k);if(!g)return;
+  if(k==='puz'){retoTh=g.th;store.set('retoTh',retoTh);startReto();return}
+  if(k==='learn'){if(coach.deck.length){startDeck();return}const R=rutaNext();if(R)startTopic(R.lv,R.t.id);else startReto();return}
+  const pend=hoyGames().find(x=>!x.an||!x.an.done);if(pend&&!hoyGames().some(x=>x.an&&x.an.done)){openReview(pend);return}
+  if(coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}newGame()}
 
 // ---------- pintado ----------
 const xy=sq=>{let r=sq>>3,c=sq&7;if(pc==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
@@ -1078,9 +1188,9 @@ function renderPanel(){
     else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
     else if(act.st==='ok'){
       const ok=act.tries===0&&!act.shown;
-      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p><p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p><div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
-      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp}${ok?' La quito de tu lista de errores.':''}</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
-      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}<div class="lact">`;
+      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p><p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
+      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp}${ok?' La quito de tu lista de errores.':''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
+      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
         const pend=act.list.findIndex((_,j)=>!act.res[j]);
         if(act.i<act.list.length-1)x+=btn('next','Siguiente ejercicio',1);else if(pend>=0)x+=btn('goto'+pend,'Ejercicio pendiente',1);else x+=btn('ruta','Volver a la ruta',1);
         x+=btn('retry','Repetir')+(legal().length?btn('fromhere','Seguir jugando desde aquí'):'')+'</div>';
@@ -1145,7 +1255,7 @@ function renderSide(){
 function render(){
   if(!drag)clearGhosts();
   renderBoard();renderPanel();renderMap();renderSide();
-  renderCoach();
+  hoyCheck();hoyPill();renderCoach();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
@@ -1279,6 +1389,9 @@ document.addEventListener('click',e=>{
   if(a==='liveundo'){undo();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
+  if(a==='hoy'){hoyGo(t.dataset.k);return}
+  if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
+  if(a==='hoygo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='fromhere'&&act&&act.type==='ej'){const L=act.kind==='reto'?'este desafío':act.kind==='repaso'?'tu error':'el ejercicio';playFrom(toFen(),pc,L);return}
   if(a==='rvplay'&&act&&act.type==='review'){playFrom(toFen(),act.g.pc,'tu partida');return}
   if(a==='fenw'||a==='fenb'){const f=$('fenIn').value.trim(),err=fenError(f);$('fenErr').hidden=!err;$('fenErr').textContent=err||'';if(!err)playFrom(f,a==='fenw'?'w':'b','tu FEN');return}
@@ -1312,7 +1425,7 @@ document.addEventListener('click',e=>{
     if(a==='examgame')newGame(act.level);
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
-if(/[?&]test\b/.test(location.search))window.__cm={clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+if(/[?&]test\b/.test(location.search))window.__cm={hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
 document.addEventListener('keydown',e=>{if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}

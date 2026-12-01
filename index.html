@@ -142,6 +142,15 @@ b.best{color:var(--acc2)}
 .nav .btn{white-space:nowrap}@media(max-width:400px){.nav .btn{font-size:14px;padding:0 6px}}
 .whyc{display:grid!important;grid-template-columns:64px 64px 1fr;gap:8px}.whyc .btn{flex:none;min-width:0}
 @media(orientation:landscape) and (max-height:520px){.frame{width:100%;max-width:calc(100vh - 24px);margin-left:auto;margin-right:auto;box-sizing:border-box}}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(15,10,6,.5);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheetIn{width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:sheetUp .22s ease-out}
+.sheetIn .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.xbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer;align-self:center}
+.sheetIn .hoyh{align-items:center}.sheetIn .hoyh h2{flex:1;font-size:20px}
+body.noscroll{overflow:hidden}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.5}}
+@media(min-width:700px){.sheet{align-items:center;padding:20px}.sheetIn{border-radius:20px;padding-top:18px}.sheetIn .grab{display:none}}
+@media(prefers-reduced-motion:reduce){.sheetIn{animation:none}}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -267,6 +276,7 @@ b.best{color:var(--acc2)}
   </aside>
 </div>
 
+<div id="hoyDlg" class="sheet" hidden><div id="hoyIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="hoyT"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="pgnDlg" class="dlg" hidden><div><h2>Tu partida en PGN</h2><p class="sub">No se ha podido copiar automáticamente. Selecciona el texto y cópialo.</p><textarea id="pgnBox" readonly></textarea><button class="btn pri" data-a="pgnclose">Cerrar</button></div></div>
 <script id="eng">
@@ -1103,7 +1113,7 @@ function startDeck(){
 function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
   const W=weak(),pr=coach.n<5;
-  let x=hoyCard()+`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
+  let x=`<article class="card"><h2>Tu nivel</h2><div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
     <p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida. Es orientativo: usa la escala de la máquina.</p>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
@@ -1183,12 +1193,12 @@ function hoyTip(){
   if(i<2&&[1,2,3,4,5,6,7].every(k=>racha.log[dstr(d-k)]))return{t:'Llevas una semana cumpliéndolo todo. Si te sobra tiempo, puedes subir un poco.',v:[10,20,40][i+1]};
   return null}
 const pl2=(n,a,b)=>n+' '+(n===1?a:b);
-function hoyCard(){
+function hoyCard(sheet){
   hoyGet();const R=rachaNow(),d=dnum(today()),DL='DLMXJVS';
   let wk='';for(let k=6;k>=0;k--){const s=dstr(d-k),wd=DL[new Date((d-k)*864e5).getUTCDay()];
     const c=racha.log[s]?'y':s===racha.frz?'r':k===0?'t':(racha.part[s]>0?'p':'n');
     wk+=`<span class="wd ${c}"><i>${c==='y'?'✓':c==='r'?'–':''}</i>${wd}</span>`}
-  let x=`<article class="card hoyc"><div class="hoyh"><h2>Hoy</h2><span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span></div><div class="week">${wk}</div>`;
+  let x=`<article class="${sheet?'':'card '}hoyc"><div class="hoyh"><h2 id="hoyT">Objetivos de hoy</h2><span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span>${sheet?'<button class="xbtn" data-a="hoyclose" aria-label="Cerrar">✕</button>':''}</div><div class="week">${wk}</div>`;
   if(R.rest)x+=`<p class="sub">Ayer fue tu día libre. Cumple hoy y mantienes la racha.</p>`;
   x+=`<div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span></button>`}).join('')}</div>`;
   if(hoy.done)x+=`<p class="okm" style="margin-top:10px">¡Hecho por hoy! Mañana, más.</p>`;
@@ -1196,6 +1206,10 @@ function hoyCard(){
   x+=`<p class="sub" style="margin-top:6px">${hoyMin===10?'Desafíos y repaso. Para una partida necesitas algo más de rato.':hoyMin===20?'Desafíos, repaso y una partida analizada.':'Más desafíos y repaso, y dos partidas.'} Un día libre a la semana no rompe la racha.${racha.best>1?' Mejor racha: '+pl2(racha.best,'día','días')+'.':''}</p>`;
   const tip=hoyTip();if(tip)x+=`<div class="tipbox"><p class="ln">${tip.t}</p><button class="btn" data-a="hoymin" data-v="${tip.v}">Cambiar a ${tip.v} min</button></div>`;
   return x+`</article>`}
+let hoyOpen=false,hoyFocus=null;
+function hoySheet(){const d=$('hoyDlg');if(!d)return;d.hidden=!hoyOpen;document.body.classList.toggle('noscroll',hoyOpen);if(hoyOpen){const h='<div class="grab" aria-hidden="true"></div>'+hoyCard(true);if(h!==hoySheet.last){$('hoyIn').innerHTML=h;hoySheet.last=h}}else hoySheet.last=null}
+function hoyShow(v){if(v===hoyOpen)return;hoyOpen=v;if(v)hoyFocus=document.activeElement;render();
+  if(v){const x=document.querySelector('#hoyIn .xbtn');if(x)x.focus()}else if(hoyFocus&&hoyFocus.focus)hoyFocus.focus()}
 function hoyPill(){
   const e=$('hoyPill');if(!e)return;hoyGet();const st=hoy.goals.map(goalSt),ok=st.filter(x=>x.ok).length,f=hoyFrac(),R=rachaNow(),C=2*Math.PI*15;
   e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}<text x="18" y="22.5">${hoy.done?'✓':ok+'/'+st.length}</text></svg><span>${R.cur?'racha '+R.cur:'hoy'}</span>`;
@@ -1208,6 +1222,7 @@ function hoyGo(k){
   window.scrollTo({top:0,behavior:'smooth'});const g=hoy.goals.find(g=>g.k===k);if(!g)return;
   if(k==='puz'){retoTh=g.th;store.set('retoTh',retoTh);startReto();return}
   if(k==='learn'){if(coach.deck.length){startDeck();return}const R=rutaNext();if(R)startTopic(R.lv,R.t.id);else startReto();return}
+  if(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0)){toast('Ya estás jugando: termina esta partida y luego analízala.');return}
   const pend=hoyGames().find(x=>!x.an||!x.an.done);if(pend&&!hoyGames().some(x=>x.an&&x.an.done)){openReview(pend);return}
   if(coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}newGame()}
 
@@ -1333,7 +1348,7 @@ function renderSide(){
 function render(){
   if(!drag)clearGhosts();
   renderBoard();renderPanel();renderMap();renderSide();
-  hoyCheck();hoyPill();renderCoach();
+  hoyCheck();hoyPill();hoySheet();renderCoach();
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
@@ -1459,6 +1474,7 @@ $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');i
   else if(m==='reto'){if(!(tab==='reto'&&act))startReto()}
   else if(m==='coach'){cancel();clk=null;tab='coach';act=null;setHash('entrenador');render()}});
 document.addEventListener('click',e=>{
+  if(hoyOpen&&e.target.id==='hoyDlg'){hoyShow(false);return}
   const g0=e.target.closest('[data-graph]');if(g0&&act&&act.type==='review'){const r=g0.getBoundingClientRect();reviewGo(Math.round((e.clientX-r.left)/r.width*act.g.moves.length));return}
   const pl=e.target.closest('[data-ply]');if(pl&&act&&act.type==='review'){reviewGo(+pl.dataset.ply);return}
   const t=e.target.closest('[data-tp],[data-exam],[data-examg],[data-a],[data-line],[data-th]');if(!t||t.closest('#board'))return;
@@ -1475,9 +1491,10 @@ document.addEventListener('click',e=>{
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
   if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
-  if(a==='hoy'){hoyGo(t.dataset.k);return}
+  if(a==='hoy'){hoyShow(false);hoyGo(t.dataset.k);return}
   if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
-  if(a==='hoygo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='hoygo'){hoyShow(true);return}
+  if(a==='hoyclose'){hoyShow(false);return}
   if(a==='fromhere'&&act&&act.type==='ej'){const L=act.kind==='reto'?'este desafío':act.kind==='repaso'?'tu error':'el ejercicio';playFrom(toFen(),pc,L);return}
   if(a==='rvplay'&&act&&act.type==='review'){playFrom(toFen(),act.g.pc,'tu partida');return}
   if(a==='fenw'||a==='fenb'){const f=$('fenIn').value.trim(),err=fenError(f);$('fenErr').hidden=!err;$('fenErr').textContent=err||'';if(!err)playFrom(f,a==='fenw'?'w':'b','tu FEN');return}
@@ -1517,7 +1534,7 @@ document.addEventListener('click',e=>{
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
 if(/[?&]test\b/.test(location.search))window.__cm={hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
-document.addEventListener('keydown',e=>{if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
+document.addEventListener('keydown',e=>{if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}
 else if(H==='#desafios'){loadStart();startReto()}

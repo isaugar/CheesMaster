@@ -687,6 +687,33 @@ function playFrom(fen,side,label){
   game=newRecord(PROF[prof].elo,toFen(),0);game.from={fen:toFen(),side,label:label||'una posición'};
   render();window.scrollTo({top:0,behavior:'smooth'});if(T!==pc)engineMove();else livePreStart()}
 
+// ---------- partida en curso: se guarda sola y se retoma ----------
+// Se guarda tras cada jugada (y al salir de la app o de la pestaña). El reloj se pausa mientras no estás.
+function saveCur(){
+  if(tab!=='play'||act||!game)return;
+  if(over||game.saved){store.set('cur',null);return}
+  const mv=moves.slice(game.base||0);
+  if(!mv.length&&!game.from){store.set('cur',null);return}
+  const g=Object.assign({},game);delete g.base;
+  store.set('cur',{v:1,g,mv:mv.map(uci),mk:mv.map(m=>m.mark==null?0:[m.mark,m.qa]),pc,prof,gameExam,examProf,live,evalW,
+    clk:clk?{w:Math.max(0,Math.round(clkRem('w'))),b:Math.max(0,Math.round(clkRem('b'))),inc:clk.inc,run:clk.run}:null})}
+function resumeCur(){
+  const c=store.get('cur',null);if(!c||!c.g||!Array.isArray(c.mv))return false;
+  cancel();tab='play';act=null;setHash('');
+  gameExam=c.gameExam||0;examProf=c.examProf||0;pc=c.pc==='b'?'b':'w';if(PROF[c.prof])prof=c.prof;if(typeof c.live==='boolean'&&c.live!==live){live=c.live;store.set('qmode',live)}
+  loadStart(c.g.start);
+  for(let i=0;i<c.mv.length;i++){const m=uciMove(c.mv[i]);if(!m){store.set('cur',null);newGame();return true}
+    m.san=san(m,legal());make(m);moves.push(m);keys.push(key());const k=c.mk&&c.mk[i];if(k){m.mark=k[0];m.qa=k[1]}}
+  if(!legal().length){store.set('cur',null);newGame();return true}
+  game=Object.assign(c.g,{base:0,saved:false});evalW=c.evalW||0;liveMsg=null;livePre=null;
+  clk=c.clk&&game.tc?{w:c.clk.w,b:c.clk.b,inc:c.clk.inc||0,run:c.clk.run,last:Date.now()}:null;
+  qRecalc();render();toast('Tu partida sigue donde la dejaste.');
+  if(T!==pc)engineMove();else livePreStart();
+  return true}
+const goPlay=()=>{if(!resumeCur())newGame()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCur()});
+addEventListener('pagehide',saveCur);
+
 // ---------- partida libre ----------
 function newGame(exam){
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
@@ -1224,6 +1251,7 @@ function hoyGo(k){
   if(k==='learn'){if(coach.deck.length){startDeck();return}const R=rutaNext();if(R)startTopic(R.lv,R.t.id);else startReto();return}
   if(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0)){toast('Ya estás jugando: termina esta partida y luego analízala.');return}
   const pend=hoyGames().find(x=>!x.an||!x.an.done);if(pend&&!hoyGames().some(x=>x.an&&x.an.done)){openReview(pend);return}
+  if(store.get('cur',null)&&resumeCur())return;
   if(coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}newGame()}
 
 // ---------- pintado ----------
@@ -1348,7 +1376,7 @@ function renderSide(){
 function render(){
   if(!drag)clearGhosts();
   renderBoard();renderPanel();renderMap();renderSide();
-  hoyCheck();hoyPill();hoySheet();renderCoach();
+  hoyCheck();hoyPill();hoySheet();renderCoach();saveCur();
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
@@ -1408,7 +1436,7 @@ function render(){
   const P=PROF[prof];$('eloR').max=PROF.length-1;$('eloR').value=prof;$('eloN').textContent=P.elo;
   $('eloL').textContent=P.lab+(P.sf?'':' · Elo estimado');
   $('engNote').textContent=P.sf?(sfState==='ready'?'Motor: Stockfish 19'+(sfVer==='wasm'?'':' (versión JavaScript)')+' con su limitador oficial de Elo.':sfState==='loading'?'Cargando Stockfish 19…':'No se pudo cargar Stockfish aquí: juega el motor básico (unos 1500 Elo como mucho).'):'Por debajo de 1320 juega un rival «humano»: a veces no calcula y deja piezas colgadas, como un jugador de ese nivel. Elo aproximado.';
-  $('examNote').hidden=!gameExam;if(gameExam)$('examNote').textContent=`Partida de examen contra ${PROF[examProf].elo} Elo. Al terminar, vuelve a «Jugar» para tu nivel normal.`;
+  $('examNote').hidden=!gameExam;if(gameExam)$('examNote').textContent=`Partida de examen contra ${PROF[examProf].elo} Elo. Si sales a otra pestaña, al volver sigue donde la dejaste. Para dejarla y jugar a tu nivel normal, pulsa «Nueva partida».`;
   document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===tab));
   document.querySelectorAll('#segCol button').forEach(b=>b.classList.toggle('on',b.dataset.c===pc))}
 
@@ -1468,12 +1496,13 @@ $('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach
 $('segTc').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b||b.disabled)return;const v=+b.dataset.tc;if(v===tcI&&tab==='play'&&!act&&!moves.length)return;tcI=v;store.set('tc',tcI);newGame()});
 $('segQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1';if(v===live&&tab==='play'&&!act)return;live=v;store.set('qmode',live);newGame()});
 $('segCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cfgPc=b.dataset.c;saveCfg();newGame()});
-$('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='play'){if(tab!=='play'||act)newGame()}
+$('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;saveCur();
+  if(m==='play'){if(tab!=='play'||act)goPlay()}
   else if(m==='ruta'){cancel();clk=null;tab='ruta';act=null;setHash('ruta');render()}
   else if(m==='reto'){if(!(tab==='reto'&&act))startReto()}
   else if(m==='coach'){cancel();clk=null;tab='coach';act=null;setHash('entrenador');render()}});
 document.addEventListener('click',e=>{
+  saveCur();
   if(hoyOpen&&e.target.id==='hoyDlg'){hoyShow(false);return}
   const g0=e.target.closest('[data-graph]');if(g0&&act&&act.type==='review'){const r=g0.getBoundingClientRect();reviewGo(Math.round((e.clientX-r.left)/r.width*act.g.moves.length));return}
   const pl=e.target.closest('[data-ply]');if(pl&&act&&act.type==='review'){reviewGo(+pl.dataset.ply);return}
@@ -1539,7 +1568,7 @@ const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}
 else if(H==='#desafios'){loadStart();startReto()}
 else if(H==='#entrenador'){loadStart();tab='coach';render()}
-else newGame();
+else goPlay();
 sfLoad(0);
 }
 

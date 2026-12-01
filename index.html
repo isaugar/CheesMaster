@@ -136,6 +136,9 @@ b.best{color:var(--acc2)}
 .hoyc .topic.hecho .tick{background:#3d9a50}.hoyc .topic.hecho .tt{opacity:.7}
 .tipbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg)}.tipbox .ln{margin:0 0 8px}
 .hoyl{margin:6px 0 0;font-weight:600}
+.moves li .mvb{display:inline-block;width:5.5em;text-align:left;background:none;border:0;padding:2px 4px;margin:-2px 0 -2px -4px;border-radius:6px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.moves li .mvb:hover,.moves li .mvb:focus-visible{background:var(--bg);outline:none}.moves li .mvb.cur{color:var(--acc2)}
+@media(max-width:899px) and (min-height:560px){body.rev .bw{display:block}body.rev .bw>*+*{margin-top:14px}body.rev .frame{position:sticky;top:0;z-index:6;max-width:min(100%,54vh);margin-left:auto;margin-right:auto}}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -256,7 +259,7 @@ b.best{color:var(--acc2)}
       <h2>Jugadas</h2>
       <ol id="moves" class="moves"></ol>
       <p id="empty" class="empty">Aún no hay jugadas.</p>
-      <div class="cardrow"><button class="chip" id="pgnNowBtn" data-a="pgnnow" hidden>Copiar PGN</button></div>
+      <p class="note" id="mvNote" hidden>Toca una jugada para verla en el tablero con el análisis.</p><div class="cardrow"><button class="chip" id="pgnNowBtn" data-a="pgnnow" hidden>Copiar PGN</button></div>
     </div>
   </aside>
 </div>
@@ -1318,6 +1321,7 @@ function render(){
   if(!drag)clearGhosts();
   renderBoard();renderPanel();renderMap();renderSide();
   hoyCheck();hoyPill();renderCoach();
+  document.body.classList.toggle('rev',!!(act&&act.type==='review'));
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
@@ -1355,7 +1359,13 @@ function render(){
   if(hint&&play&&hint.san){hb.hidden=false;hb.innerHTML=`<div><p class="big">Mejor jugada: <b>${hint.san}</b></p><p class="sub">${Math.abs(hint.s)>MATE-1000?fmtEval(hint.s):'Evaluación '+fmtEval(hint.s)+' para ti'} · ${hint.sf?'Stockfish, ':''}profundidad ${hint.d}</p></div><button class="btn pri" data-act="play">Jugarla</button>`}
   else hb.hidden=true;
   const mk=m=>m.mark!=null&&m.mark!==''&&LV[m.mark]&&LV[m.mark][1]?`<i class="c-${m.mark}">${LV[m.mark][1]}</i>`:'';
-  let ml='';for(let i=0;i<moves.length;i+=2)ml+=`<li><span${i===moves.length-1?' class="cur"':''}>${moves[i].san}${mk(moves[i])}</span><span${i+1===moves.length-1?' class="cur"':''}>${moves[i+1]?moves[i+1].san+mk(moves[i+1]):''}</span></li>`;
+  // al acabar la partida, cada jugada abre el análisis en esa posición
+  const canRev=!act&&over&&game&&game.saved&&games[0]&&games[0].id===game.id,gb=game?game.base||0:0;
+  const cell=i=>{const m=moves[i];if(!m)return'<span></span>';const cur=i===moves.length-1;
+    return canRev&&i>=gb?`<button class="mvb${cur?' cur':''}" data-a="mvrev" data-ply="${i-gb+1}">${m.san}${mk(m)}</button>`:`<span${cur?' class="cur"':''}>${m.san}${mk(m)}</span>`};
+  const bo=moves.length&&cOf(moves[0].p)==='b'?1:0;
+  let ml='';for(let i=-bo;i<moves.length;i+=2)ml+=`<li>${i<0?'<span>…</span>':cell(i)}${cell(i+1)}</li>`;
+  $('mvNote').hidden=!canRev;
   $('moves').innerHTML=ml;$('empty').hidden=moves.length>0;const ol=$('moves');ol.scrollTop=ol.scrollHeight;
   $('bHint').disabled=!(play&&canMove())||!!gameExam;$('bUndo').disabled=!moves.some(m=>cOf(m.p)===pc)||!!gameExam||!!clk;
   $('bHint').textContent=busy&&T===pc&&play?'Analizando…':'Mejor jugada';
@@ -1451,6 +1461,7 @@ document.addEventListener('click',e=>{
   if(a==='liveundo'){undo();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
+  if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
   if(a==='hoy'){hoyGo(t.dataset.k);return}
   if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
   if(a==='hoygo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');render();window.scrollTo({top:0,behavior:'smooth'});return}

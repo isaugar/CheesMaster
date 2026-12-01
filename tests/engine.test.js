@@ -91,4 +91,20 @@ check(`los ${PUZ.length} desafíos son legales y los mates acaban en mate`, () =
     assert.ok(r >= 400 && r <= 2600);
   }
 });
+check('los repertorios de aperturas son legales y coherentes', () => {
+  const REP = JSON.parse(html.match(/\/\*REP\*\/([\s\S]*?)\/\*FINREP\*\//)[1]);
+  assert.ok(REP.length >= 6);
+  for (const R of REP) {
+    const mine = new Map();
+    for (const L of R.lines) {
+      fen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+      for (const u of L.m.split(' ')) {
+        const k = B.join(',') + T, me = T === R.side;
+        if (me) { assert.ok(!mine.has(k) || mine.get(k) === u, `${R.id} «${L.n}»: dos jugadas tuyas distintas en la misma posición`); mine.set(k, u); }
+        play(u);
+      }
+      assert.ok(T !== R.side, `${R.id} «${L.n}» debe acabar con una jugada tuya`);
+    }
+  }
+});
 console.log(`\n${ok} pruebas superadas`);

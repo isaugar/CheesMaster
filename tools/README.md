@@ -23,3 +23,7 @@ node ../tests/engine.test.js       # y comprueba que todo sigue siendo correcto
 | `update_data.js` | Valida los desafíos, equilibra los temas y los escribe en `index.html`. |
 | `puzzles.jsonl` | Los desafíos generados, uno por línea. |
 | `sf.js`, `chess.js` | Envoltorio de Stockfish (UCI) y acceso al motor de reglas de la propia página. |
+
+## Repertorios de aperturas
+
+`rep_src.js` contiene las líneas en notación SAN. `node build_rep.js` las convierte a `rep.json` y comprueba que sean legales y coherentes (una sola jugada tuya por posición, también por transposición); con `--sf` revisa además cada jugada con Stockfish (tuya: pierde menos de 0,6; del rival: menos de 1,5).

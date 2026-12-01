@@ -151,6 +151,7 @@ body.noscroll{overflow:hidden}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.5}}
 @media(min-width:700px){.sheet{align-items:center;padding:20px}.sheetIn{border-radius:20px;padding-top:18px}.sheetIn .grab{display:none}}
 @media(prefers-reduced-motion:reduce){.sheetIn{animation:none}}
+.bkr textarea{width:100%;margin:8px 0;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -276,9 +277,9 @@ body.noscroll{overflow:hidden}
   </aside>
 </div>
 
-<div id="hoyDlg" class="sheet" hidden><div id="hoyIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="hoyT"></div></div>
+<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden><div id="hoyDlg" class="sheet" hidden><div id="hoyIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="hoyT"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
-<div id="pgnDlg" class="dlg" hidden><div><h2>Tu partida en PGN</h2><p class="sub">No se ha podido copiar automáticamente. Selecciona el texto y cópialo.</p><textarea id="pgnBox" readonly></textarea><button class="btn pri" data-a="pgnclose">Cerrar</button></div></div>
+<div id="pgnDlg" class="dlg" hidden><div><h2 id="pgnTitle">Tu partida en PGN</h2><p class="sub">No se ha podido copiar automáticamente. Selecciona el texto y cópialo.</p><textarea id="pgnBox" readonly></textarea><button class="btn pri" data-a="pgnclose">Cerrar</button></div></div>
 <script id="eng">
 var B=[],T='w',CS=15,EP=-1,HM=0,ST=[];
 var VAL={p:100,n:320,b:330,r:500,q:900,k:0};
@@ -637,9 +638,9 @@ function pgnOf(start,ucis,res,pcol,opp,date,tc){
   const H=[['Event','Partida en Cheesmaster'],['Site','Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',pcol==='w'?me:cm],['Black',pcol==='w'?cm:me],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
   return H.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+body+R}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
-function copyText(t){
-  const fall=()=>{$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};
-  try{navigator.clipboard.writeText(t).then(()=>toast('Partida copiada en PGN. Pégala en Lichess o Chess.com para analizarla.'),fall)}catch(e){fall()}}
+function copyText(t,msg,title){
+  const fall=()=>{$('pgnTitle').textContent=title||'Tu partida en PGN';$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};
+  try{navigator.clipboard.writeText(t).then(()=>toast(msg||'Partida copiada en PGN. Pégala en Lichess o Chess.com para analizarla.'),fall)}catch(e){fall()}}
 function pgnNow(){if(!game)return'';const res=over?(over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d'):null;return pgnOf(game.start,moves.slice(game.base).map(uci),res,game.pc,game.opp,game.date,game.tc)}
 
 // ---------- reloj ----------
@@ -690,7 +691,7 @@ function playFrom(fen,side,label){
 // ---------- partida en curso: se guarda sola y se retoma ----------
 // Se guarda tras cada jugada (y al salir de la app o de la pestaña). El reloj se pausa mientras no estás.
 function saveCur(){
-  if(tab!=='play'||act||!game)return;
+  if(bkDone||tab!=='play'||act||!game)return;
   if(over||game.saved){store.set('cur',null);return}
   const mv=moves.slice(game.base||0);
   if(!mv.length&&!game.from){store.set('cur',null);return}
@@ -1151,7 +1152,55 @@ function renderCoach(){
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
   x+=`</article><article class="card"><h2>Tus partidas</h2>`;
   x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${g.opp} Elo${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar».</p>`;
-  x+=`</article>`;M.innerHTML=x}
+  x+=`</article>`+bkCard();M.innerHTML=x}
+
+// ---------- copia de seguridad ----------
+let bk={mode:null,text:'',err:'',pend:null,busy:false},bkDone=false;
+const bkKeys=()=>{const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(cm-|ajedrez-)/.test(k))ks.push(k)}}catch(e){}return ks};
+function bkData(light){const d={};for(const k of bkKeys()){let v=localStorage.getItem(k);
+  if(light&&k==='cm-games'){try{v=JSON.stringify(JSON.parse(v).map(g=>{const x=Object.assign({},g);delete x.an;return x}))}catch(e){}}d[k]=v}
+  return{app:'cheesmaster',v:1,date:new Date().toISOString(),data:d}}
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function gz(u8,pack){const cs=pack?new CompressionStream('gzip'):new DecompressionStream('gzip');return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer())}
+async function bkCode(){const j=new TextEncoder().encode(JSON.stringify(bkData(true)));
+  if(typeof CompressionStream==='function'){try{return 'CM1.'+b64e(await gz(j,1))}catch(e){}}return 'CM0.'+b64e(j)}
+async function bkParse(t){
+  t=(t||'').trim();if(!t)throw 'Pega el código o elige el archivo.';
+  const bad='Eso no parece una copia de Cheesmaster.';let j;
+  if(t[0]==='{')j=t;
+  else if(/^CM[01]\./.test(t)){try{const u=b64d(t.slice(4).replace(/\s+/g,''));j=new TextDecoder().decode(t[2]==='1'?await gz(u,0):u)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}}
+  else throw bad;
+  let o;try{o=JSON.parse(j)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}
+  if(!o||o.app!=='cheesmaster'||!o.data||typeof o.data!=='object')throw bad;
+  for(const k in o.data)if(!/^(cm-|ajedrez-)/.test(k)||typeof o.data[k]!=='string')throw 'La copia está dañada.';
+  return o}
+function bkSummary(o){const g=k=>{try{return JSON.parse(o.data['cm-'+k])}catch(e){return null}};
+  const c=g('coach')||{},gs=g('games')||[],r=g('racha')||{},p=g('puz')||{},pr=g('prog')||{},d=new Date(o.date);
+  return `Copia del ${isNaN(d)?'¿?':d.toLocaleDateString('es-ES')}: Elo ${c.elo!=null?c.elo:'aún sin calcular'}, ${pl2(gs.length,'partida','partidas')}, Elo de problemas ${p.r||1000}, ${pl2(Object.keys(pr.t||{}).length,'tema','temas')} de la Ruta y racha de ${pl2(r.cur||0,'día','días')}.`}
+function bkRestore(o){
+  const old={};for(const k of bkKeys())old[k]=localStorage.getItem(k);
+  try{for(const k in old)localStorage.removeItem(k);for(const k in o.data)localStorage.setItem(k,o.data[k])}
+  catch(e){for(const k of bkKeys())localStorage.removeItem(k);for(const k in old)try{localStorage.setItem(k,old[k])}catch(e2){}
+    bk.err='No se ha podido restaurar (falta espacio en el navegador). Tu progreso sigue como estaba.';bk.mode='restore';render();return}
+  bkDone=true;location.reload()}
+function bkDownload(){
+  const s=JSON.stringify(bkData(false)),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`cheesmaster-copia-${today()}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+  store.set('bkLast',today());toast('Copia descargada. Guárdala en un sitio seguro: Drive, correo…');render()}
+const escH=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function bkCard(){
+  const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null;
+  let x=`<article class="card"><h2>Copia de seguridad</h2><p class="sub">Tu progreso (Elo, racha, partidas, errores y Ruta) solo está guardado en este navegador: si borras sus datos o cambias de móvil, se pierde.</p>`;
+  if(days==null&&games.length>=3||days>30)x+=`<p class="warn">${days==null?'Aún no has guardado ninguna copia.':`Tu última copia es de hace ${days} días.`}</p>`;
+  x+=`<div class="lact"><button class="btn pri" data-a="bkfile">Descargar copia</button><button class="btn" data-a="bkcode">Copiar código</button></div>`;
+  x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;
+  if(bk.mode==='confirm'&&bk.pend)x+=`<div class="tipbox"><p class="ln">${escH(bkSummary(bk.pend))}</p><p class="ln"><b>Esto sustituirá todo tu progreso actual en este navegador.</b></p><div class="lact"><button class="btn pri" data-a="bkyes">Sí, restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;
+  else if(bk.mode==='restore')x+=`<div class="bkr"><div class="lact"><button class="btn" data-a="bkpick">Elegir archivo</button></div><textarea id="bkIn" rows="3" spellcheck="false" placeholder="…o pega aquí el código">${escH(bk.text)}</textarea><div class="lact"><button class="btn pri" data-a="bkgo"${bk.busy?' disabled':''}>Restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div>${bk.err?`<p class="warn">${escH(bk.err)}</p>`:''}</div>`;
+  else x+=`<button class="chip" data-a="bkrest">Restaurar una copia</button>`;
+  return x+`</article>`}
+async function bkLoad(t){bk.busy=true;bk.err='';render();try{bk.pend=await bkParse(t);bk.mode='confirm'}catch(e){bk.err=typeof e==='string'?e:'No se ha podido leer la copia.';bk.mode='restore'}bk.busy=false;render()}
 
 // ---------- objetivos del día ----------
 const HOYT={10:{puz:3,learn:2,game:0},20:{puz:4,learn:3,game:1},40:{puz:8,learn:5,game:2}};
@@ -1492,6 +1541,8 @@ $('hint').addEventListener('click',e=>{if(e.target.closest('[data-act="play"]')&
 $('bHint').addEventListener('click',askHint);
 $('bUndo').addEventListener('click',undo);
 $('bNew').addEventListener('click',()=>newGame());
+document.addEventListener('input',e=>{if(e.target.id==='bkIn')bk.text=e.target.value});
+$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>8e6){bk.err='Ese archivo es demasiado grande para ser una copia.';render();return}f.text().then(bkLoad,()=>{bk.err='No se ha podido leer el archivo.';render()})});
 $('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach.auto=false;saveCoach()}if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
 $('segTc').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b||b.disabled)return;const v=+b.dataset.tc;if(v===tcI&&tab==='play'&&!act&&!moves.length)return;tcI=v;store.set('tc',tcI);newGame()});
 $('segQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1';if(v===live&&tab==='play'&&!act)return;live=v;store.set('qmode',live);newGame()});
@@ -1519,6 +1570,13 @@ document.addEventListener('click',e=>{
   if(a==='liveundo'){undo();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
+  if(a==='bkfile'){bkDownload();return}
+  if(a==='bkcode'){bkCode().then(c=>{copyText(c,'Código copiado. Pégalo en una nota o envíatelo para guardarlo.','Tu copia de seguridad');store.set('bkLast',today());render()});return}
+  if(a==='bkrest'){bk.mode='restore';bk.err='';render();return}
+  if(a==='bkx'){bk={mode:null,text:'',err:'',pend:null,busy:false};render();return}
+  if(a==='bkpick'){$('bkFile').value='';$('bkFile').click();return}
+  if(a==='bkgo'){bkLoad(bk.text);return}
+  if(a==='bkyes'&&bk.pend){bkRestore(bk.pend);return}
   if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
   if(a==='hoy'){hoyShow(false);hoyGo(t.dataset.k);return}
   if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
@@ -1562,7 +1620,7 @@ document.addEventListener('click',e=>{
     if(a==='examgame')newGame(act.level);
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
-if(/[?&]test\b/.test(location.search))window.__cm={hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+if(/[?&]test\b/.test(location.search))window.__cm={bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
 document.addEventListener('keydown',e=>{if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}

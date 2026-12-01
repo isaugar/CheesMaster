@@ -136,6 +136,8 @@ b.best{color:var(--acc2)}
 .hoyc .topic.hecho .tick{background:#3d9a50}.hoyc .topic.hecho .tt{opacity:.7}
 .tipbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg)}.tipbox .ln{margin:0 0 8px}
 .hoyl{margin:6px 0 0;font-weight:600}
+.why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
+.pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
 .clk b{font:800 26px/1.15 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .clk.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}.clk.on b{color:var(--acc2)}
@@ -524,7 +526,7 @@ function sfLine(l){
   const j=sfCur;if(!j)return;
   if(l.startsWith('info')&&l.indexOf(' pv ')>0){const d=l.match(/ depth (\d+)/),cp=l.match(/ score cp (-?\d+)/),mt=l.match(/ score mate (-?\d+)/),mi=l.match(/ multipv (\d+)/),k=mi?+mi[1]:1;
     let s=null;if(cp)s=+cp[1];if(mt){const n=+mt[1];s=n>0?MATE-(2*n-1):-(MATE-2*Math.abs(n))}
-    if(s!==null){const pv=l.split(' pv ')[1].trim().split(' ');(j.lines||(j.lines=[]))[k-1]={u:pv[0],s,pv:pv.slice(0,6)};if(k===1){j.s=s;if(d)j.d=+d[1]}}}
+    if(s!==null){const pv=l.split(' pv ')[1].trim().split(' ');(j.lines||(j.lines=[]))[k-1]={u:pv[0],s,pv:pv.slice(0,10)};if(k===1){j.s=s;if(d)j.d=+d[1]}}}
   else if(l.startsWith('bestmove')){sfCur=null;const mv=l.split(' ')[1];
     if(!j.dead){if(mv&&mv!=='(none)')j.cb({f:sqi(mv.slice(0,2)),t:sqi(mv.slice(2,4)),pr:mv[4]?(j.T==='w'?mv[4].toUpperCase():mv[4]):'',s:j.s||0,d:j.d||0,sf:1,lines:(j.lines||[]).filter(Boolean)});else j.cb(null)}
     if(sfQueue){const q=sfQueue;sfQueue=null;sfStart(q)}}}
@@ -986,11 +988,65 @@ function plan(){
   out.push({t:`Juega contra ${PROF[i].elo} Elo`,d:coach.elo!=null?'Una partida a tu nivel, sin deshacer ni pistas, para afinar tu Elo.':'Una partida sin deshacer ni pistas para estimar tu Elo.',a:'playlv',i});
   return out.slice(0,5)}
 function openReview(g){cancel();clk=null;tab='coach';setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();render();analyze(g)}
+// ---------- por qué tu jugada es mala ----------
+const isM=s=>Math.abs(s)>MATE-1000,mateN=s=>Math.ceil((MATE-Math.abs(s))/2);
+const PNAME={q:['la dama','las dos damas'],r:['una torre','las dos torres'],b:['un alfil','los dos alfiles'],n:['un caballo','los dos caballos'],p:['un peón','dos peones','tres peones','cuatro peones','cinco peones']};
+function pieceList(ts){const c={};ts.forEach(t=>c[t]=(c[t]||0)+1);
+  const parts='qrbnp'.split('').filter(t=>c[t]).map(t=>PNAME[t][Math.min(c[t],PNAME[t].length)-1]);
+  return parts.length>1?parts.slice(0,-1).join(', ')+' y '+parts[parts.length-1]:parts[0]||''}
+const pieceCnt=()=>{const c={w:{},b:{}};for(const x of B)if(x){const t=x.toLowerCase();c[cOf(x)][t]=(c[cOf(x)][t]||0)+1}return c};
+// juega una línea desde fen y cuenta el material que cambia de manos. Modo 'loss'/'gain': corta donde más pierdes/ganas
+// (más la recaptura inmediata); 'all': unas 6 jugadas; 'full': la línea entera
+function lineMat(fen,ucis,U,ply0,off,mode){
+  return withSaved(()=>{setPos(fen);const c0=pieceCnt(),m0=matFor(U),st=[];
+    for(let j=0;j<ucis.length;j++){const m=uciMove(ucis[j]);if(!m)break;
+      const q=ply0+j,w=(q+off)%2===0,n=Math.floor((q+off)/2)+1,sn=(w?n+'.':j===0?n+'...':'')+san(m,legal()),cap=!!m.c;
+      make(m);st.push({s:sn,u:ucis[j],to:m.t,cap,dm:matFor(U)-m0,cnt:pieceCnt()})}
+    let E=st.length;
+    if((mode==='loss'||mode==='gain')&&st.length){
+      const ds=st.map(x=>x.dm),ex=mode==='loss'?Math.min(...ds):Math.max(...ds),thr=mode==='loss'?Math.min(ex*.75,ex+2):Math.max(ex*.75,ex-2);
+      let k=ds.findIndex(d=>mode==='loss'?d<=thr:d>=thr);if(k<0)k=ds.indexOf(ex);E=k+1;
+      while(E<st.length&&st[E].cap&&st[E].to===st[E-1].to)E++;
+      const rest=st.slice(E).map(x=>x.dm);
+      if(rest.length&&(mode==='loss'?Math.max(...rest)>st[E-1].dm+1.5:Math.min(...rest)<st[E-1].dm-1.5))E=st.length}
+    else if(mode==='all'){E=Math.min(st.length,6);while(E<st.length&&E<8&&st[E].cap)E++}
+    const c1=E?st[E-1].cnt:c0,O=U==='w'?'b':'w',LU=[],LG=[];let promo=false;
+    for(const t of 'qrbnp'){const du=(c1[U][t]||0)-(c0[U][t]||0),dg=(c1[O][t]||0)-(c0[O][t]||0);if(du>0||dg>0)promo=true;for(let i=0;i<-du;i++)LU.push(t);for(let i=0;i<-dg;i++)LG.push(t)}
+    for(let i=LU.length-1;i>=0;i--){const k=LG.findIndex(t=>V1[t]===V1[LU[i]]);if(k>=0){LG.splice(k,1);LU.splice(i,1)}}
+    return{sans:st.slice(0,E).map(x=>x.s),used:st.slice(0,E).map(x=>x.u),LU,LG,promo,dm:E?st[E-1].dm:0}})}
+const EVW=cp=>cp>=150?'ganando':cp>=50?'mejor':cp>-50?'igualado':cp>-150?'peor':'perdiendo';
+const EVF=cp=>(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1).replace('.',',');
+function whyOf(g,p){
+  const an=g.an;if(!an||!an.done)return null;const e0=an.ev[p-1],e1=an.ev[p];if(!e0||!e1)return null;
+  const P=gamePos(g),U=g.pc,off=(g.start||START_FEN).split(' ')[1]==='b'?1:0,sb=e0.s,sa=-e1.s;
+  const pv=(e1.pv||[]).slice(0,10),mate=isM(e1.s)&&e1.s>0;
+  const seq=[g.moves[p-1]].concat(pv);let L=lineMat(P[p-1].fen,seq,U,p-1,off,mate?'full':'loss');
+  if(!mate&&!(isM(sb)&&sb>0)&&L.dm>-1)L=lineMat(P[p-1].fen,seq,U,p-1,off,'all');
+  const sans=L.sans.slice(1),ucis=L.used.slice(1);let t;
+  // lo que te perdiste: si la mejor jugada ganaba material
+  let M=null;
+  if(e0.b&&e0.b!==g.moves[p-1]&&!(isM(sb)&&sb>0)&&e0.pv&&e0.pv[0]===e0.b){const X=lineMat(P[p-1].fen,e0.pv.slice(0,10),U,p-1,off,'gain');if(X.dm>=2&&!X.promo&&X.LG.length&&!X.LU.length)M=X}
+  const evs=lead=>{const b=cpOf(sb),a=cpOf(sa);return EVW(b)!==EVW(a)?`${lead?'No pierdes material enseguida, pero pasas':'Pasas'} de estar ${EVW(b)} (${EVF(b)}) a estar ${EVW(a)} (${EVF(a)}).`:`${lead?'No pierdes material enseguida, pero tu':'Tu'} posición empeora (de ${EVF(b)} a ${EVF(a)}).`};
+  const bsOf=X=>X.sans[0].replace(/^\d+\.+/,'');
+  if(mate)t=`Permites mate en ${mateN(e1.s)}.`;
+  else if(isM(sb)&&sb>0&&!(isM(sa)&&sa>0))t=`Tenías mate en ${mateN(sb)} y se te escapa.`;
+  else if(L.dm<=-1){t=L.promo||!L.LU.length?`Pierdes material (${-L.dm} ${L.dm===-1?'punto':'puntos'}).`:L.LG.length?`Das ${pieceList(L.LU)} a cambio de ${pieceList(L.LG)}.`:`Pierdes ${pieceList(L.LU)}.`;
+    if(sans.length)t+=' Así:'}
+  else if(M)return{t:`Con ${bsOf(M)} ganabas ${pieceList(M.LG)}, y se te escapa. ${evs(false)} Así se ganaba:`,sans:M.sans,ucis:M.used,miss:'',mine:'',from:p-1};
+  else{t=evs(true);if(sans.length)t+=' Lo que seguiría:'}
+  const miss=M?`Además, con ${bsOf(M)} ganabas ${pieceList(M.LG)}.`:'';
+  return{t,sans,ucis,miss,mine:L.sans[0]||'',from:p}}
+function whyStep(d){const w=act&&act.why;if(!w)return;w.k=Math.max(0,Math.min(w.mv.length,w.k+d));reviewPos();render()}
+function whyPlay(){const w=act.why;clearTimeout(w.tm);if(w.k>=w.mv.length)return;
+  w.tm=setTimeout(()=>{if(!act||act.why!==w)return;whyStep(1);const m=moves[moves.length-1];sfx(m&&m.c?'capture':inCheck(T)?'check':'move');whyPlay()},w.k?1100:700)}
+function whyStop(){if(act&&act.why){clearTimeout(act.why.tm);act.why=null}}
+
 function reviewPos(){
+  if(act.why){const g=act.g;loadStart(g.start);for(const u of g.moves.slice(0,act.why.from).concat(act.why.mv.slice(0,act.why.k))){const m=uciMove(u);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}act.arrows=[];return}
   const g=act.g,p=act.sel,it=g.an&&g.an.done?g.an.cls[p-1]:null,bad=it&&it.side===g.pc&&['grave','error','impre'].includes(it.c),upto=bad?p-1:p;
   loadStart(g.start);for(let k=0;k<upto;k++){const m=uciMove(g.moves[k]);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}
   act.arrows=[];if(bad){const pm=uciMove(g.moves[p-1]),b=g.an.ev[p-1].b,bm=b&&b!==g.moves[p-1]?uciMove(b):null;if(pm)act.arrows.push({m:pm,c:'#d0453a'});if(bm)act.arrows.push({m:bm,c:'#2f6fed'})}}
-function reviewGo(p){if(!act||act.type!=='review')return;act.sel=Math.max(0,Math.min(act.g.moves.length,p));reviewPos();render()}
+function reviewGo(p){if(!act||act.type!=='review')return;whyStop();act.sel=Math.max(0,Math.min(act.g.moves.length,p));reviewPos();render()}
 const RES={w:'Ganaste',l:'Perdiste',d:'Tablas'},CL={grave:['Error grave','??'],error:['Error','?'],impre:['Imprecisión','?!'],mejor:['La mejor jugada',''],'':['Buena jugada','']};
 function graphSvg(g){
   const ev=g.an.ev,n=Math.max(1,g.moves.length),s0=(g.start||START_FEN).split(' ')[1];
@@ -999,7 +1055,7 @@ function graphSvg(g){
   const errs=g.an.done?g.an.cls.map((c,i)=>c.side===g.pc&&(c.c==='grave'||c.c==='error')?`<line x1="${i+1}" x2="${i+1}" y1="0" y2="100" stroke="#d0453a" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity=".7"/>`:'').join(''):'';
   return `<svg class="graph" data-graph="1" viewBox="0 0 ${n} 100" preserveAspectRatio="none" role="img" aria-label="Evolución de la ventaja durante la partida"><rect width="${n}" height="100" fill="#2a2018"/>${pts.length>1?`<polygon points="0,100 ${poly} ${pts[pts.length-1][0]},100" fill="#f6ecda"/>`:''}<line x1="0" x2="${n}" y1="50" y2="50" stroke="#a8774f" stroke-width="1" vector-effect="non-scaling-stroke"/>${errs}<line x1="${act.sel}" x2="${act.sel}" y1="0" y2="100" stroke="#2f6fed" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`}
 function reviewPanel(){
-  const g=act.g,N=g.moves.length,an=g.an||{ev:[]},done=an.done,p=act.sel;
+  const g=act.g,N=g.moves.length,an=g.an||{ev:[]},done=an.done,p=act.sel;let whyTop='';
   let x=`<button class="back" data-a="coach">← Volver al entrenador</button><p class="lg">${g.date.split('-').reverse().join('/')} · con ${g.pc==='w'?'blancas':'negras'} contra ${g.opp} Elo · ${RES[g.res]}${g.delta!=null?` (${g.delta>=0?'+':''}${g.delta})`:''}</p><h2>Análisis de la partida</h2>${!g.start&&openingOf(g.moves)?`<p class="sub">${openingOf(g.moves)}</p>`:''}`;
   if(!done)x+=`<p class="ln">Stockfish está revisando cada jugada… ${an.ev.length} de ${N+1} posiciones.</p><div class="prog"><i style="width:${Math.round(100*an.ev.length/(N+1))}%"></i></div>`;
   else{const c=t=>an.cls.filter(k=>k.side===g.pc&&k.c===t).length;
@@ -1010,7 +1066,13 @@ function reviewPanel(){
   else{const it=done?an.cls[p-1]:null,mine=(p-1)%2===((g.start||START_FEN).split(' ')[1]===g.pc?0:1),who=mine?'Tú':'La máquina',nm=Math.floor((p-1+((g.start||START_FEN).split(' ')[1]==='b'?1:0))/2)+1;
     x+=`<p class="ask">${nm}. ${who}: <b>${g.sans[p-1]}</b>${it?` · <span class="c-${it.c||'ok'}">${CL[it.c][0]}</span>`:''}</p>`;
     if(it&&mine&&['grave','error','impre'].includes(it.c)){const b=an.ev[p-1].b,bs=b?withSaved(()=>{setPos(gamePos(g)[p-1].fen);const m=uciMove(b);return m?san(m,legal()):b}):'';
-      x+=`<p class="ln">Lo mejor era <b class="best">${bs}</b> (flecha azul). Tu jugada es la roja.${it.th&&WTH[it.th]?` Tema: ${WTH[it.th].t.toLowerCase()}.`:''}</p>`}}
+      x+=`<p class="ln">Lo mejor era <b class="best">${bs}</b>${act.why?'':' (flecha azul). Tu jugada es la roja'}.${it.th&&WTH[it.th]?` Tema: ${WTH[it.th].t.toLowerCase()}.`:''}</p>`;
+      const W=whyOf(g,p);
+      if(W){const w=act.why;let y=`<div class="why"><p class="ln"><b>¿Por qué es ${it.c==='impre'?'imprecisa':'mala'}?</b> ${W.t}</p>`;
+        if(W.sans.length)y+=`<p class="pvl">${W.mine?`<span class="mine${w&&w.k===0?' on':''}">${W.mine}</span> `:''}${W.sans.map((s,j)=>`<span class="${w&&w.k===j+1?'on':''}">${s}</span>`).join(' ')}</p>`;
+        if(W.miss)y+=`<p class="ln">${W.miss}</p>`;
+        if(W.sans.length)y+=`<div class="lact">${w?btn('whyp','‹')+btn('whyn','›')+btn('whyx','Volver',1):btn('why','Ver qué pasa en el tablero',1)}</div>`;
+        y+='</div>';if(w)whyTop=y;else x+=y}}}
   x+=`<div class="nav">${btn('rv0','«')}${btn('rvp','‹ Anterior')}${btn('rvn','Siguiente ›',1)}${btn('rvN','»')}</div>`;
   if(legal().length)x+=`<div class="lact">${btn('rvplay',act.arrows&&act.arrows.length?'Jugar desde aquí (antes de tu jugada)':'Jugar desde esta posición')}</div>`;
   let ml='';const off=(g.start||START_FEN).split(' ')[1]==='b'?1:0;
@@ -1018,7 +1080,7 @@ function reviewPanel(){
     ml+=`<button class="mv${p===i+1?' on':''}${c?' c-'+c:''}" data-ply="${i+1}">${g.sans[i]}${CL[c]?CL[c][1]:''}</button>`}
   x+=`<div class="rv">${ml}</span></div>`;
   x+=`<div class="lact">${done&&coach.deck.some(d=>d.g===g.id)?btn('deck','Repasar mis errores',1):''}${btn('pgn','Copiar PGN')}</div>`;
-  return x}
+  return whyTop?whyTop+x:x}
 function startDeck(){
   if(!coach.deck.length)return;tab='coach';setHash('entrenador');
   startEx({kind:'repaso',list:coach.deck.slice(0,10).map(d=>({fen:d.fen,sol:[d.best],acc:[d.acc],th:d.th?[d.th]:[],q:'En esta posición de tu partida había algo mejor. ¿Lo encuentras?',exp:`En la partida jugaste ${d.played}.`}))})}
@@ -1404,6 +1466,11 @@ document.addEventListener('click',e=>{
   if(a==='plan'){const s=plan()[+t.dataset.i];if(!s)return;window.scrollTo({top:0,behavior:'smooth'});
     if(s.a==='play')newGame();else if(s.a==='openg'){const g=games.find(g=>g.id===s.g);if(g)openReview(g)}else if(s.a==='deck')startDeck();
     else if(s.a==='deckplay'){const d=coach.deck[0];if(d)playFrom(d.fen,d.fen.split(' ')[1],'tu último error')}else if(s.a==='topic')startTopic(s.lv,s.tp);else if(s.a==='retoth'){retoTh=s.th;store.set('retoTh',retoTh);startReto()}else if(s.a==='playlv'){prof=s.i;saveCfg();newGame()}return}
+  if(act&&act.type==='review'&&a&&a.startsWith('why')){
+    if(a==='why'){const W=whyOf(act.g,act.sel);if(W&&W.ucis.length){act.why={mv:W.ucis,k:0,from:W.from};reviewPos();render();whyPlay();const fr=document.querySelector('.frame');if(fr&&fr.getBoundingClientRect().top<0||fr&&fr.getBoundingClientRect().bottom>innerHeight)fr.scrollIntoView({behavior:'smooth',block:'start'})}}
+    else if(a==='whyx'){whyStop();reviewPos();render()}
+    else if(act.why){clearTimeout(act.why.tm);whyStep(a==='whyn'?1:-1)}
+    return}
   if(act&&act.type==='review'){if(a==='rv0')reviewGo(0);if(a==='rvp')reviewGo(act.sel-1);if(a==='rvn')reviewGo(act.sel+1);if(a==='rvN')reviewGo(act.g.moves.length);return}
   if(!act)return;
   if(act.type==='line'){

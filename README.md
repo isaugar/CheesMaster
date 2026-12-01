@@ -29,6 +29,7 @@
   5. *Avanzado* (1800 en adelante): profilaxis, ventaja de espacio (Caro-Kann del avance e India de Rey), cuándo pasar a un final y preparación de aperturas (Najdorf, Ataque Inglés).
 - **Entrenador**: cada partida terminada contra la máquina se guarda.
   - **Análisis con Stockfish**: marca cada jugada como imprecisión, error o error grave (según cuánto baja la probabilidad de ganar, como Lichess), calcula la precisión de los dos bandos, dibuja la evolución de la ventaja y, en cada error, enseña con flechas tu jugada y la mejor.
+  - **Por qué tu jugada es mala**: en cada error lo explica en palabras (pierdes la dama, das una torre por un alfil, permites mate en 2, se te escapa un mate, o cómo empeora la valoración), con la línea de Stockfish que lo demuestra. «Ver qué pasa en el tablero» la reproduce jugada a jugada. Si la mejor jugada ganaba material, te enseña cómo.
   - **Tema de cada error**: pieza colgada, mate, horquilla, clavada, enfilada, descubierta, golpe táctico, apertura, final o medio juego.
   - **Puntos débiles y plan**: con tus últimas 10 partidas analizadas te propone el tema de la Ruta y los desafíos que más te ayudan.
   - **Repaso de errores**: las posiciones donde te equivocaste vuelven como ejercicios hasta que las resuelves.

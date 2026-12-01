@@ -139,6 +139,9 @@ b.best{color:var(--acc2)}
 .moves li .mvb{display:inline-block;width:5.5em;text-align:left;background:none;border:0;padding:2px 4px;margin:-2px 0 -2px -4px;border-radius:6px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .moves li .mvb:hover,.moves li .mvb:focus-visible{background:var(--bg);outline:none}.moves li .mvb.cur{color:var(--acc2)}
 @media(max-width:899px) and (min-height:560px){body.rev .bw{display:block}body.rev .bw>*+*{margin-top:14px}body.rev .frame{position:sticky;top:0;z-index:6;max-width:min(100%,54vh);margin-left:auto;margin-right:auto}}
+.nav .btn{white-space:nowrap}@media(max-width:400px){.nav .btn{font-size:14px;padding:0 6px}}
+.whyc{display:grid!important;grid-template-columns:64px 64px 1fr;gap:8px}.whyc .btn{flex:none;min-width:0}
+@media(orientation:landscape) and (max-height:520px){.frame{width:100%;max-width:calc(100vh - 24px);margin-left:auto;margin-right:auto;box-sizing:border-box}}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -669,6 +672,8 @@ function fenError(f){
 function playFrom(fen,side,label){
   cancel();clk=null;tab='play';act=null;gameExam=0;setHash('');
   loadStart(fen);pc=side;liveMsg=null;livePre=null;
+  if(!(B[60]==='K'&&B[63]==='R'))CS&=~1;if(!(B[60]==='K'&&B[56]==='R'))CS&=~2;if(!(B[4]==='k'&&B[7]==='r'))CS&=~4;if(!(B[4]==='k'&&B[0]==='r'))CS&=~8;
+  if(EP>=0&&(B[EP]||(T==='w'?!(EP>=16&&EP<24&&B[EP+8]==='p'):!(EP>=40&&EP<48&&B[EP-8]==='P'))))EP=-1;keys=[key()];
   game=newRecord(PROF[prof].elo,toFen(),0);game.from={fen:toFen(),side,label:label||'una posición'};
   render();window.scrollTo({top:0,behavior:'smooth'});if(T!==pc)engineMove();else livePreStart()}
 
@@ -697,7 +702,7 @@ function recordGame(){
       coach.elo=Math.max(100,Math.round(ao+400*(2*sc-H.length)/H.length))}
     else{const E=1/(1+Math.pow(10,(g.opp-old)/400)),K=n<15?40:20;coach.elo=Math.max(100,Math.round(old+K*(S-E)))}
     g.delta=old==null?null:coach.elo-old;coach.n=n}
-  coach[res]++;games.unshift(g);games=games.slice(0,20);saveGames();saveCoach()}
+  if(!g.from)coach[res]++;games.unshift(g);games=games.slice(0,20);saveGames();saveCoach()}
 // ---------- Catador: valoración instantánea de cada jugada ----------
 const QPTS={brillante:5,mejor:3,'':2,impre:1,error:0,grave:0,dec:0,forz:0};
 // los puntos salen de las notas de las jugadas que siguen en el tablero (deshacer no deja sumar dos veces)
@@ -893,8 +898,12 @@ function withSaved(fn){const sv=[B.slice(),T,CS,EP,HM,ST.slice(),moves.slice(),k
 function setPos(f){const p=f.trim().split(/\s+/);B=[];for(const ch of p[0].replace(/\//g,'')){if(/\d/.test(ch))for(let i=0;i<+ch;i++)B.push('');else B.push(ch)}
   T=p[1]||'w';const c=p[2]||'-';CS=(c.includes('K')?1:0)|(c.includes('Q')?2:0)|(c.includes('k')?4:0)|(c.includes('q')?8:0);EP=p[3]&&p[3]!=='-'?sqi(p[3]):-1;HM=+(p[4]||0);ST=[]}
 const snap=()=>({fen:toFen(),B:B.slice(),T,CS,EP,HM});
-function gamePos(g){return withSaved(()=>{setPos(g.start||START_FEN);moves=[];const out=[snap()],sans=[];
-  for(const u of g.moves){const m=uciMove(u);if(!m)break;sans.push(san(m,legal()));make(m);moves.push(m);out.push(snap())}g.sans=sans;return out})}
+// posiciones de una partida: se calculan una vez y se guardan en memoria
+const GPC=new WeakMap();
+function gamePos(g){const c=GPC.get(g);if(c&&c.n===g.moves.length&&g.sans)return c.P;
+  const P=withSaved(()=>{setPos(g.start||START_FEN);moves=[];const out=[snap()],sans=[];
+  for(const u of g.moves){const m=uciMove(u);if(!m)break;sans.push(san(m,legal()));make(m);moves.push(m);out.push(snap())}g.sans=sans;return out});
+  GPC.set(g,{n:g.moves.length,P});return P}
 const matFor=col=>{let s=0;for(const p of B)if(p){const v=V1[p.toLowerCase()];s+=cOf(p)===col?v:-v}return s};
 function attacksFrom(sq){const p=B[sq];if(!p)return[];const r=sq>>3,c=sq&7,t=p.toLowerCase(),w=p<'a',out=[];
   if(t==='p'){const rr=r+(w?-1:1);for(const dc of[-1,1])if(on(rr,c+dc))out.push(rr*8+c+dc);return out}
@@ -1019,7 +1028,9 @@ function lineMat(fen,ucis,U,ply0,off,mode){
     return{sans:st.slice(0,E).map(x=>x.s),used:st.slice(0,E).map(x=>x.u),LU,LG,promo,dm:E?st[E-1].dm:0}})}
 const EVW=cp=>cp>=150?'ganando':cp>=50?'mejor':cp>-50?'igualado':cp>-150?'peor':'perdiendo';
 const EVF=cp=>(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1).replace('.',',');
-function whyOf(g,p){
+const WHYC=new WeakMap(),stickyBoard=()=>matchMedia('(max-width:899px) and (min-height:560px)').matches;
+function whyOf(g,p){if(!g.an||!g.an.done)return null;const c=WHYC.get(g)||{};if(!(p in c)){c[p]=whyOf0(g,p);WHYC.set(g,c)}return c[p]}
+function whyOf0(g,p){
   const an=g.an;if(!an||!an.done)return null;const e0=an.ev[p-1],e1=an.ev[p];if(!e0||!e1)return null;
   const P=gamePos(g),U=g.pc,off=(g.start||START_FEN).split(' ')[1]==='b'?1:0,sb=e0.s,sa=-e1.s;
   const pv=(e1.pv||[]).slice(0,10),mate=isM(e1.s)&&e1.s>0;
@@ -1031,7 +1042,9 @@ function whyOf(g,p){
   if(e0.b&&e0.b!==g.moves[p-1]&&!(isM(sb)&&sb>0)&&e0.pv&&e0.pv[0]===e0.b){const X=lineMat(P[p-1].fen,e0.pv.slice(0,10),U,p-1,off,'gain');if(X.dm>=2&&!X.promo&&X.LG.length&&!X.LU.length)M=X}
   const evs=lead=>{const b=cpOf(sb),a=cpOf(sa);return EVW(b)!==EVW(a)?`${lead?'No pierdes material enseguida, pero pasas':'Pasas'} de estar ${EVW(b)} (${EVF(b)}) a estar ${EVW(a)} (${EVF(a)}).`:`${lead?'No pierdes material enseguida, pero tu':'Tu'} posición empeora (de ${EVF(b)} a ${EVF(a)}).`};
   const bsOf=X=>X.sans[0].replace(/^\d+\.+/,'');
-  if(mate)t=`Permites mate en ${mateN(e1.s)}.`;
+  const stale=withSaved(()=>{setPos(P[p].fen);return!legal().length&&!inCheck(T)});
+  if(stale)t=cpOf(sb)>50?`Ahogas al rey rival: la partida acaba en tablas cuando ibas ${EVW(cpOf(sb))} (${EVF(cpOf(sb))}).`:'Ahogas al rey rival: tablas.';
+  else if(mate)t=`Permites mate en ${mateN(e1.s)}.`;
   else if(isM(sb)&&sb>0&&!(isM(sa)&&sa>0))t=`Tenías mate en ${mateN(sb)} y se te escapa.`;
   else if(L.dm<=-1){t=L.promo||!L.LU.length?`Pierdes material (${-L.dm} ${L.dm===-1?'punto':'puntos'}).`:L.LG.length?`Das ${pieceList(L.LU)} a cambio de ${pieceList(L.LG)}.`:`Pierdes ${pieceList(L.LU)}.`;
     if(sans.length)t+=' Así:'}
@@ -1074,8 +1087,8 @@ function reviewPanel(){
       if(W){const w=act.why;let y=`<div class="why"><p class="ln"><b>¿Por qué es ${it.c==='impre'?'imprecisa':'mala'}?</b> ${W.t}</p>`;
         if(W.sans.length)y+=`<p class="pvl">${W.mine?`<span class="mine${w&&w.k===0?' on':''}">${W.mine}</span> `:''}${W.sans.map((s,j)=>`<span class="${w&&w.k===j+1?'on':''}">${s}</span>`).join(' ')}</p>`;
         if(W.miss)y+=`<p class="ln">${W.miss}</p>`;
-        if(W.sans.length)y+=`<div class="lact">${w?btn('whyp','‹')+btn('whyn','›')+btn('whyx','Volver',1):btn('why','Ver qué pasa en el tablero',1)}</div>`;
-        y+='</div>';if(w)whyTop=y;else x+=y}}}
+        if(W.sans.length)y+=`<div class="lact${w?' whyc':''}">${w?btn('whyp','‹')+btn('whyn','›')+btn('whyx','Volver',1):btn('why','Ver qué pasa en el tablero',1)}</div>`;
+        y+='</div>';if(w&&!stickyBoard())whyTop=y;else x+=y}}}
   x+=`<div class="nav">${btn('rv0','«')}${btn('rvp','‹ Anterior')}${btn('rvn','Siguiente ›',1)}${btn('rvN','»')}</div>`;
   if(legal().length)x+=`<div class="lact">${btn('rvplay',act.arrows&&act.arrows.length?'Jugar desde aquí (antes de tu jugada)':'Jugar desde esta posición')}</div>`;
   let ml='';const off=(g.start||START_FEN).split(' ')[1]==='b'?1:0;
@@ -1125,7 +1138,7 @@ function hoyGet(){
   if(!hoy||hoy.day!==d){
     if(hoy&&hoy.day&&hoy.goals){racha.part[hoy.day]=hoyFrac();trimLog(racha.part)}
     hoy={day:d,min:hoyMin,goals:hoyGoals(),p:{puz:0,learn:0},ann:{},done:false};saveHoy()}
-  else if(hoy.min!==hoyMin){hoy.min=hoyMin;hoy.goals=hoyGoals();hoy.ann={};saveHoy()}
+  else if(hoy.min!==hoyMin){hoy.min=hoyMin;hoy.goals=hoyGoals();hoy.ann={};for(const g of hoy.goals)if(goalSt(g).ok)hoy.ann[g.k]=1;if(!hoy.goals.every(g=>goalSt(g).ok))hoy.done=false;saveHoy()}
   return hoy}
 function hoyGames(){return games.filter(g=>g.date===hoy.day&&!g.from&&g.moves.length>=10)}
 function goalSt(g){
@@ -1337,7 +1350,7 @@ function render(){
   else if(tab==='reto')st='Desafíos';
   else if(over)st=`<b>${over}</b>`;
   else if(busy&&sfWait)st='Cargando Stockfish…';
-  else if(busy)st=T===pc?'Buscando la mejor jugada…':'La máquina está pensando…';
+  else if(busy)st=(game&&game.from&&!act?`<b>Práctica</b> · `:'')+(T===pc?'Buscando la mejor jugada…':'La máquina está pensando…');
   else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Catador</b> · ':'')+(game&&game.from?`<b>Práctica</b> desde ${game.from.label} · `:'')+(()=>{const o=game&&!game.start&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
   $('status').innerHTML=st;
   const adv=pc==='w'?evalW:-evalW,mate=Math.abs(adv)>MATE-1000;
@@ -1478,7 +1491,7 @@ document.addEventListener('click',e=>{
     if(s.a==='play')newGame();else if(s.a==='openg'){const g=games.find(g=>g.id===s.g);if(g)openReview(g)}else if(s.a==='deck')startDeck();
     else if(s.a==='deckplay'){const d=coach.deck[0];if(d)playFrom(d.fen,d.fen.split(' ')[1],'tu último error')}else if(s.a==='topic')startTopic(s.lv,s.tp);else if(s.a==='retoth'){retoTh=s.th;store.set('retoTh',retoTh);startReto()}else if(s.a==='playlv'){prof=s.i;saveCfg();newGame()}return}
   if(act&&act.type==='review'&&a&&a.startsWith('why')){
-    if(a==='why'){const W=whyOf(act.g,act.sel);if(W&&W.ucis.length){act.why={mv:W.ucis,k:0,from:W.from};reviewPos();render();whyPlay();const fr=document.querySelector('.frame');if(fr&&fr.getBoundingClientRect().top<0||fr&&fr.getBoundingClientRect().bottom>innerHeight)fr.scrollIntoView({behavior:'smooth',block:'start'})}}
+    if(a==='why'){const W=whyOf(act.g,act.sel);if(W&&W.ucis.length){act.why={mv:W.ucis,k:0,from:W.from};reviewPos();render();whyPlay();const fr=document.querySelector('.frame');if(fr&&!stickyBoard()&&(fr.getBoundingClientRect().top<0||fr.getBoundingClientRect().bottom>innerHeight))fr.scrollIntoView({behavior:'smooth',block:'start'})}}
     else if(a==='whyx'){whyStop();reviewPos();render()}
     else if(act.why){clearTimeout(act.why.tm);whyStep(a==='whyn'?1:-1)}
     return}

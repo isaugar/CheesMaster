@@ -253,24 +253,28 @@ body.noscroll{overflow:hidden}
     </div>
     <div class="card" id="cardPlay">
       <h2>Partida</h2>
-      <p class="lab">Nivel de la máquina</p>
+      <p class="lab">Rival</p>
+      <div class="seg" id="segVs"><button data-vs="0">La máquina</button><button data-vs="1">Un amigo</button></div>
+      <p class="note" id="vsNote" style="margin:0 0 10px" hidden>Os pasáis el móvil: cada uno mueve en su turno. No cuenta para tu Elo ni se guarda en tus partidas; al acabar puedes copiar el PGN.</p>
+      <button class="chip on" id="rotBtn" data-a="rot" style="margin-bottom:14px" hidden>Girar el tablero en cada jugada: sí</button>
+      <div id="vsMach"><p class="lab">Nivel de la máquina</p>
       <div class="elo"><b id="eloN">1500</b><span id="eloL">Jugador de club</span></div>
       <input type="range" class="rng" id="eloR" min="0" max="11" step="1" aria-label="Elo de la máquina">
       <div class="ticks"><span>400 · principiante</span><span>3190 · máximo</span></div>
       <p class="lab">Juegas con</p>
-      <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
+      <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div></div>
       <p class="lab">Reloj</p>
       <div class="seg" id="segTc" style="margin-bottom:6px"><button data-tc="0">Sin reloj</button><button data-tc="1">3+2</button><button data-tc="2">5+0</button><button data-tc="3">10+0</button><button data-tc="4">15+10</button></div>
       <p class="note" id="tcNote" style="margin:0 0 14px"></p>
-      <p class="lab">Modo de partida</p>
+      <div id="vsMach2"><p class="lab">Modo de partida</p>
       <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Catador</button></div>
-      <p class="note" id="qNote" style="margin:0 0 14px"></p>
+      <p class="note" id="qNote" style="margin:0 0 14px"></p></div>
       <button class="chip on" id="sndBtn" data-a="snd" style="margin-bottom:14px">Sonido: sí</button>
       <details class="fenbox"><summary>Empezar desde una posición (FEN)</summary><textarea id="fenIn" rows="2" spellcheck="false" placeholder="Pega aquí un FEN, por ejemplo de Lichess o Chess.com"></textarea><div class="lact"><button class="btn" data-a="fenw">Juego con blancas</button><button class="btn" data-a="fenb">Juego con negras</button></div><p class="warn" id="fenErr" hidden></p><p class="note">Las partidas desde una posición no cuentan para tu Elo.</p></details>
       <p class="note warn" id="examNote" hidden></p>
       <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
       <p class="note" id="engNote">Cargando Stockfish 19…</p>
-      <p class="note" style="margin-top:8px">Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.</p>
+      <p class="note" id="helpNote" style="margin-top:8px">Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.</p>
     </div>
     <div class="card" id="cardMoves">
       <h2>Jugadas</h2>
@@ -602,7 +606,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 function checkEnd(){
   const L=legal();over=null;
-  if(!L.length)over=inCheck(T)?(T===pc?'Jaque mate. Gana la máquina.':'¡Jaque mate! Has ganado.'):'Tablas por rey ahogado.';
+  if(!L.length)over=inCheck(T)?(isDuo()?`¡Jaque mate! Ganan las ${colN(T==='w'?'b':'w')}.`:T===pc?'Jaque mate. Gana la máquina.':'¡Jaque mate! Has ganado.'):'Tablas por rey ahogado.';
   else if(HM>=100)over='Tablas por la regla de los 50 movimientos.';
   else if(keys.filter(k=>k===keys[keys.length-1]).length>=3)over='Tablas por triple repetición.';
   else{const rest=B.filter(p=>p&&p.toLowerCase()!=='k');if(!rest.length||(rest.length===1&&/[nbNB]/.test(rest[0])))over='Tablas por material insuficiente.'}
@@ -635,17 +639,17 @@ const OPN=[['e2e4','Apertura de peón de rey'],['d2d4','Apertura de peón de dam
 function openingOf(u){let best=null;for(const[k,n]of OPN){const p=k.split(' ');if(p.length<=u.length&&p.every((x,i)=>u[i]===x)&&(!best||p.length>best[0]))best=[p.length,n]}return best?best[1]:null}
 // ---------- PGN ----------
 const SPEN={n:'N',b:'B',r:'R',q:'Q',k:'K'};
-function pgnOf(start,ucis,res,pcol,opp,date,tc){
+function pgnOf(start,ucis,res,pcol,opp,date,tc,names){
   const body=withSaved(()=>{setPos(start||START_FEN);let o='',n=+(start||START_FEN).split(' ')[5]||1;
     ucis.forEach((u,i)=>{const m=uciMove(u);if(!m)return;const s=san(m,legal(),SPEN);if(T==='w')o+=n+'. ';else if(i===0)o+=n+'... ';o+=s+' ';if(T==='b')n++;make(m)});return o});
-  const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Cheesmaster '+opp;
-  const H=[['Event','Partida en Cheesmaster'],['Site','Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',pcol==='w'?me:cm],['Black',pcol==='w'?cm:me],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
+  const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Cheesmaster '+opp;const WN=names?names[0]:pcol==='w'?me:cm,BN=names?names[1]:pcol==='w'?cm:me;
+  const H=[['Event','Partida en Cheesmaster'],['Site','Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',WN],['Black',BN],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
   return H.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+body+R}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function copyText(t,msg,title){
   const fall=()=>{$('pgnTitle').textContent=title||'Tu partida en PGN';$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};
   try{navigator.clipboard.writeText(t).then(()=>toast(msg||'Partida copiada en PGN. Pégala en Lichess o Chess.com para analizarla.'),fall)}catch(e){fall()}}
-function pgnNow(){if(!game)return'';const res=over?(over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d'):null;return pgnOf(game.start,moves.slice(game.base).map(uci),res,game.pc,game.opp,game.date,game.tc)}
+function pgnNow(){if(!game)return'';if(game.duo){const r=over?(over.indexOf('Ganan las blancas')>=0?'w':over.indexOf('Ganan las negras')>=0?'l':'d'):null;return pgnOf(game.start,moves.slice(game.base).map(uci),r,'w',0,game.date,game.tc,['Blancas','Negras'])}const res=over?(over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d'):null;return pgnOf(game.start,moves.slice(game.base).map(uci),res,game.pc,game.opp,game.date,game.tc)}
 
 // ---------- reloj ----------
 const TCS=[[0,0],[180,2],[300,0],[600,0],[900,10]];
@@ -661,11 +665,12 @@ const fmtClk=ms=>{ms=Math.max(0,ms);if(ms<10000)return(ms/1000).toFixed(1).repla
 const hasMate=c=>{const P=B.filter(p=>p&&cOf(p)===c&&p.toLowerCase()!=='k');return P.some(p=>'pqr'.includes(p.toLowerCase()))||P.length>=2};
 function clkTick(){
   if(!clk||over||act||tab!=='play')return;
-  for(const c of['w','b']){const el=$(c===pc?'clkMe':'clkOp');if(!el)continue;const r=clkRem(c);
+  for(const c of['w','b']){const el=$(c===boardBottom()?'clkMe':'clkOp');if(!el)continue;const r=clkRem(c);
     el.querySelector('b').textContent=fmtClk(r);el.classList.toggle('on',clk.run===c);el.classList.toggle('low',r<20000)}
   const c=clk.run;if(c&&clkRem(c)<=0){
     clk[c]=0;clk.run=null;cancel();busy=false;const other=c==='w'?'b':'w';
-    over=!hasMate(other)?(c===pc?'Tablas: se te acabó el tiempo, pero la máquina no tiene material para darte mate.':'Tablas: a la máquina se le acabó el tiempo, pero no tienes material para darle mate.')
+    if(isDuo())over=!hasMate(other)?`Tablas: se acabó el tiempo de las ${colN(c)}, pero las ${colN(other)} no tienen material para dar mate.`:`Se acabó el tiempo de las ${colN(c)}. Ganan las ${colN(other)}.`;
+    else over=!hasMate(other)?(c===pc?'Tablas: se te acabó el tiempo, pero la máquina no tiene material para darte mate.':'Tablas: a la máquina se le acabó el tiempo, pero no tienes material para darle mate.')
       :(c===pc?'Se te acabó el tiempo. Gana la máquina.':'¡A la máquina se le acabó el tiempo! Has ganado.');
     if(over.indexOf('Has ganado')>=0)evalW=pc==='w'?MATE:-MATE;else if(over.indexOf('Gana la máquina')>=0)evalW=pc==='w'?-MATE:MATE;
     recordGame();sfx('end');render()}}
@@ -710,7 +715,7 @@ function resumeCur(){
   for(let i=0;i<c.mv.length;i++){const m=uciMove(c.mv[i]);if(!m){store.set('cur',null);newGame();return true}
     m.san=san(m,legal());make(m);moves.push(m);keys.push(key());const k=c.mk&&c.mk[i];if(k){m.mark=k[0];m.qa=k[1]}}
   if(!legal().length){store.set('cur',null);newGame();return true}
-  game=Object.assign(c.g,{base:0,saved:false});evalW=c.evalW||0;liveMsg=null;livePre=null;
+  game=Object.assign(c.g,{base:0,saved:false});if(!!c.g.duo!==duo){duo=!!c.g.duo;store.set('duo',duo)}evalW=c.evalW||0;liveMsg=null;livePre=null;
   clk=c.clk&&game.tc?{w:c.clk.w,b:c.clk.b,inc:c.clk.inc||0,run:c.clk.run,last:Date.now()}:null;
   qRecalc();render();toast('Tu partida sigue donde la dejaste.');
   if(T!==pc)engineMove();else livePreStart();
@@ -721,16 +726,16 @@ addEventListener('pagehide',saveCur);
 
 // ---------- partida libre ----------
 function newGame(exam){
-  cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
+  cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':duo?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
-  loadStart();liveMsg=null;livePre=null;game=newRecord(PROF[exam?examProf:prof].elo,null,0);
-  clk=!exam&&!live&&TCS[tcI][0]?{w:TCS[tcI][0]*1000,b:TCS[tcI][0]*1000,inc:TCS[tcI][1]*1000,run:null,last:0}:null;if(clk)game.tc=tcName(tcI);
+  loadStart();liveMsg=null;livePre=null;game=newRecord(PROF[exam?examProf:prof].elo,null,0);if(duo&&!exam)Object.assign(game,{duo:true,aids:true,quesometro:false});
+  clk=!exam&&(!live||game.duo)&&TCS[tcI][0]?{w:TCS[tcI][0]*1000,b:TCS[tcI][0]*1000,inc:TCS[tcI][1]*1000,run:null,last:0}:null;if(clk)game.tc=tcName(tcI);
   render();if(T!==pc)engineMove();else livePreStart()}
 function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),date:today(),pc,opp,start,base,aids:q,quesometro:q,exam:gameExam,saved:false,q:{pts:0,acc:[],st:0,best:0,n:{brillante:0,mejor:0,'':0,impre:0,error:0,grave:0}}}}
 const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 function recordGame(){
-  if(!game||game.saved)return;game.saved=true;
+  if(!game||game.saved)return;game.saved=true;if(game.duo)return;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
   const res=over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d';
   const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,qm:game.quesometro,tc:game.tc||null,why:over};
@@ -752,7 +757,12 @@ function qRecalc(){if(!game||!game.q)return;const q=game.q;q.pts=0;q.acc=[];q.st
   for(const m of moves.slice(game.base)){if(cOf(m.p)!==pc||m.mark==null||m.mark==='dec'||m.mark==='forz')continue;q.pts+=QPTS[m.mark];q.n[m.mark]++;q.acc.push(m.qa);if(m.mark==='brillante'||m.mark==='mejor'||m.mark===''){q.st++;q.best=Math.max(q.best,q.st)}else q.st=0}}
 function qFinish(){const q=game.q;game.qdone=true;const a=avg(q.acc);q.final=a;
   q.rec=a!=null&&q.acc.length>=5&&(a>qrec.acc||q.pts>qrec.pts);if(q.acc.length>=5){qrec={acc:Math.max(qrec.acc,a||0),pts:Math.max(qrec.pts,q.pts)};store.set('qrec',qrec)}}
-const liveOn=()=>live&&!gameExam&&!act;
+// ---------- partida con un amigo (en el mismo móvil) ----------
+let duo=store.get('duo',false),duoRot=store.get('duoRot',true);
+const isDuo=()=>!act&&!!(game&&game.duo);
+const colN=c=>c==='w'?'blancas':'negras';
+const boardBottom=()=>isDuo()&&!duoRot&&tab==='play'?'w':pc;
+const liveOn=()=>live&&!gameExam&&!act&&!(game&&game.duo);
 const liveOpts=()=>sfState==='ready'?{sf:true,elo:0,ms:sfVer==='wasm'?300:450,mpv:1}:{d:30,ms:300,noise:0};
 const rUci=r=>r?sqn(r.f)+sqn(r.t)+(r.pr?r.pr.toLowerCase():''):null;
 // mientras piensas, Stockfish ya analiza la posición: así la valoración sale al instante
@@ -786,6 +796,7 @@ function bookMove(){
   const c=LES.filter(l=>!l.fen&&l.g!=='Mates famosos'&&l.mv.length>h.length&&h.every((u,i)=>l.mv[i][0]===u)).map(l=>l.mv[h.length][0]);
   return c.length?uciMove(c[Math.floor(Math.random()*c.length)]):null}
 function engineMove(){
+  if(isDuo())return;
   busy=true;const P=PROF[gameExam?examProf:prof],t0=Date.now();
   if(P.sf&&sfState==='loading'){sfWait=engineMove;render();return}
   render();
@@ -808,6 +819,7 @@ function askHint(){
   think(sfState==='ready'?{sf:true,elo:0,ms:1500}:{d:40,ms:2200,noise:0},r=>{busy=false;if(r){const m=findMove(r);if(m){hint={m,san:san(m,legal()),s:r.s,d:r.d,sf:r.sf};evalW=T==='w'?r.s:-r.s}}render()})}
 function undo(){
   if(clk)return;
+  if(isDuo()){cancel();const m=moves.pop();if(!m){render();return}keys.pop();unmake(m);pc=T;over=null;hint=null;sel=-1;promo=null;render();return}
   cancel();if(!moves.length){render();return}
   if(game)game.aids=true;
   do{const m=moves.pop();keys.pop();unmake(m)}while(moves.length&&T!==pc);
@@ -1374,14 +1386,15 @@ function hoyGo(k){
   if(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0)){toast('Ya estás jugando: termina esta partida y luego analízala.');return}
   const pend=hoyGames().find(x=>!x.an||!x.an.done);if(pend&&!hoyGames().some(x=>x.an&&x.an.done)){openReview(pend);return}
   if(store.get('cur',null)&&resumeCur())return;
+  if(duo){duo=false;store.set('duo',false)}
   if(coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}newGame()}
 
 // ---------- pintado ----------
-const xy=sq=>{let r=sq>>3,c=sq&7;if(pc==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
+const xy=sq=>{let r=sq>>3,c=sq&7;if(boardBottom()==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
 const glyph=p=>`<svg class="pc ${p<'a'?'w':'b'}" viewBox="3.5 2 38 38" aria-hidden="true"><use href="#pc-${p.toLowerCase()}"/></svg>`;
 function canMove(){if(busy||over||T!==pc||promo)return false;if(!act)return true;if(act.type==='ej')return act.st==='ask';if(act.type==='prac')return act.st==='ask';if(act.type==='line')return act.step<LES[act.li].mv.length;return false}
 function renderBoard(){
-  const my=canMove(),L=my?legal():[],flip=pc==='b',last=moves[moves.length-1];
+  const my=canMove(),L=my?legal():[],flip=boardBottom()==='b',last=moves[moves.length-1];
   const chk=inCheck(T)?kingSq(T):-1,tg=sel>=0?L.filter(m=>m.f===sel):[];
   const SYM={brillante:'!!',mejor:'!','':'✓',impre:'?!',error:'?',grave:'??'};
   let bq=null;if(!act&&tab==='play'&&liveOn()){for(let i=moves.length-1;i>=0;i--){const m=moves[i];if(cOf(m.p)===pc){if(m.mark!=null&&SYM[m.mark]!=null&&B[m.t]&&cOf(B[m.t])===pc)bq={sq:m.t,c:m.mark};break}}}
@@ -1517,6 +1530,7 @@ function render(){
   else if(tab==='reto')st='Desafíos';
   else if(over)st=`<b>${over}</b>`;
   else if(busy&&sfWait)st='Cargando Stockfish…';
+  else if(isDuo())st='<b>Con un amigo</b> · '+(()=>{const o=!game.start&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(chk?'<b>¡Jaque!</b> ':'')+`Mueven las ${colN(T)}.`;
   else if(busy)st=(game&&game.from&&!act?`<b>Práctica</b> · `:'')+(T===pc?'Buscando la mejor jugada…':'La máquina está pensando…');
   else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Catador</b> · ':'')+(game&&game.from?`<b>Práctica</b> desde ${game.from.label} · `:'')+(()=>{const o=game&&!game.start&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
   $('status').innerHTML=st;
@@ -1550,10 +1564,15 @@ function render(){
   $('bHint').disabled=!(play&&canMove())||!!gameExam;$('bUndo').disabled=!moves.some(m=>cOf(m.p)===pc)||!!gameExam||!!clk;
   $('bHint').textContent=busy&&T===pc&&play?'Analizando…':'Mejor jugada';
   const showClk=!!clk&&play;$('clkOp').hidden=!showClk;$('clkMe').hidden=!showClk;
-  if(showClk){for(const c of['w','b']){const el=$(c===pc?'clkMe':'clkOp'),r=clkRem(c);el.querySelector('b').textContent=fmtClk(r);el.classList.toggle('on',clk.run===c&&!over);el.classList.toggle('low',r<20000)}
-    $('clkOp').querySelector('span').textContent='Máquina · '+PROF[gameExam?examProf:prof].elo;$('clkMe').querySelector('span').textContent='Tú'}
-  document.querySelectorAll('#segTc button').forEach(b=>{b.classList.toggle('on',+b.dataset.tc===tcI);b.disabled=live});
-  $('tcNote').textContent=live?'El reloj solo está en las partidas normales.':TCS[tcI][0]?`Cada uno tiene ${TCS[tcI][0]/60} min${TCS[tcI][1]?` y suma ${TCS[tcI][1]} s por jugada`:''}. Si se acaba tu tiempo, pierdes. No se puede deshacer.`:'Piensa todo lo que quieras.';
+  if(showClk){for(const c of['w','b']){const el=$(c===boardBottom()?'clkMe':'clkOp'),r=clkRem(c);el.querySelector('b').textContent=fmtClk(r);el.classList.toggle('on',clk.run===c&&!over);el.classList.toggle('low',r<20000)}
+    if(isDuo()){const bb=boardBottom();$('clkMe').querySelector('span').textContent=bb==='w'?'Blancas':'Negras';$('clkOp').querySelector('span').textContent=bb==='w'?'Negras':'Blancas'}
+    else{$('clkOp').querySelector('span').textContent='Máquina · '+PROF[gameExam?examProf:prof].elo;$('clkMe').querySelector('span').textContent='Tú'}}
+  document.querySelectorAll('#segVs button').forEach(b=>b.classList.toggle('on',(b.dataset.vs==='1')===duo));
+  $('vsMach').hidden=duo;$('vsMach2').hidden=duo;$('vsNote').hidden=!duo;$('rotBtn').hidden=!duo;$('rotBtn').classList.toggle('on',duoRot);$('rotBtn').textContent='Girar el tablero en cada jugada: '+(duoRot?'sí':'no');
+  {const fb=document.querySelector('.fenbox');if(fb)fb.hidden=duo}$('helpNote').textContent=duo?'Toca una pieza y luego la casilla de destino, o arrástrala. Al acabar la partida, «PGN» la copia para analizarla en Lichess o Chess.com.':'Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.';$('engNote').hidden=duo;if(duo)$('autoNote').hidden=true;
+  $('bHint').hidden=isDuo();if(isDuo())$('bUndo').disabled=!moves.length||!!clk;$('evalrow').hidden=$('evalrow').hidden||isDuo();
+  document.querySelectorAll('#segTc button').forEach(b=>{b.classList.toggle('on',+b.dataset.tc===tcI);b.disabled=live&&!duo});
+  $('tcNote').textContent=duo?(TCS[tcI][0]?`Cada uno tiene ${TCS[tcI][0]/60} min${TCS[tcI][1]?` y suma ${TCS[tcI][1]} s por jugada`:''}. Si a uno se le acaba el tiempo, gana el otro.`:'Sin prisas.'):live?'El reloj solo está en las partidas normales.':TCS[tcI][0]?`Cada uno tiene ${TCS[tcI][0]/60} min${TCS[tcI][1]?` y suma ${TCS[tcI][1]} s por jugada`:''}. Si se acaba tu tiempo, pierdes. No se puede deshacer.`:'Piensa todo lo que quieras.';
   $('autoNote').hidden=!(coach.auto&&coach.elo!=null);
   $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');$('pgnNowBtn').hidden=!moves.length||!game;
   document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',(b.dataset.q==='1')===live));$('qNote').textContent=live?'Catador: cada jugada tuya recibe su nota al instante (!!, !, ✓, ?!, ?, ??). Puedes deshacer. No cuenta para tu Elo.':'Partida normal: sin ayudas, cuenta para tu Elo estimado.';
@@ -1605,6 +1624,7 @@ $('board').addEventListener('click',e=>{
 function userMove(m){
   promo=null;
   if(!act){
+    if(isDuo()){applyMove(m);if(!over)pc=T;render();return}
     const before=snap(),k=key(),played=uci(m);applyMove(m);render();
     const next=()=>{if(!over&&T!==pc)engineMove()};
     if(liveOn()&&!over)liveJudge(before,k,played,next);else{liveMsg=null;next()}
@@ -1621,6 +1641,7 @@ $('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files
 $('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach.auto=false;saveCoach()}if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
 $('segTc').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b||b.disabled)return;const v=+b.dataset.tc;if(v===tcI&&tab==='play'&&!act&&!moves.length)return;tcI=v;store.set('tc',tcI);newGame()});
 $('segQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1';if(v===live&&tab==='play'&&!act)return;live=v;store.set('qmode',live);newGame()});
+$('segVs').addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(!b)return;const v=b.dataset.vs==='1';if(v===duo&&tab==='play'&&!act)return;duo=v;store.set('duo',duo);newGame()});
 $('segCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cfgPc=b.dataset.c;saveCfg();newGame()});
 $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;saveCur();
   if(m==='play'){if(tab!=='play'||act)goPlay()}
@@ -1656,6 +1677,7 @@ document.addEventListener('click',e=>{
   if(a==='bkgo'){bkLoad(bk.text);return}
   if(a==='bkyes'&&bk.pend){bkRestore(bk.pend);return}
   if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
+  if(a==='rot'){duoRot=!duoRot;store.set('duoRot',duoRot);render();return}
   if(a==='hoy'){hoyShow(false);hoyGo(t.dataset.k);return}
   if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
   if(a==='hoygo'){hoyShow(true);return}

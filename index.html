@@ -157,6 +157,9 @@ body.noscroll{overflow:hidden}
 .lives{display:flex;gap:8px;margin:10px 0 4px;font-size:18px;color:var(--line)}.lives .x{color:#d0453a;font-weight:800}
 .rushbig{margin:6px 0 4px}.rushbig b{font:800 56px/1 Archivo,Inter,sans-serif;color:var(--acc)}.rushbig span{display:block;color:var(--mut)}
 .repr{margin:10px 0}.repr b{display:block}.repr span{font-size:13px;color:var(--mut)}.rbar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--acc2)}
+@media(min-width:1080px){.hd{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"logo title tabs pill" "status status status status";align-items:center;column-gap:22px}
+ .hd .brand{display:contents}.hd .logo{grid-area:logo}.hd .brand>div{grid-area:title}.hd #hoyPill{grid-area:pill;margin-left:0}
+ .hd #segMode{grid-area:tabs;justify-self:end;width:100%;max-width:520px;margin:0}.hd .status{grid-area:status;margin-top:12px}}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -560,14 +563,15 @@ function sfStart(j){
   const lim=j.elo||0;
   if(lim!==sfLimit){if(lim){sf.postMessage('setoption name UCI_LimitStrength value true');sf.postMessage('setoption name UCI_Elo value '+lim)}else sf.postMessage('setoption name UCI_LimitStrength value false');sfLimit=lim}
   const mp=j.mpv||1;if(mp!==sfMpv){sf.postMessage('setoption name MultiPV value '+mp);sfMpv=mp}
-  sf.postMessage('position fen '+j.fen);sf.postMessage(j.wt!=null?`go wtime ${j.wt} btime ${j.bt} winc ${j.inc} binc ${j.inc}`:j.clock?`go wtime ${j.clock} btime ${j.clock} winc 600 binc 600`:'go movetime '+j.ms);sfCur=j}
+  const cap=j.cap?` movetime ${j.cap}`:'';
+  sf.postMessage('position fen '+j.fen);sf.postMessage(j.wt!=null?`go wtime ${j.wt} btime ${j.bt} winc ${j.inc} binc ${j.inc}${cap}`:j.clock?`go wtime ${j.clock} btime ${j.clock} winc 600 binc 600${cap}`:'go movetime '+j.ms);sfCur=j}
 let sfMpv=1;
 function toFen(){
   let f='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=B[r*8+c];if(!p)e++;else{if(e){f+=e;e=0}f+=p}}if(e)f+=e;if(r<7)f+='/'}
   const cs=(CS&1?'K':'')+(CS&2?'Q':'')+(CS&4?'k':'')+(CS&8?'q':'');
   return f+' '+T+' '+(cs||'-')+' '+(EP>=0?sqn(EP):'-')+' '+HM+' '+(Math.floor(moves.length/2)+1)}
 function think(o,cb,st){
-  if(o.sf&&sfState==='ready'&&sf){const j={fen:st?st.fen:toFen(),T:st?st.T:T,elo:o.elo,ms:o.ms,mpv:o.mpv,clock:o.clock,wt:o.wt,bt:o.bt,inc:o.inc,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
+  if(o.sf&&sfState==='ready'&&sf){const j={fen:st?st.fen:toFen(),T:st?st.T:T,elo:o.elo,ms:o.ms,mpv:o.mpv,clock:o.clock,wt:o.wt,bt:o.bt,inc:o.inc,cap:o.cap,cb};if(sfCur){sfCur.dead=true;sf.postMessage('stop');sfQueue=j}else sfStart(j);return}
   const id=++reqId;pending={id,cb,msg:o,st};if(worker)worker.postMessage(Object.assign({id},st?{B:st.B,T:st.T,CS:st.CS,EP:st.EP,HM:st.HM}:{B:B.slice(),T,CS,EP,HM},o));else runLocal()}
 function cancel(){reqId++;lt++;sfWait=null;sfQueue=null;if(sfCur){sfCur.dead=true;try{sf.postMessage('stop')}catch(e){}}if(pending){pending=null;if(worker){worker.terminate();worker=mkWorker()}}busy=false}
 function later(fn,ms){const my=lt;setTimeout(()=>{if(my===lt)fn()},ms)}
@@ -805,10 +809,14 @@ function engineMove(){
   // Stockfish calibra UCI_Elo con un reloj de 60 s + 0,6 s por jugada: le damos ese mismo reloj
   if(game&&game.sfc==null)game.sfc=60000;
   const me=pc==='w'?'b':'w';
-  let lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo>=3190?0:P.elo,clock:Math.max(1500,Math.round(game?game.sfc:60000))}:FALLBACK):P;
+  // Con el Elo limitado, Stockfish decide su jugada al llegar a la profundidad 1+nivel (como mucho unas 12 jugadas), que alcanza
+  // en una fracción de segundo: pensar más no cambia su fuerza, así que le ponemos un tope para que no haga esperar.
+  // (en 2800 necesita profundidad ~19, que no alcanza rápido: ahí se mantiene su reloj sin tope)
+  const cap=P.elo>=3190?2500:P.elo>=2800?0:P.elo>=2500?2000:P.elo>=2300?1200:700;
+  let lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo>=3190?0:P.elo,clock:Math.max(1500,Math.round(game?game.sfc:60000)),cap}:FALLBACK):P;
   if(clk){// con reloj real: Stockfish recibe los dos relojes; el resto piensa menos si va justo
     const mine=Math.max(100,Math.round(clkRem(me))),his=Math.max(100,Math.round(clkRem(pc)));
-    if(lv.sf)lv={sf:true,elo:lv.elo,wt:me==='w'?mine:his,bt:me==='b'?mine:his,inc:clk.inc};
+    if(lv.sf)lv={sf:true,elo:lv.elo,wt:me==='w'?mine:his,bt:me==='b'?mine:his,inc:clk.inc,cap};
     else lv=Object.assign({},lv,{ms:Math.max(80,Math.min(lv.ms,mine/40+clk.inc*.6))})}
   const bk=P.elo<3190?bookMove():null;
   if(bk){later(()=>{busy=false;applyMove(bk);render();livePreStart()},clk?Math.min(500,clkRem(me)/20):500);return}

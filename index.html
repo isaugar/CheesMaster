@@ -152,6 +152,10 @@ body.noscroll{overflow:hidden}
 @media(min-width:700px){.sheet{align-items:center;padding:20px}.sheetIn{border-radius:20px;padding-top:18px}.sheetIn .grab{display:none}}
 @media(prefers-reduced-motion:reduce){.sheetIn{animation:none}}
 .bkr textarea{width:100%;margin:8px 0;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.rushh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.rusht{font:800 44px/1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}.rusht.low{color:#d0453a}
+.rushs{text-align:right}.rushs b{display:block;font:800 32px/1 Archivo,Inter,sans-serif;color:var(--acc)}.rushs span{font-size:13px;color:var(--mut)}
+.lives{display:flex;gap:8px;margin:10px 0 4px;font-size:18px;color:var(--line)}.lives .x{color:#d0453a;font-weight:800}
+.rushbig{margin:6px 0 4px}.rushbig b{font:800 56px/1 Archivo,Inter,sans-serif;color:var(--acc)}.rushbig span{display:block;color:var(--mut)}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -828,9 +832,43 @@ function startEx(o){cancel();clk=null;act=Object.assign({type:'ej',i:0,res:[]},o
 function exLoad(i){
   cancel();act.i=i;const e=act.list[i];loadStart(e.fen);
   pc=e.om?(T==='w'?'b':'w'):T;
-  Object.assign(act,{k:0,alt:false,tries:0,hinted:false,shown:false,st:e.om?'intro':'ask',msg:'',delta:null,rated:act.kind==='reto'&&(act.puz.id in pst.seen)});
+  Object.assign(act,{k:0,alt:false,tries:0,hinted:false,shown:false,st:e.om?'intro':'ask',msg:'',delta:null,rated:act.kind==='reto'&&(act.norate||act.puz.id in pst.seen)});
   render();
-  if(e.om)later(()=>{const m=uciMove(e.om);if(m)applyMove(m);act.st='ask';render()},750)}
+  if(e.om)later(()=>{const m=uciMove(e.om);if(m)applyMove(m);act.st='ask';render()},act.kind==='rush'?380:750)}
+// ---------- contrarreloj de desafíos ----------
+// 3 minutos, fuera al tercer fallo. Empieza fácil y cada acierto sube la dificultad. No cambia tu Elo de problemas.
+const RUSH_MS=180000,RUSH_LIVES=3;
+let rushRec=Object.assign({best:0,n:0,hist:[]},store.get('rush',{}));
+// la dificultad sube por la lista ordenada de fácil a difícil: cada acierto avanza un 4,5 % de los desafíos
+let RS=null;
+function rushPick(R){RS=RS||PUZ.slice().sort((a,b)=>a.r-b.r);const used=new Set(R.used),c=Math.round(Math.min(.97,.02+R.score*.045)*(RS.length-1));
+  for(let w=6;;w*=2){const L=RS.slice(Math.max(0,c-w),c+w+1).filter(p=>!used.has(p.id));if(L.length||w>RS.length)return L.length?L[Math.floor(Math.random()*L.length)]:RS[c]}}
+function startRush(){tab='reto';setHash('desafios');const R={t0:Date.now(),score:0,miss:0,fails:[],used:[],end:null,flash:''};
+  const p=rushPick(R);R.used.push(p.id);startEx({kind:'rush',list:[puzToEx(p)],puz:p,rush:R})}
+function rushNext(){const R=act.rush,p=rushPick(R);R.used.push(p.id);act.puz=p;act.list.push(puzToEx(p));exLoad(act.list.length-1)}
+function rushHit(){const R=act.rush;R.score++;R.flash='ok';act.st='wait';render();
+  later(()=>{if(!act||act.rush!==R||R.end)return;R.flash='';rushNext()},380)}
+function rushMiss(e){const R=act.rush;R.miss++;R.fails.push(act.puz.id);R.flash='bad';act.st='wait';
+  const m=uciMove(e.sol[act.k*2]);hint=m?{m}:null;render();
+  later(()=>{hint=null;if(!act||act.rush!==R||R.end)return;R.flash='';if(R.miss>=RUSH_LIVES)rushEnd('fallos');else rushNext()},1300)}
+function rushEnd(why){const R=act.rush;if(R.end)return;R.end=why;cancel();busy=false;hint=null;act.st='end';
+  R.newBest=R.score>rushRec.best;rushRec.best=Math.max(rushRec.best,R.score);rushRec.n++;rushRec.hist.unshift({d:today(),s:R.score});rushRec.hist=rushRec.hist.slice(0,10);
+  store.set('rush',rushRec);sfx('end');render()}
+setInterval(()=>{if(!act||act.kind!=='rush'||act.rush.end)return;const left=RUSH_MS-(Date.now()-act.rush.t0),el=$('rushT');
+  if(el){el.textContent=fmtClk(left);el.classList.toggle('low',left<20000)}if(left<=0)rushEnd('tiempo')},100);
+function rushPanel(){
+  const R=act.rush,e=act.list[act.i];
+  if(R.end){let x=`<p class="lg">Contrarreloj</p><h2>${R.end==='tiempo'?'¡Tiempo!':'Tres fallos'}</h2><div class="rushbig"><b>${R.score}</b><span>${R.score===1?'desafío resuelto':'desafíos resueltos'}</span></div>`;
+    x+=R.newBest&&R.score>0?`<p class="okm">¡Nuevo récord personal!</p>`:`<p class="sub">Tu récord: ${rushRec.best}.</p>`;
+    if(R.fails.length)x+=`<p class="lab" style="margin-top:12px">Los que fallaste, para intentarlos con calma</p><div class="chips">${R.fails.map(id=>{const p=PUZ.find(q=>q.id===id);return p?`<button class="chip" data-a="rushf" data-id="${id}">Dificultad ${p.r}</button>`:''}).join('')}</div>`;
+    return x+`<div class="lact" style="margin-top:12px">${btn('rush','Otra vez',1)}${btn('rushx','Volver a los desafíos')}</div>`}
+  const left=Math.max(0,RUSH_MS-(Date.now()-R.t0));
+  let x=`<div class="rushh"><div><p class="lg">Contrarreloj</p><b id="rushT" class="rusht${left<20000?' low':''}">${fmtClk(left)}</b></div><div class="rushs"><b>${R.score}</b><span>resueltos</span></div></div>`;
+  x+=`<div class="lives" aria-label="Fallos: ${R.miss} de ${RUSH_LIVES}">${[0,1,2].map(i=>`<span class="${i<R.miss?'x':''}">${i<R.miss?'✗':'●'}</span>`).join('')}</div>`;
+  const N=mateOf(e);
+  x+=R.flash==='bad'?`<p class="warn">✗ Fallo. La buena era la de la flecha.</p>`:R.flash==='ok'?`<p class="okm">✓ ¡Bien!</p>`:act.st==='intro'?`<p class="ask">Mira la jugada del rival…</p>`:`<p class="ask">${pc==='w'?'Juegan las blancas':'Juegan las negras'}${N?`: mate en ${N}`:''}.</p>`;
+  return x+`<p class="sub">Desafío ${R.used.length} · dificultad ${e.r}</p><div class="lact">${btn('rushx','Abandonar')}</div>`}
+
 function exMove(m){
   const e=act.list[act.i];if(act.st!=='ask')return;
   const u=uci(m),N=mateOf(e);
@@ -839,6 +877,7 @@ function exMove(m){
   let good=acc.includes(u)||(N>0&&mates);
   if(N>0&&!mates&&act.k>=N-1)good=false;
   if(!good){
+    if(act.kind==='rush'){sel=-1;rushMiss(e);return}
     act.tries++;sel=-1;
     act.msg=stale?'¡Eso es ahogado! El rey rival no está en jaque pero no puede moverse: serían tablas.':(N&&mates===false&&acc.includes(u)?'Buena idea, pero así ya no hay mate a tiempo.':'Esa no es la mejor jugada.');
     if(act.tries===1)exFail();
@@ -850,12 +889,13 @@ function exMove(m){
   if(mates||(!N&&act.k*2>=e.sol.length))return exSolved();
   busy=true;render();
   const rep=main?e.sol[act.k*2-1]:null;
-  if(rep)later(()=>{busy=false;const r=uciMove(rep);if(r)applyMove(r);render()},650);
+  if(rep)later(()=>{busy=false;const r=uciMove(rep);if(r)applyMove(r);render()},act.kind==='rush'?350:650);
   else think({d:5,ms:500,noise:0},r=>{busy=false;const mm=r&&findMove(r);if(mm)applyMove(mm);render()})}
 function exFail(){
   if(act.kind==='reto'&&!act.rated&&!act.hinted)rate(false);
 }
 function exSolved(){
+  if(act.kind==='rush'){busy=false;rushHit();return}
   act.st='ok';busy=false;const clean=act.tries===0&&!act.shown;
   if(act.kind==='examen')act.res[act.i]=clean;
   if(act.kind==='tema'){act.res[act.i]=act.res[act.i]||clean||'r';if(act.list.every((_,j)=>act.res[j])){prog.t[act.topic]=1;saveProg()}}
@@ -1374,6 +1414,7 @@ function renderPanel(){
     else if(ex)x+=`<p class="ask">Ahora juega: <b>${san(ex,legal())}</b></p><div class="lact">${btn('arrow','Ver flecha',1)}${btn('again','Reiniciar')}</div>`;
     else x+='<p class="ask">El rival está pensando su jugada…</p>';
     if(act.back){const tp=topicOf(act.back[0],act.back[1]);const others=(tp.les||tp.lecciones||[]);if(others.length>1)x+=`<div class="llist sm">${others.map(t=>`<button class="lbtn${LES[act.li].t===t?' on':''}" data-line="${lineIdx(t)}"><span>${t}</span><small>${doneLines[t]?'Hecha':(LES[lineIdx(t)].side==='w'?'Con blancas':'Con negras')}</small></button>`).join('')}</div>`}}
+  else if(act.type==='ej'&&act.kind==='rush')x=rushPanel();
   else if(act.type==='ej'){
     const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
     const q=e.q||(N?`${side}: mate en ${N}.`:`${side}. Encuentra la mejor jugada.`);
@@ -1441,6 +1482,7 @@ function renderSide(){
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
       <div class="stats"><div><b>${pst.st}</b><span>racha</span></div><div><b>${pst.best}</b><span>mejor racha</span></div><div><b>${pst.ok}/${pst.n}</b><span>resueltos</span></div></div>
       <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
+      <button class="btn wide" data-a="rush" style="margin-top:8px">Contrarreloj · 3 minutos${rushRec.best?` · récord ${rushRec.best}`:''}</button>
       <p class="lab" style="margin-top:16px">Temas</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
@@ -1466,7 +1508,7 @@ function render(){
   let st;const chk=inCheck(T);
   if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
-    const pre=act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
+    const pre=act.kind==='rush'?`Contrarreloj · ${act.rush.score} resueltos`:act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
     st=act.st==='ask'?`${pre} · <b>${e.q||(N?side+': mate en '+N+'.':side+'.')}</b>`:act.st==='intro'?`${pre} · mira la jugada del rival…`:act.st==='ok'?`${pre} · <b>¡Bien!</b>`:pre}
   else if(act&&act.type==='prac')st=busy?'La máquina defiende…':act.st==='ok'?'<b>¡Conseguido!</b>':act.st==='bad'?'<b>Esta vez no ha salido.</b> Prueba otra vez.':({corona:'Te toca: corona el peón.',tablas:'Te toca: aguanta las tablas.'}[act.tp.goal]||'Te toca: da mate.');
   else if(act&&act.type==='review')st=act.g.an&&act.g.an.done?'Análisis de la partida':'Analizando la partida…';
@@ -1600,6 +1642,9 @@ document.addEventListener('click',e=>{
   if(a==='ruta'){cancel();act=null;tab='ruta';setHash('ruta');render();return}
   if(a==='morereto'){retoTh=t.dataset.th;store.set('retoTh',retoTh);startReto();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='daily'){startReto(true);return}
+  if(a==='rush'){startRush();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='rushx'){if(act&&act.kind==='rush')act.rush.end='x';startReto();return}
+  if(a==='rushf'){const p=PUZ.find(q=>q.id===+t.dataset.id||q.id===t.dataset.id);if(p){tab='reto';startEx({kind:'reto',list:[puzToEx(p)],puz:p,norate:true})}return}
   if(a==='liveundo'){undo();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
@@ -1653,7 +1698,7 @@ document.addEventListener('click',e=>{
     if(a==='examgame')newGame(act.level);
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
-if(/[?&]test\b/.test(location.search))window.__cm={bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+if(/[?&]test\b/.test(location.search))window.__cm={rush:()=>act&&act.rush&&Object.assign({st:act.st,sol:act.list[act.i].sol,left:RUSH_MS-(Date.now()-act.rush.t0)},act.rush),rushT0:ms=>{if(act&&act.rush)act.rush.t0=Date.now()-RUSH_MS+ms},rec:()=>rushRec,bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
 document.addEventListener('keydown',e=>{if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';render()}

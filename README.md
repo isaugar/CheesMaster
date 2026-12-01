@@ -5,7 +5,7 @@
 <h1 align="center">Cheesmaster</h1>
 <p align="center"><b>Ajedrez: juega y aprende.</b> Un ajedrez en el navegador contra la máquina, con niveles por Elo, la mejor jugada calculada por Stockfish y lecciones guiadas.</p>
 
-<p align="center"><a href="https://isaugar.github.io/cheesmaster/">Jugar ahora →</a></p>
+<p align="center"><a href="https://isaugar.github.io/CheesMaster/">Jugar ahora →</a></p>
 
 ---
 

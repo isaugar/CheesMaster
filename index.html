@@ -186,6 +186,9 @@ body.noscroll{overflow:hidden}
 .analines{display:grid;gap:6px;margin:8px 0}.anal{display:flex;gap:10px;align-items:baseline;text-align:left;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}.anal b{flex:none;min-width:46px;font-variant-numeric:tabular-nums}.anal span{color:var(--mut);overflow-wrap:anywhere}
 .anamv{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:baseline;margin:8px 0;max-height:150px;overflow:auto}.anan{color:var(--mut);font-size:14px;margin-left:4px}.anam{border:0;background:none;color:var(--ink);font:15px Inter,sans-serif;padding:4px 5px;border-radius:6px;cursor:pointer;min-height:32px}.anam.on{background:var(--acc2);color:#fff}
 .ananav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.ananav .btn{min-height:44px;font-size:18px}
+.sq.cok::after,.sq.cbad::after{content:'';position:absolute;inset:0;pointer-events:none}.sq.cok::after{background:rgba(47,158,68,.55)}.sq.cbad::after{background:rgba(208,69,58,.6)}.sq.ctg::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px var(--acc);background:rgba(47,111,237,.28)}
+.coordov{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 clamp(64px,24vw,150px)/1 Inter,sans-serif;color:rgba(255,255,255,.9);text-shadow:0 2px 14px rgba(0,0,0,.5);z-index:3}
+.corow{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}.cot{font:700 30px Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:64px}.cotg{font-size:22px}.coopts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.coopts .btn{min-height:56px;font-size:20px;font-weight:700}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -1511,6 +1514,53 @@ function renderCoach(){
   x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
   x+=`</article>`+bkCard();M.innerHTML=x}
 
+// ---------- entrenar las coordenadas ----------
+let coRec=Object.assign({},store.get('coord',{})),coMode=store.get('coMode','find'),coSide=store.get('coSide','w');
+const coBest=()=>Math.max(0,...Object.values(coRec).filter(v=>typeof v==='number'));
+function coordIntro(){cancel();clk=null;tab='reto';setHash('coordenadas');loadStart();pc=coSide==='b'?'b':'w';act={type:'coord',st:'intro'};render()}
+function coNext(prev){let t;do t=Math.floor(Math.random()*64);while(t===prev);return t}
+function coOpts(t){
+  const r=t>>3,c=t&7,o=new Set([t,63-t]);
+  const add=x=>{if(o.size<4&&x>=0&&x<64)o.add(x)};
+  add(r*8+((c+1+Math.floor(Math.random()*7))%8));add(((r+1+Math.floor(Math.random()*7))%8)*8+c);
+  while(o.size<4)o.add(Math.floor(Math.random()*64));
+  return [...o].sort(()=>Math.random()-.5)}
+function coordStart(){
+  cancel();loadStart();const side=coSide==='r'?(Math.random()<.5?'w':'b'):coSide;pc=side;
+  act={type:'coord',st:'run',mode:coMode,side,score:0,miss:0,end:Date.now()+30000,target:coNext(-1),flash:null};
+  if(act.mode==='name')act.opts=coOpts(act.target);
+  const me=act;me.tm=setInterval(()=>{if(act!==me){clearInterval(me.tm);return}const left=me.end-Date.now();
+    const el=$('coordT');if(el)el.textContent=Math.max(0,left/1000).toFixed(1).replace('.',',');if(left<=0){clearInterval(me.tm);coordEnd()}},100);
+  render()}
+function coFlash(sq,ok){const me=act;act.flash={sq,ok,until:Date.now()+300};setTimeout(()=>{if(act===me&&me.flash&&Date.now()>=me.flash.until){me.flash=null;renderBoard()}},320)}
+function coordTap(sq){
+  if(!act||act.st!=='run'||act.mode!=='find')return;
+  if(sq===act.target){act.score++;coFlash(sq,true);act.target=coNext(sq);sfx('move')}
+  else{act.miss++;coFlash(sq,false)}
+  render()}
+function coordPick(v){
+  if(!act||act.st!=='run'||act.mode!=='name')return;const t=act.target;
+  if(v===t){act.score++;coFlash(t,true);sfx('move')}else{act.miss++;coFlash(t,false);act.wrong={pick:v,t}}
+  act.target=coNext(t);act.opts=coOpts(act.target);render()}
+function coordEnd(){
+  if(!act||act.type!=='coord'||act.st!=='run')return;clearInterval(act.tm);
+  const k=act.mode+'_'+act.side;act.prev=coRec[k]||0;act.rec=act.score>act.prev;if(act.rec)coRec[k]=act.score;coRec.n=(coRec.n||0)+1;store.set('coord',coRec);
+  act.st='done';act.flash=null;if(act.score)hoyAdd('learn');render()}
+function coordPanel(){
+  const recs=[['find','Encuentra la casilla'],['name','Nombra la casilla']].map(([m,t])=>`${t}: ${['w','b'].map(s=>`${coRec[m+'_'+s]||'—'} con ${s==='w'?'blancas':'negras'}`).join(' · ')}`).join('<br>');
+  if(act.st==='intro')return `<button class="back" data-a="coordx">← Volver a los desafíos</button><h2>Entrena las coordenadas</h2><p class="ln">Saber al instante el nombre de cada casilla te ayuda a leer partidas, a seguir las explicaciones y a calcular. Tienes 30 segundos: ¿cuántas aciertas?</p>`+
+    `<p class="lab">Modo</p><div class="seg" id="segCoM">${[['find','Encuentra la casilla'],['name','Nombra la casilla']].map(([k,t])=>`<button data-a="com" data-v="${k}" class="${coMode===k?'on':''}">${t}</button>`).join('')}</div>`+
+    `<p class="lab">Ves el tablero desde</p><div class="seg" id="segCoS">${[['w','Blancas'],['b','Negras'],['r','Al azar']].map(([k,t])=>`<button data-a="cos" data-v="${k}" class="${coSide===k?'on':''}">${t}</button>`).join('')}</div>`+
+    `<div class="lact">${btn('cogo','Empezar',1)}</div><p class="sub">Tus récords<br>${recs}</p>`;
+  if(act.st==='run'){
+    let x=`<div class="corow"><span class="cot" id="coordT">${Math.max(0,(act.end-Date.now())/1000).toFixed(1).replace('.',',')}</span><span>Aciertos <b>${act.score}</b></span><span>Fallos <b>${act.miss}</b></span></div>`;
+    if(act.mode==='find')x+=`<p class="ln">Toca la casilla <b class="cotg">${sqn(act.target)}</b></p>`;
+    else x+=`<p class="ln">¿Qué casilla es la marcada?</p><div class="coopts">${act.opts.map(o=>`<button class="btn" data-a="coopt" data-v="${o}">${sqn(o)}</button>`).join('')}</div>${act.wrong?`<p class="sub">La anterior era ${sqn(act.wrong.t)}, no ${sqn(act.wrong.pick)}.</p>`:''}`;
+    return x+`<div class="lact">${btn('coquit','Parar')}</div>`}
+  const v=act.score>=25?'¡Velocidad de maestro!':act.score>=15?'Muy bien: ya te mueves con soltura por el tablero.':act.score>=8?'Bien. Si lo repites unos días, notarás la diferencia.':'Al principio cuesta. Repítelo unos días y verás cómo mejora.';
+  return `<button class="back" data-a="coordx">← Volver a los desafíos</button><h2>Entrena las coordenadas</h2><p class="okm">${act.score} ${act.score===1?'acierto':'aciertos'}</p><p class="ln">${act.miss} ${act.miss===1?'fallo':'fallos'} · ${act.mode==='find'?'Encuentra la casilla':'Nombra la casilla'} con ${act.side==='w'?'blancas':'negras'}. ${act.rec?(act.prev?`¡Nuevo récord! (antes ${act.prev})`:'¡Primer récord!'):`Tu récord: ${act.prev}.`}</p><p class="sub">${v}</p>`+
+    `<div class="lact">${btn('cogo','Otra vez',1)}${btn('coint','Cambiar de modo')}</div>`}
+
 // ---------- tablero de análisis ----------
 const ANA_MS=[300,1200,3500];
 let anaEng=store.get('anaEng',true);
@@ -1662,6 +1712,8 @@ const LOGROS=[
   ['dia','Desafíos','Desafío del día','Haz el desafío del día.',()=>pst.day?1:0,1],
   ['rush10','Desafíos','Contrarreloj: 10','Resuelve 10 en una contrarreloj.',()=>rushRec.best,10],
   ['rush20','Desafíos','Contrarreloj: 20','Resuelve 20 en una contrarreloj.',()=>rushRec.best,20],
+  ['co20','Desafíos','Ojo de lince','Acierta 20 coordenadas en 30 segundos.',()=>coBest(),20],
+  ['cob','Desafíos','Desde el otro lado','Acierta 15 coordenadas en 30 segundos viendo el tablero desde las negras.',()=>Math.max(coRec.find_b||0,coRec.name_b||0),15],
   ['les1','Aprender','Primera lección','Completa una lección guiada.',()=>LES.filter(l=>doneLines[l.t]).length,1],
   ['lesall','Aprender','Todas las lecciones',`Completa las ${LES.length} lecciones guiadas.`,()=>LES.filter(l=>doneLines[l.t]).length,LES.length],
   ...LEVELS.filter(l=>l.examen).map(l=>['ex'+l.n,'Aprender',`Nivel ${l.n} aprobado`,`Aprueba las dos partes del examen del nivel ${l.n}: ${l.t}.`,()=>{const e=prog.ex[l.n]||{};return(e.p?1:0)+(e.g?1:0)},2]),
@@ -2079,13 +2131,14 @@ function renderBoard(){
   let h='';
   for(let di=0;di<64;di++){
     const sq=flip?63-di:di,r=sq>>3,c=sq&7,p=B[sq],t=tg.find(m=>m.t===sq);
-    const cl='sq'+((r+c)&1?' d':'')+(last&&(last.f===sq||last.t===sq)?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'');
-    let co='';if((di>>3)===7)co+=`<span class="co f">${'abcdefgh'[c]}</span>`;if((di&7)===0)co+=`<span class="co r">${8-r}</span>`;
-    h+=`<button class="${cl}" data-sq="${sq}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(p<'a'?' blanco':' negro'):''}">${co}${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
+    const cl='sq'+((r+c)&1?' d':'')+(last&&(last.f===sq||last.t===sq)?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'')+(act&&act.type==='coord'?(act.flash&&act.flash.sq===sq&&Date.now()<act.flash.until?(act.flash.ok?' cok':' cbad'):'')+(act.st==='run'&&act.mode==='name'&&sq===act.target?' ctg':''):'');
+    let co='';if(act&&act.type==='coord'){}else if((di>>3)===7)co+=`<span class="co f">${'abcdefgh'[c]}</span>`;if((di&7)===0&&!(act&&act.type==='coord'))co+=`<span class="co r">${8-r}</span>`;
+    h+=`<button class="${cl}" data-sq="${sq}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${co}${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
   const AR=hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:act&&act.type==='fin'&&act.st==='warn'&&act.pend?[{m:act.pend,c:'#d0453a'}]:act&&act.type==='gm'&&act.fb&&act.fb.gm?[{m:act.fb.gm,c:'#8a8f98'}]:act&&act.type==='ana'&&anaEng&&act.lines&&act.lines[0]&&!over?[uciMove(act.lines[0].u)].filter(Boolean).map(m=>({m,c:'#2f6fed'})):[];
   if(AR.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const a of AR){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
     const ex=x2-ux*.18,ey=y2-uy*.18,bx=ex-ux*.42,by=ey-uy*.42,px=-uy*.27,py=ux*.27;
     h+=`<line x1="${x1+ux*.15}" y1="${y1+uy*.15}" x2="${bx}" y2="${by}" stroke="${a.c}" stroke-opacity=".88" stroke-width=".2" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${a.c}" fill-opacity=".88"/>`}h+='</svg>'}
+  if(act&&act.type==='coord'&&act.st==='run'&&act.mode==='find')h+=`<div class="coordov" aria-live="polite">${sqn(act.target)}</div>`;
   if(promo){const w=T==='w';h+=`<div class="ov"><div class="pbox"><p>¿En qué quieres coronar?</p><div class="prow">${['q','r','b','n'].map(x=>`<button data-pr="${x}" aria-label="${NAME[x]}">${glyph(w?x.toUpperCase():x)}</button>`).join('')}</div><button class="btn" data-act="nopromo">Cancelar</button></div></div>`}
   if(over&&!act){const R=game&&game.eloRes;var eloL=!R?'':R.why?`<span class="elod">No cuenta para tu Elo: ${R.why}.</span>`:R.old==null||R.prov?`<span class="elod">Elo provisional: <b>${R.now}</b>${R.prov?` · ${R.prov===1?'falta 1 partida':'faltan '+R.prov+' partidas'} para fijarlo`:''}</span>`:`<span class="elod">Tu Elo: ${R.old} → <b>${R.now}</b> <b class="${R.delta>=0?'up':'down'}">${R.delta>=0?'+':''}${R.delta}</b></span>`}
   if(over&&!act)h+=`<div class="endb"><strong>${over}</strong>${eloL}<div class="lact">${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">Analizar</button>':''}<button class="btn" data-act="pgn">PGN</button>${game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
@@ -2141,6 +2194,7 @@ function renderPanel(){
   else if(act.type==='fin')x=finPanel();
   else if(act.type==='gm')x=gmPanel();
   else if(act.type==='ana')x=anaPanel();
+  else if(act.type==='coord')x=coordPanel();
   else if(act.type==='prac'){const tp=act.tp;
     x=`${back}<p class="lg">Nivel ${act.level} · práctica contra la máquina</p><h2>${tp.t}</h2><p class="ln">${tp.intro}</p><p class="sub">Jugada ${act.n} de ${tp.max}${(tp.goal||'mate')==='tablas'?'':' como máximo'}. La máquina juega lo mejor posible.</p>`;
     if(act.st==='ok')x+=`<p class="okm">${(tp.goal||'mate')==='corona'?`¡Has coronado en ${act.n} jugadas!`:(tp.goal||'mate')==='tablas'?'¡Tablas! Has aguantado.':`¡Jaque mate en ${act.n} jugadas!`}</p><p class="ln">${tp.end}</p><div class="lact">${btn('ruta','Volver a la ruta',1)}${btn('retry','Repetir')}</div>`;
@@ -2183,6 +2237,7 @@ function renderSide(){
       <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
       <button class="btn wide" data-a="rush" style="margin-top:8px">Contrarreloj · 3 minutos${rushRec.best?` · récord ${rushRec.best}`:''}</button>
       <button class="btn wide" data-a="gmlist" style="margin-top:8px">Adivina la jugada · partidas de maestros</button>
+      <button class="btn wide" data-a="coord" style="margin-top:8px">Coordenadas · 30 segundos${coBest()?` · récord ${coBest()}`:''}</button>
       <p class="lab" style="margin-top:16px">Temas</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
@@ -2219,6 +2274,7 @@ function render(){
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
     const pre=act.kind==='rush'?`Contrarreloj · ${act.rush.score} resueltos`:act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
     st=act.st==='ask'?`${pre} · <b>${e.q||(N?side+': mate en '+N+'.':side+'.')}</b>`:act.st==='intro'?`${pre} · mira la jugada del rival…`:act.st==='ok'?`${pre} · <b>¡Bien!</b>`:pre}
+  else if(act&&act.type==='coord')st=act.st==='run'?(act.mode==='find'?`Coordenadas · toca <b>${sqn(act.target)}</b>`:'Coordenadas · <b>¿qué casilla es?</b>'):act.st==='done'?`Coordenadas · <b>${act.score} aciertos</b>`:'Entrena las coordenadas';
   else if(act&&act.type==='ana')st='<b>Tablero de análisis</b> · '+(over?over.indexOf('mate')>=0?`Jaque mate: ganan las ${colN(T==='w'?'b':'w')}.`:over:`Juegan las ${colN(T)}.`);
   else if(act&&act.type==='gm')st=act.st==='pick'?'Elige una partida famosa.':act.st==='done'?'<b>Partida terminada.</b>':act.st==='eval'?'Stockfish valora tu jugada…':(act.fb&&act.st!=='eval'?`<b>${act.fb.same?'¡Igual que '+act.M+'!':act.M+' jugó '+act.fb.sanM}</b> +${act.fb.p} · `:'')+(act.st==='ask'?`¿Qué jugó ${act.fb?'ahora':'<b>'+act.M+'</b>'}?`:act.st==='eval'?'Stockfish valora tu jugada…':'responde el rival…');
   else if(act&&act.type==='fin')st=busy?'La máquina defiende…':act.st==='warn'?'<b>Cuidado:</b> esa jugada lo estropea.':act.st==='ok'?'<b>¡Conseguido!</b> '+finStars(act.stars):act.st==='bad'?'<b>Esta vez no ha salido.</b> Prueba otra vez.':({corona:'Te toca: corona el peón.',tablas:'Te toca: aguanta las tablas.'}[act.F.goal]||'Te toca: da mate.');
@@ -2294,6 +2350,7 @@ const clearGhosts=()=>document.querySelectorAll('.ghost').forEach(g=>g.remove())
 // a la casilla donde empezó) y limpiando cualquier figura flotante que pudiera quedar suelta
 $('board').addEventListener('pointerdown',e=>{
   if(e.button>0||e.isPrimary===false)return;
+  if(act&&act.type==='coord'){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();coordTap(+b.dataset.sq)}return}
   if(drag){clearGhosts();drag=null}
   const b=e.target.closest('[data-sq]');if(!b||!canMove())return;const sq=+b.dataset.sq;
   if(!B[sq]||cOf(B[sq])!==T)return;drag={from:sq,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
@@ -2316,7 +2373,7 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 window.addEventListener('blur',()=>{if(drag)endDrag({type:'cancel'})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDrag({type:'cancel'})});
 $('board').addEventListener('click',e=>{
-  if(Date.now()<noClickUntil)return;
+  if(Date.now()<noClickUntil||act&&act.type==='coord')return;
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='analyze'&&games[0]){openReview(games[0]);return}if(a.dataset.act==='pgn'){copyText(pgnNow());return}if(a.dataset.act==='replaypos'&&game&&game.from){const f=game.from;playFrom(f.fen,f.side,f.label);return}if(a.dataset.act==='new')newGame(gameExam&&over&&over.indexOf('Has ganado')<0?gameExam:0);if(a.dataset.act==='nopromo'){promo=null;sel=-1;render()}return}
   const pb=e.target.closest('[data-pr]');
@@ -2406,6 +2463,14 @@ document.addEventListener('click',e=>{
   if(a==='repnext'&&act&&act.type==='rep'){repLoad(act.i+1);return}
   if(a==='rephint'&&act&&act.type==='rep'&&act.st==='ask'){act.bad++;const em=uciMove(act.mv[act.k]);hint=em?{m:em}:null;act.msg=`Se juega <b>${em?san(em,legal()):''}</b>: la de la flecha.`;render();return}
   if(a==='bkfile'){bkDownload();return}
+  if(a==='coord'||a==='coint'){coordIntro();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(act&&act.type==='coord'){
+    if(a==='coordx'){cancel();clearInterval(act.tm);startReto();return}
+    if(a==='com'){coMode=t.dataset.v==='name'?'name':'find';store.set('coMode',coMode);render();return}
+    if(a==='cos'){coSide=['w','b','r'].includes(t.dataset.v)?t.dataset.v:'w';store.set('coSide',coSide);if(coSide!=='r')pc=coSide;render();return}
+    if(a==='cogo'){clearInterval(act.tm);coordStart();return}
+    if(a==='coquit'){act.end=Date.now();coordEnd();return}
+    if(a==='coopt'){coordPick(+t.dataset.v);return}}
   if(a==='ana'){startAna(over&&!act&&moves.length?fen0():null,over&&!act?moves.map(uci):[],null,pc);window.scrollTo({top:0,behavior:'smooth'});return}
   if(act&&act.type==='ana'){
     if(a==='anaback'){cancel();act=null;goPlay();return}
@@ -2481,13 +2546,14 @@ document.addEventListener('click',e=>{
     if(a==='examgame')newGame(act.level);
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
-if(/[?&]test\b/.test(location.search))window.__cm={ana:()=>act&&act.type==='ana'?{cur:act.cur,n:act.line.length,line:act.line.slice(),lines:act.lines&&act.lines.map(l=>[l.u,l.s]),d:act.d,err:act.err,fen:toFenN(),pc}:null,anaStart:(f,l,c)=>startAna(f,l,c),log:{p:()=>logP,check:()=>logCheck(true),list:()=>LOGROS.map(L=>[L[0],logCur(L),L[5]])},imp:{run:()=>impRun(),ui:()=>impUI,set:o=>Object.assign(imp,o),split:t=>pgnSplit(t),toks:t=>pgnToks(t)},gm:()=>act&&act.type==='gm'?{st:act.st,p:act.p,n:act.n,N:act.N,pts:act.pts,max:act.max,hit:act.hit,exp:act.G&&act.G.mv[act.p],fb:act.fb&&{p:act.fb.p,lab:act.fb.lab,same:act.fb.same,key:act.fb.key,sanG:act.fb.sanG,sanM:act.fb.sanM},pct:act.pct,busy}:null,gmStart:id=>startGm(id),gmP:()=>gmP,GM:()=>GM.map(g=>({id:g.id,an:Object.keys(g.an).length,from:g.from,n:g.mv.length})),fin:()=>act&&act.type==='fin'?{id:act.id,pi:act.pi,st:act.st,n:act.n,err:act.err,hints:act.hints,stars:act.stars,msg:act.msg,undo:act.undo,pend:act.pend&&uci(act.pend),hint:hint&&uci(hint.m),busy,sf:sfState}:null,finP:()=>finP,finStart:(id,pi)=>startFin(id,pi),FIN:()=>FIN,eloPrev:o=>eloPreview(o),gameElo:()=>game&&game.eloRes,inst:()=>({onPages,standalone:standalone(),ev:!!instEv,card:instCard()}),rep:()=>act&&act.type==='rep'?{st:act.st,k:act.k,mv:act.mv,bad:act.bad,learn:act.x.learn,i:act.i,n:act.list.length}:null,repSel:()=>repSel,repProg:()=>repProg,gameRep:()=>game&&game.rep,rush:()=>act&&act.rush&&Object.assign({st:act.st,sol:act.list[act.i].sol,left:RUSH_MS-(Date.now()-act.rush.t0)},act.rush),rushT0:ms=>{if(act&&act.rush)act.rush.t0=Date.now()-RUSH_MS+ms},rec:()=>rushRec,bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
+if(/[?&]test\b/.test(location.search))window.__cm={co:()=>act&&act.type==='coord'?{st:act.st,mode:act.mode,side:act.side,score:act.score,miss:act.miss,target:act.target!=null?sqn(act.target):null,opts:act.opts&&act.opts.map(sqn),rec:act.rec,pc}:null,coRec:()=>coRec,coEnd:()=>{if(act&&act.type==='coord'){act.end=Date.now();coordEnd()}},ana:()=>act&&act.type==='ana'?{cur:act.cur,n:act.line.length,line:act.line.slice(),lines:act.lines&&act.lines.map(l=>[l.u,l.s]),d:act.d,err:act.err,fen:toFenN(),pc}:null,anaStart:(f,l,c)=>startAna(f,l,c),log:{p:()=>logP,check:()=>logCheck(true),list:()=>LOGROS.map(L=>[L[0],logCur(L),L[5]])},imp:{run:()=>impRun(),ui:()=>impUI,set:o=>Object.assign(imp,o),split:t=>pgnSplit(t),toks:t=>pgnToks(t)},gm:()=>act&&act.type==='gm'?{st:act.st,p:act.p,n:act.n,N:act.N,pts:act.pts,max:act.max,hit:act.hit,exp:act.G&&act.G.mv[act.p],fb:act.fb&&{p:act.fb.p,lab:act.fb.lab,same:act.fb.same,key:act.fb.key,sanG:act.fb.sanG,sanM:act.fb.sanM},pct:act.pct,busy}:null,gmStart:id=>startGm(id),gmP:()=>gmP,GM:()=>GM.map(g=>({id:g.id,an:Object.keys(g.an).length,from:g.from,n:g.mv.length})),fin:()=>act&&act.type==='fin'?{id:act.id,pi:act.pi,st:act.st,n:act.n,err:act.err,hints:act.hints,stars:act.stars,msg:act.msg,undo:act.undo,pend:act.pend&&uci(act.pend),hint:hint&&uci(hint.m),busy,sf:sfState}:null,finP:()=>finP,finStart:(id,pi)=>startFin(id,pi),FIN:()=>FIN,eloPrev:o=>eloPreview(o),gameElo:()=>game&&game.eloRes,inst:()=>({onPages,standalone:standalone(),ev:!!instEv,card:instCard()}),rep:()=>act&&act.type==='rep'?{st:act.st,k:act.k,mv:act.mv,bad:act.bad,learn:act.x.learn,i:act.i,n:act.list.length}:null,repSel:()=>repSel,repProg:()=>repProg,gameRep:()=>game&&game.rep,rush:()=>act&&act.rush&&Object.assign({st:act.st,sol:act.list[act.i].sol,left:RUSH_MS-(Date.now()-act.rush.t0)},act.rush),rushT0:ms=>{if(act&&act.rush)act.rush.t0=Date.now()-RUSH_MS+ms},rec:()=>rushRec,bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
 document.addEventListener('keydown',e=>{if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(act&&act.type==='ana'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){anaGo(act.cur-1);e.preventDefault();return}if(e.key==='ArrowRight'){anaGo(act.cur+1);e.preventDefault();return}}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';rutaV='niv';render()}
 else if(H==='#finales'){loadStart();tab='ruta';rutaV='fin';render()}
 else if(H==='#adivina')gmList();
 else if(H==='#analisis')startAna(null,[],0,'w');
+else if(H==='#coordenadas')coordIntro();
 else if(H==='#desafios'){loadStart();startReto()}
 else if(H==='#entrenador'){loadStart();tab='coach';render()}
 else goPlay();

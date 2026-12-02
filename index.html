@@ -902,7 +902,7 @@ function exMove(m){
     if(act.kind==='rush'){sel=-1;rushMiss(e);return}
     act.tries++;sel=-1;
     act.msg=stale?'¡Eso es ahogado! El rey rival no está en jaque pero no puede moverse: serían tablas.':(N&&mates===false&&acc.includes(u)?'Buena idea, pero así ya no hay mate a tiempo.':'Esa no es la mejor jugada.');
-    if(act.tries===1)exFail();
+    if(act.tries===1){exFail();if(act.kind==='reto'&&act.delta!=null)act.msg+=` Solo puntúa el primer intento, pero sigue: resolverlo te enseña y cuenta para tu objetivo del día.`}
     if(act.kind==='repaso')srMark(e,false);
     if(act.kind==='examen'){act.st='bad';act.res[act.i]=false;hint={m:uciMove(e.sol[act.k*2])||m};}
     render();return}
@@ -1560,7 +1560,7 @@ function renderPanel(){
     else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
     else if(act.st==='ok'){
       const ok=act.tries===0&&!act.shown;
-      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p><p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
+      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
       else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp} ${e.srMsg||''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
       else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
         const pend=act.list.findIndex((_,j)=>!act.res[j]);

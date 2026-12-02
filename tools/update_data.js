@@ -36,6 +36,9 @@ const arr = puz.map(p => [p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1', p.om,
 let s = fs.readFileSync(HTML, 'utf8');
 s = s.replace(/\/\*RUTA\*\/[\s\S]*?\/\*FINRUTA\*\//, '/*RUTA*/' + JSON.stringify(ruta) + '/*FINRUTA*/');
 s = s.replace(/\/\*PUZ\*\/[\s\S]*?\/\*FINPUZ\*\//, '/*PUZ*/' + JSON.stringify(arr) + '/*FINPUZ*/');
+// escuela de finales (posiciones ya comprobadas por build_finales.js)
+const FINJ = path.join(__dirname, 'finales.json');
+if (fs.existsSync(FINJ)) s = s.replace(/\/\*FIN\*\/[\s\S]*?\/\*FINFIN\*\//, () => '/*FIN*/' + JSON.stringify(JSON.parse(fs.readFileSync(FINJ, 'utf8'))) + '/*FINFIN*/');
 fs.writeFileSync(HTML, s);
 const th = {}; for (const p of puz) for (const t of p.th) th[t] = (th[t] || 0) + 1;
 console.log(`${puz.length} desafíos (${bad} descartados)`, th);

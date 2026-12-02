@@ -107,4 +107,18 @@ check('los repertorios de aperturas son legales y coherentes', () => {
     }
   }
 });
+check('las posiciones de la escuela de finales son legales', () => {
+  const FIN = JSON.parse(html.match(/\/\*FIN\*\/([\s\S]*?)\/\*FINFIN\*\//)[1]);
+  assert.ok(FIN.length >= 9);
+  for (const F of FIN) {
+    assert.ok(['mate', 'corona', 'tablas'].includes(F.goal) && F.max > 0 && F.tech.length >= 3, F.id);
+    assert.ok(F.pos.length >= 2, F.id + ': pocas posiciones');
+    for (const {fen: f} of F.pos) {
+      fen(f);
+      assert.strictEqual(B.filter(x => x === 'K').length, 1, 'rey blanco ' + f);
+      assert.strictEqual(B.filter(x => x === 'k').length, 1, 'rey negro ' + f);
+      assert.ok(!oppIllegal() && legal().length > 0, 'posición ilegal ' + f);
+    }
+  }
+});
 console.log(`\n${ok} pruebas superadas`);

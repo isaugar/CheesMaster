@@ -177,6 +177,11 @@ body.noscroll{overflow:hidden}
 .gmrec{margin-left:auto;flex:none;font:700 15px Inter,sans-serif;color:var(--acc2)}[data-gm] .tt{flex:1 1 auto}.gmp{color:var(--acc2)}
 .impbox{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px}.impbox input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}.impbox textarea{box-sizing:border-box;width:100%;min-height:120px;margin:4px 0 10px;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.impbox .note{margin:10px 0 0}.okt{color:var(--acc2);font-weight:600}
 .lo-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lo-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--bg);filter:grayscale(1);opacity:.45}.lo-it.on .lo-ic{filter:none;opacity:1;background:color-mix(in srgb,var(--acc2) 14%,var(--bg))}.lo-tx{display:grid;gap:2px;flex:1;min-width:0}.lo-tx small{font-size:13px;color:var(--mut)}.lo-tx .lo-ok{color:var(--acc2);font-weight:600}.lo-bar{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:4px 0 0}.lo-bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 2px}.kpi{background:var(--bg);border-radius:12px;padding:10px;min-width:0}.kpi span{display:block;font-size:12px;color:var(--mut)}.kpi b{display:block;font:600 24px/1.15 Inter,sans-serif;margin:3px 0 2px}.kpi small{display:block;font-size:12px;color:var(--mut)}.kpi svg{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+.st-h{margin-top:18px}.strow{display:grid;gap:5px;margin:10px 0}.strow-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.strow-t span{min-width:0}.strow-t span small{color:var(--mut);font-size:13px}.strow-t b{font-variant-numeric:tabular-nums;white-space:nowrap}.strow>small{font-size:13px;color:var(--mut)}
+.sgbar{display:flex;gap:2px;height:8px}.sgbar i{display:block;height:100%;border-radius:4px;min-width:4px}.sg-w{background:light-dark(#2f6fed,#5d92ff)}.sg-d{background:light-dark(#b3a99b,#6b6258)}.sg-l{background:light-dark(#e0483f,#eb6263)}
+.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:2px 0 4px}.stleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mtr{display:block;height:8px;border-radius:4px;background:light-dark(#dce5f7,#2b3346);overflow:hidden}.mtr i{display:block;height:100%;border-radius:4px;background:var(--acc2)}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -1492,7 +1497,7 @@ function renderCoach(){
     ${eloChart()}<p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Es orientativo: usa la escala de la máquina.${eloUI!=='set'?` <button class="linkb" style="color:var(--acc2)" data-a="eloadj">${coach.elo==null?'Elegir mi Elo inicial':'Ajustar mi Elo'}</button>`:''}</p>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
-  x+=logCard();
+  x+=statsCard()+logCard();
   x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
   if(!W.ng)x+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
   else if(!W.list.length)x+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
@@ -1501,6 +1506,62 @@ function renderCoach(){
   x+=`</article>`+repCard()+`<article class="card"><h2>Tus partidas</h2>`+impCard();
   x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${Math.ceil(g.moves.length/2)} jugadas${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
   x+=`</article>`+bkCard();M.innerHTML=x}
+
+// ---------- estadísticas ----------
+let stF=store.get('stF','all');
+const pctOf=(a,b)=>b?Math.round(100*a/b):0,fmt1=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
+const stGames=()=>games.filter(g=>stF==='all'||(stF==='imp')===!!g.src);
+// barra fina de ganadas / tablas / perdidas (las cifras van escritas al lado)
+function stSeg(w,d,l,lab){
+  const s=(v,c,t)=>v?`<i class="sg-${c}" style="flex:${v}" title="${t}: ${v}"></i>`:'';
+  return `<span class="sgbar" role="img" aria-label="${lab}: ${w} ganadas, ${d} tablas, ${l} perdidas">${s(w,'w','Ganadas')}${s(d,'d','Tablas')}${s(l,'l','Perdidas')}</span>`}
+const stMtr=(v,max,lab)=>`<span class="mtr" role="img" aria-label="${lab}"><i style="width:${max&&v>0?Math.max(2,Math.min(100,100*v/max)):0}%"></i></span>`;
+// línea de precisión de las últimas partidas analizadas (de la más antigua a la más reciente)
+function stSpark(A){
+  if(A.length<2)return'';const W=120,H=34,v=A.map(g=>g.an.acc[0]),lo=Math.max(0,Math.min(...v)-5),hi=Math.min(100,Math.max(...v)+5),sp=Math.max(10,hi-lo);
+  const P=v.map((a,i)=>[4+i*(W-8)/(v.length-1),H-4-(a-lo)/sp*(H-8)]),last=P[P.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precisión de tus últimas ${v.length} partidas analizadas: de ${v[0]} % a ${v[v.length-1]} %"><path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--acc2)" stroke="var(--bg)" stroke-width="2"/>`+
+    P.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" fill="transparent"><title>${A[i].date.split('-').reverse().join('/')}: ${v[i]} %</title></circle>`).join('')+`</svg>`}
+function statsCard(){
+  const hasImp=games.some(g=>g.src);if(!hasImp&&stF!=='all')stF='all';
+  let x=`<article class="card"><h2>Estadísticas</h2>`;
+  if(hasImp)x+=`<div class="seg" id="segSt">${[['all','Todas'],['here','Contra la máquina'],['imp','Importadas']].map(([k,t])=>`<button data-a="stf" data-v="${k}" class="${stF===k?'on':''}">${t}</button>`).join('')}</div>`;
+  const G=stGames();
+  if(!G.length)x+=`<p class="sub">Cuando juegues${hasImp||stF!=='all'?'':' o importes'} partidas, aquí verás cómo te va con cada color, con cada apertura y en qué fase fallas más.</p>`;
+  else{
+    const cnt=L=>({w:L.filter(g=>g.res==='w').length,d:L.filter(g=>g.res==='d').length,l:L.filter(g=>g.res==='l').length,n:L.length});
+    const T=cnt(G),sc=c=>pctOf(c.w+c.d/2,c.n);
+    const A=G.filter(g=>g.an&&g.an.done&&g.an.acc&&g.an.acc[0]!=null).slice(0,12).reverse();
+    const errs=g=>g.an.cls.filter(c=>c.side===g.pc&&(c.c==='error'||c.c==='grave')).length;
+    x+=`<p class="sub">${G.length===1?`Con tu última partida${stF==='imp'?' importada':stF==='here'?' contra la máquina':''}`:`Con tus ${G.length} últimas partidas${stF==='imp'?' importadas':stF==='here'?' contra la máquina':' guardadas'}`}. Puntuación: 1 por victoria y ½ por tablas.</p><div class="kpis">`+
+      `<div class="kpi"><span>Puntuación</span><b>${sc(T)} %</b><small>${T.w} G · ${T.d} T · ${T.l} P</small></div>`+
+      `<div class="kpi"><span>Precisión media</span><b>${A.length?Math.round(avg(A.map(g=>g.an.acc[0])))+' %':'—'}</b><small>${A.length?(A.length===1?'1 analizada':A.length+' analizadas'):'analiza alguna partida'}</small>${stSpark(A)}</div>`+
+      `<div class="kpi"><span>Errores por partida</span><b>${A.length?fmt1(A.reduce((a,g)=>a+errs(g),0)/A.length):'—'}</b><small>errores y graves</small></div></div>`;
+    x+=`<p class="lab st-h">Con cada color</p>`;
+    for(const c of['w','b']){const C=cnt(G.filter(g=>g.pc===c));if(!C.n)continue;
+      x+=`<div class="strow"><div class="strow-t"><span>Con ${colN(c)}</span><b>${sc(C)} %</b></div>${stSeg(C.w,C.d,C.l,'Con '+colN(c))}<small>${C.n===1?'1 partida':C.n+' partidas'} · ganadas ${C.w} · tablas ${C.d} · perdidas ${C.l}</small></div>`}
+    x+=`<div class="stleg"><span><i class="sg-w"></i>Ganadas</span><span><i class="sg-d"></i>Tablas</span><span><i class="sg-l"></i>Perdidas</span></div>`;
+    const O={};for(const g of G){if(g.start)continue;const k=openingOf(g.moves)||'Otras aperturas';(O[k]=O[k]||[]).push(g)}
+    const OL=Object.entries(O).sort((a,b)=>b[1].length-a[1].length||sc(cnt(b[1]))-sc(cnt(a[1]))).slice(0,5);
+    if(OL.length){x+=`<p class="lab st-h">Tus aperturas más jugadas</p>`;
+      for(const[k,L]of OL){const C=cnt(L);x+=`<div class="strow"><div class="strow-t"><span>${escH(k)}</span><b>${sc(C)} %</b></div>${stMtr(sc(C),100,k+': '+sc(C)+' % de puntuación')}<small>${C.n===1?'1 partida':C.n+' partidas'} · ${C.w} G · ${C.d} T · ${C.l} P</small></div>`}}
+    if(A.length){
+      const PH=[['Apertura','jugadas 1 a 10',1,10],['Medio juego','jugadas 11 a 30',11,30],['Final','desde la jugada 31',31,999]].map(p=>({t:p[0],s:p[1],a:p[2],b:p[3],m:0,e:0}));
+      for(const g of A)g.an.cls.forEach((c,i)=>{if(c.side!==g.pc)return;const mv=Math.floor(i/2)+1,ph=PH.find(p=>mv>=p.a&&mv<=p.b);ph.m++;if(c.c==='error'||c.c==='grave')ph.e++});
+      const rate=p=>p.m?p.e/p.m*10:0,mx=Math.max(...PH.map(rate)),worst=PH.filter(p=>p.m>=10).sort((a,b)=>rate(b)-rate(a))[0];
+      x+=`<p class="lab st-h">Dónde fallas más</p>`;
+      for(const p of PH)x+=`<div class="strow"><div class="strow-t"><span>${p.t} <small>(${p.s})</small></span><b>${p.m?fmt1(rate(p)):'—'}</b></div>${stMtr(rate(p),mx||1,p.t+': '+fmt1(rate(p))+' errores cada 10 jugadas')}<small>${p.m?`${p.e} ${p.e===1?'error':'errores'} en ${p.m} jugadas tuyas`:'aún sin jugadas en esta fase'}</small></div>`;
+      x+=`<p class="note">Errores (y errores graves) cada 10 jugadas tuyas, en tus ${A.length===1?'partida analizada':A.length+' partidas analizadas'}.${worst&&rate(worst)>0?` Donde más fallas: <b>${worst.t.toLowerCase()}</b>.`:''}</p>`}}
+  // desafíos: los temas en los que más fallas al primer intento
+  const S={};let sn=0,sok=0;
+  for(const id in pst.seen){const p=PUZ[id];if(!p)continue;sn++;const ok=pst.seen[id]>0;if(ok)sok++;for(const t of p.th){if(!THN[t])continue;const s=S[t]||(S[t]={n:0,ok:0});s.n++;if(ok)s.ok++}}
+  if(sn){x+=`<p class="lab st-h">Desafíos por tema</p><p class="sub">A la primera aciertas el <b>${pctOf(sok,sn)} %</b> (${sn} ${sn===1?'desafío':'desafíos'}).</p>`;
+    const TL=Object.entries(S).filter(([,s])=>s.n>=3).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n||b[1].n-a[1].n).slice(0,4);
+    if(TL.length){for(const[t,s]of TL)x+=`<div class="strow"><div class="strow-t"><span>${THN[t]}</span><b>${pctOf(s.ok,s.n)} %</b></div>${stMtr(pctOf(s.ok,s.n),100,THN[t]+': '+pctOf(s.ok,s.n)+' % de aciertos')}<small>${s.ok} de ${s.n} a la primera</small></div>`;
+      x+=`<p class="note">Los temas que más te cuestan primero (con 3 desafíos o más).</p>`}
+    else x+=`<p class="note">Con 3 desafíos o más de un tema verás aquí en cuáles fallas más.</p>`}
+  return x+'</article>'}
 
 // ---------- logros ----------
 const LOG_CAT={Partidas:'♟️',Elo:'📈',Desafíos:'🧩',Aprender:'📚',Finales:'👑',Maestros:'🎓',Constancia:'🔥'};
@@ -2268,6 +2329,7 @@ document.addEventListener('click',e=>{
   if(a==='repnext'&&act&&act.type==='rep'){repLoad(act.i+1);return}
   if(a==='rephint'&&act&&act.type==='rep'&&act.st==='ask'){act.bad++;const em=uciMove(act.mv[act.k]);hint=em?{m:em}:null;act.msg=`Se juega <b>${em?san(em,legal()):''}</b>: la de la flecha.`;render();return}
   if(a==='bkfile'){bkDownload();return}
+  if(a==='stf'){stF=t.dataset.v;store.set('stF',stF);render();return}
   if(a==='logall'){logUI=!logUI;render();return}
   if(a==='impopen'){impUI.open=true;impUI.msg='';impUI.err='';render();const el=$('impUser');if(el)el.focus();return}
   if(a==='impclose'){impUI.open=false;render();return}

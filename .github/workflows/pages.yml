@@ -27,17 +27,11 @@ jobs:
       - name: Probar el motor de ajedrez
         run: node tests/engine.test.js
 
-      - name: Preparar la web con Stockfish (WASM)
-        env:
-          STOCKFISH_VERSION: 19.0.1
+      - name: Preparar la web (app instalable con Stockfish WASM)
         run: |
-          mkdir -p _site/stockfish
-          cp index.html logo.svg _site/
-          npm pack "stockfish@${STOCKFISH_VERSION}" --silent
-          tar xzf "stockfish-${STOCKFISH_VERSION}.tgz"
-          cp package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm _site/stockfish/
-          cp package/Copying.txt _site/stockfish/COPYING.txt
-          touch _site/.nojekyll
+          node tools/sw_version.js
+          mkdir -p _site
+          cp -r index.html logo.svg manifest.webmanifest sw.js icons stockfish .nojekyll _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

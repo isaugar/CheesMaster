@@ -20,6 +20,7 @@
 - **Jugar con un amigo** en el mismo móvil: elige «Un amigo» como rival; os pasáis el móvil, el tablero gira en cada jugada (o no, si lo prefieres), con reloj opcional. No cuenta para el Elo; al acabar puedes copiar el PGN.
 - **Tu partida no se pierde**: se guarda tras cada jugada. Si cierras la app, el móvil cierra la pestaña o te vas a otra pestaña, al volver a «Jugar» sigue donde la dejaste (con las notas del Catador y el reloj, que se pausa mientras no estás). «Nueva partida» empieza otra.
 - **Copia de seguridad** (en el Entrenador): descarga un archivo con todo tu progreso o copia un código corto (sin los análisis) para enviártelo; restáuralo en cualquier navegador. Antes de sustituir nada te enseña qué contiene la copia.
+- **App instalable**: en la web publicada puedes instalar Cheesmaster como una app (icono, pantalla completa) y funciona sin conexión, Stockfish incluido. En Chrome o Edge sale un aviso «Instalar»; en iPhone, Compartir → Añadir a pantalla de inicio.
 - **Practicar desde una posición**: «Seguir jugando desde aquí» al resolver un desafío, un ejercicio o un error del repaso; «Jugar desde aquí» en cualquier jugada del análisis; «Juega desde tu último error» en el plan del Entrenador; o pega un FEN (de Lichess, Chess.com…) y elige color. Al acabar, «Repetir posición». Estas partidas no cuentan para el Elo estimado.
 - **Objetivos del día** (el círculo de arriba a la derecha los abre en una ventana, sin salir de lo que estés haciendo): eliges cuánto tiempo tienes (10, 20 o 40 minutos) y cada día te propone 2–3 objetivos ajustados a ti: desafíos de tu punto débil, repaso de tus errores o lo siguiente de la Ruta, y una partida analizada. Racha de días con un día libre por semana, y te sugiere bajar o subir el tiempo según cómo te vaya.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque.
@@ -68,7 +69,7 @@ Los ejercicios de la Ruta están escritos a mano y `tools/verify_ruta.js` los co
 
 La página intenta cargar los motores en este orden:
 
-1. `stockfish/stockfish-19-lite-single.js` + `.wasm`: la versión rápida. GitHub Actions la descarga de npm en cada publicación; **no está en el repositorio**.
+1. `stockfish/stockfish-19-lite-single.js` + `.wasm`: la versión rápida (1,8 MB), incluida en el repositorio con su licencia, para que la web y la app sin conexión la tengan siempre.
 2. Si no está o el navegador bloquea WebAssembly, la versión en JavaScript puro desde jsDelivr (o unpkg). Es más lenta, pero funciona en cualquier sitio.
 3. Si nada de eso carga, el motor propio (unos 1500 Elo como máximo).
 
@@ -81,12 +82,7 @@ python3 -m http.server 8000
 # abre http://localhost:8000
 ```
 
-Así usará Stockfish desde el CDN. Para tener también la versión rápida en local:
-
-```bash
-npm pack stockfish@19.0.1 && tar xzf stockfish-19.0.1.tgz
-mkdir -p stockfish && cp package/bin/stockfish-19-lite-single.* stockfish/
-```
+Usará la versión rápida de Stockfish que viene en la carpeta `stockfish/`. En `localhost` también se activa el modo sin conexión (service worker).
 
 ## Pruebas
 

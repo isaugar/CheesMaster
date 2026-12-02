@@ -167,6 +167,7 @@ body.noscroll{overflow:hidden}
 @media(min-width:1080px){.hd{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"logo title tabs pill" "status status status status";align-items:center;column-gap:22px}
  .hd .brand{display:contents}.hd .logo{grid-area:logo}.hd .brand>div{grid-area:title}.hd #hoyPill{grid-area:pill;margin-left:0}
  .hd #segMode{grid-area:tabs;justify-self:end;width:100%;max-width:520px;margin:0}.hd .status{grid-area:status;margin-top:12px}}
+.btn.danger{background:#d0453a;border-color:#d0453a;color:#fff}.tipbox.wipe{border:1px solid #d0453a}.linkb{background:none;border:0;padding:0;font:inherit;color:#d0453a;text-decoration:underline;cursor:pointer}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -1317,7 +1318,9 @@ function bkCard(){
   x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;
   if(bk.mode==='confirm'&&bk.pend)x+=`<div class="tipbox"><p class="ln">${escH(bkSummary(bk.pend))}</p><p class="ln"><b>Esto sustituirá todo tu progreso actual en este navegador.</b></p><div class="lact"><button class="btn pri" data-a="bkyes">Sí, restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;
   else if(bk.mode==='restore')x+=`<div class="bkr"><div class="lact"><button class="btn" data-a="bkpick">Elegir archivo</button></div><textarea id="bkIn" rows="3" spellcheck="false" placeholder="…o pega aquí el código">${escH(bk.text)}</textarea><div class="lact"><button class="btn pri" data-a="bkgo"${bk.busy?' disabled':''}>Restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div>${bk.err?`<p class="warn">${escH(bk.err)}</p>`:''}</div>`;
+  else if(bk.mode==='wipe')x+=`<div class="tipbox wipe"><p class="ln"><b>¿Borrar todo tu progreso en este navegador?</b></p><p class="ln">Se borrarán tu Elo estimado, tus partidas y análisis, tus errores, la racha y los objetivos, la Ruta, los desafíos, tu repertorio y los ajustes. No se puede deshacer.</p><p class="ln">Si quieres conservar una copia, descárgala antes con el botón de arriba.</p><div class="lact"><button class="btn danger" data-a="wipeyes">Sí, borrar todo</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;
   else x+=`<button class="chip" data-a="bkrest">Restaurar una copia</button>`;
+  if(bk.mode!=='wipe')x+=`<p class="note" style="margin-top:14px">Tu progreso se guarda solo en este dispositivo, dentro del navegador: no se envía a ningún sitio. <button class="linkb" data-a="wipe">Borrar todo mi progreso</button></p>`;
   return x+`</article>`}
 async function bkLoad(t){bk.busy=true;bk.err='';render();try{bk.pend=await bkParse(t);bk.mode='confirm'}catch(e){bk.err=typeof e==='string'?e:'No se ha podido leer la copia.';bk.mode='restore'}bk.busy=false;render()}
 
@@ -1827,6 +1830,8 @@ document.addEventListener('click',e=>{
   if(a==='bkpick'){$('bkFile').value='';$('bkFile').click();return}
   if(a==='bkgo'){bkLoad(bk.text);return}
   if(a==='bkyes'&&bk.pend){bkRestore(bk.pend);return}
+  if(a==='wipe'){bk={mode:'wipe',text:'',err:'',pend:null,busy:false};render();return}
+  if(a==='wipeyes'){for(const k of bkKeys())localStorage.removeItem(k);bkDone=true;location.reload();return}
   if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
   if(a==='rot'){duoRot=!duoRot;store.set('duoRot',duoRot);render();return}
   if(a==='hoy'){hoyShow(false);hoyGo(t.dataset.k);return}

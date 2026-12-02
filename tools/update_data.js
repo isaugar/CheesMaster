@@ -38,6 +38,8 @@ s = s.replace(/\/\*RUTA\*\/[\s\S]*?\/\*FINRUTA\*\//, '/*RUTA*/' + JSON.stringify
 s = s.replace(/\/\*PUZ\*\/[\s\S]*?\/\*FINPUZ\*\//, '/*PUZ*/' + JSON.stringify(arr) + '/*FINPUZ*/');
 // escuela de finales (posiciones ya comprobadas por build_finales.js)
 const FINJ = path.join(__dirname, 'finales.json');
+const GMJ = path.join(__dirname, 'maestros.json');
+if (fs.existsSync(GMJ)) s = s.replace(/\/\*GM\*\/[\s\S]*?\/\*FINGM\*\//, () => '/*GM*/' + JSON.stringify(JSON.parse(fs.readFileSync(GMJ, 'utf8'))) + '/*FINGM*/');
 if (fs.existsSync(FINJ)) s = s.replace(/\/\*FIN\*\/[\s\S]*?\/\*FINFIN\*\//, () => '/*FIN*/' + JSON.stringify(JSON.parse(fs.readFileSync(FINJ, 'utf8'))) + '/*FINFIN*/');
 fs.writeFileSync(HTML, s);
 const th = {}; for (const p of puz) for (const t of p.th) th[t] = (th[t] || 0) + 1;

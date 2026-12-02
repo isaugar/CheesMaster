@@ -121,4 +121,17 @@ check('las posiciones de la escuela de finales son legales', () => {
     }
   }
 });
+check('las partidas de «Adivina la jugada» son legales', () => {
+  const GM = JSON.parse(html.match(/\/\*GM\*\/([\s\S]*?)\/\*FINGM\*\//)[1]);
+  assert.ok(GM.length >= 10);
+  for (const g of GM) {
+    fen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    const keys = Object.keys(g.an).map(Number);
+    assert.ok(keys.length >= 5, g.id + ': pocas jugadas para adivinar');
+    g.mv.forEach((u, p) => {
+      if (g.an[p]) { assert.strictEqual(T, g.side, g.id + ': la jugada ' + p + ' no es del maestro'); assert.ok(g.an[p][0].length >= 1); }
+      play(u);
+    });
+  }
+});
 console.log(`\n${ok} pruebas superadas`);

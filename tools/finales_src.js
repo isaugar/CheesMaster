@@ -38,7 +38,7 @@ module.exports = [
  fens:['8/8/3k4/8/8/3K4/3P4/8 b - - 0 1','4k3/8/8/4P3/4K3/8/8/8 b - - 0 1','8/8/2k5/8/2PK4/8/8/8 b - - 0 1','8/5k2/8/5P2/5K2/8/8/8 b - - 0 1','3k4/8/3K4/3P4/8/8/8/8 b - - 0 1']},
 {id:'lucena', t:'Torres: la posición de Lucena', lvl:'Avanzado', goal:'corona', max:30,
  obj:'Corona el peón y no lo pierdas.',
- tech:['Tu rey está atrapado delante del peón. Primero corta al rey rival con tu torre, lejos de la columna del peón.',
+ tech:['Tu rey está atrapado delante del peón. Primero aleja al rey rival con un jaque de torre por la columna, para que no pueda acercarse al peón.',
        'Lleva la torre a la cuarta fila: es la clave para «construir el puente».',
        'Sal con el rey; cuando la torre rival dé jaques, tu torre se interpone y para los jaques.',
        'Con los jaques parados, el peón corona.'],

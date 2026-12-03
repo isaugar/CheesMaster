@@ -118,7 +118,7 @@ module.exports = [
   intro: 'Cuando ya no regalas piezas, las partidas se ganan con planes: qué estructura de peones te conviene, dónde colocar cada pieza y qué debilidades del rival atacar.',
   temas: [
   { id: 'estructuras', t: 'Estructuras de peones: aislados, doblados y pasados', tipo: 'ej', tema: 'final',
-    intro: 'Peón aislado: no tiene peones propios al lado y nadie puede defenderlo con un peón; a cambio, controla casillas centrales. Peones doblados: dos en la misma columna, se estorban. Peón pasado: no tiene peones rivales delante ni a los lados; en el final vale oro. A veces se puede crear uno con una rotura.',
+    intro: 'Peón aislado: no tiene peones propios en las columnas de al lado, así que ningún peón puede defenderlo; a cambio, si está en el centro, controla casillas importantes. Peones doblados: dos en la misma columna, se estorban. Peón pasado: ningún peón rival puede frenarlo, ni en su columna ni en las de al lado; en el final vale oro. A veces se puede crear uno con una rotura.',
     ej: [
       { fen: '8/ppp5/8/PPP5/8/5k2/8/7K w - - 0 1', q: 'Tres peones contra tres y el rey negro lejos. ¿Puedes crear un peón pasado que corone?', exp: 'La rotura b6: si axb6, c6 y luego a6; si cxb6, a6 y luego c6. Siempre corona uno de tus peones.' },
     ], end: 'Valora los peones antes de cambiar piezas: un peón pasado o una mayoría sana pueden decidir el final.' },
@@ -129,10 +129,10 @@ module.exports = [
   { id: 'columnas', t: 'Columnas abiertas y torres en séptima', tipo: 'lecciones', les: ['Gambito de Dama: el ataque de minorías'],
     intro: 'Las torres quieren columnas abiertas, sin peones. Desde ahí suelen llegar a la séptima fila, donde atacan los peones rivales y encierran al rey.' },
   { id: 'lucena', t: 'Finales de torres: la posición de Lucena', tipo: 'practica', goal: 'corona', fen: '1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1', max: 30,
-    intro: 'Rey y peón en séptima contra torre: es la posición ganadora más importante. Primero corta al rey rival con jaques; luego «construye el puente»: lleva tu torre a la cuarta fila para tapar los jaques laterales. Gana contra la máquina coronando el peón.',
+    intro: 'Rey y peón en séptima contra torre: es la posición ganadora más importante. Primero aleja al rey rival con un jaque de torre; luego «construye el puente»: lleva tu torre a la cuarta fila para tapar los jaques laterales. Gana contra la máquina coronando el peón.',
     end: 'El puente de Lucena: con la torre en la cuarta fila, tu rey sale del rincón sin que lo molesten los jaques.' },
   { id: 'philidor', t: 'Finales de torres: la defensa de Philidor', tipo: 'practica', goal: 'tablas', fen: '4k3/8/r7/4PK2/8/8/8/7R b - - 0 1', max: 25,
-    intro: 'Defiendes con negras. Mantén la torre en tu sexta fila para que el rey blanco no avance. Cuando el peón llegue a la sexta, baja la torre a tu primera fila y da jaques desde atrás. Aguanta 25 jugadas.',
+    intro: 'Defiendes con negras. Mantén la torre en la sexta fila (tu tercera fila) para que el rey blanco no avance. Cuando el peón llegue a la sexta, baja la torre al fondo, a la primera fila, y da jaques al rey desde atrás. Aguanta 25 jugadas.',
     end: '¡Tablas! La defensa de Philidor salva muchísimos finales de torre y peón contra torre.' },
   ],
   examen: { min: 7, de: 10, rango: [1300, 1900], temas: null, elo: 1700 } },
@@ -142,7 +142,7 @@ module.exports = [
   { id: 'profi', t: 'Profilaxis: piensa en lo que quiere el rival', tipo: 'ej',
     intro: 'Antes de cada jugada, pregúntate: ¿qué haría el rival si fuera su turno? La profilaxis consiste en impedir su mejor idea antes de que la juegue, aunque eso retrase la tuya.',
     ej: [
-      { fen: '3r2k1/5ppp/8/n7/8/2Q5/5PPP/6K1 w - - 0 1', q: 'El caballo negro está sin defensa. ¿Te lo comes ya?', exp: 'Si comes el caballo, Td1 es mate: tu rey no tiene casillas de escape. Primero abre una salida al rey; el caballo seguirá ahí.', umbral: 300 },
+      { fen: '3r2k1/5ppp/8/n7/8/2Q5/5PPP/6K1 w - - 0 1', q: 'El caballo negro está sin defensa. ¿Te lo comes ya?', exp: 'Si comes el caballo, Td1+ termina en mate: tu rey no tiene casillas de escape. Primero abre una salida al rey; el caballo seguirá ahí.', umbral: 300 },
       { fen: 'r3k2r/ppp2ppp/8/8/1n6/8/PPP2PPP/R3KB1R w KQkq - 0 1', q: 'Las negras amenazan algo muy fuerte. ¿Qué es y cómo lo evitas?', exp: 'Las negras amenazan Cxc2+, con horquilla al rey y a la torre. El enroque largo pone a salvo al rey y defiende c2; Ad3 o Rd2 también lo evitan.', alt: ['f1d3', 'e1d2'], tablas: 1 },
     ], end: 'La profilaxis es la marca de los jugadores fuertes: impedir el plan del rival vale tanto como ejecutar el tuyo.' },
   { id: 'espacio', t: 'La ventaja de espacio', tipo: 'lecciones', les: ['Caro-Kann del avance: ganar espacio', 'India de Rey: espacio contra contraataque'],

@@ -42,6 +42,9 @@ s = s.replace(/\/\*PUZ\*\/[\s\S]*?\/\*FINPUZ\*\//, '/*PUZ*/' + JSON.stringify(ar
 const FINJ = path.join(__dirname, 'finales.json');
 const GMJ = path.join(__dirname, 'maestros.json');
 if (fs.existsSync(GMJ)) s = s.replace(/\/\*GM\*\/[\s\S]*?\/\*FINGM\*\//, () => '/*GM*/' + JSON.stringify(JSON.parse(fs.readFileSync(GMJ, 'utf8'))) + '/*FINGM*/');
+// «Adivina la valoración» (posiciones valoradas por build_valor.js)
+const VALJ = path.join(__dirname, 'valor.json');
+if (fs.existsSync(VALJ)) s = s.replace(/\/\*VAL\*\/[\s\S]*?\/\*FINVAL\*\//, () => '/*VAL*/' + JSON.stringify(JSON.parse(fs.readFileSync(VALJ, 'utf8'))) + '/*FINVAL*/');
 if (fs.existsSync(FINJ)) s = s.replace(/\/\*FIN\*\/[\s\S]*?\/\*FINFIN\*\//, () => '/*FIN*/' + JSON.stringify(JSON.parse(fs.readFileSync(FINJ, 'utf8'))) + '/*FINFIN*/');
 fs.writeFileSync(HTML, s);
 const th = {}; for (const p of puz) for (const t of p.th) th[t] = (th[t] || 0) + 1;

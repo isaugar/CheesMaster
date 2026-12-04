@@ -134,4 +134,26 @@ check('las partidas de «Adivina la jugada» son legales', () => {
     });
   }
 });
+// Variantes: Chess960 (comparado con el perft de Stockfish en modo 960), rey de la colina y tres jaques
+function fen960(f) { fen(f); parseCS(f.split(' ')[2]); CK = [0, 0]; }
+check('perft de Chess960 (enroques con la torre en cualquier columna)', () => {
+  const P = [['bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 2 9', [21, 528, 12189]],
+    ['2nnrbkr/p1qppppp/8/1ppb4/6PP/3PP3/PPP2P2/BQNNRBKR w HEhe - 1 9', [21, 807, 18002]],
+    ['qnbnr1kr/ppp1b1pp/4p3/3p1p2/8/2NPP3/PPP1BPPP/QNB1R1KR w HEhe - 1 9', [29, 899, 26578]],
+    ['rbbkqrnn/pppppppp/8/8/8/8/PPPPPPPP/RBBKQRNN w FAfa - 0 1', [19, 361, 7710]]];
+  for (const [f, n] of P) { fen960(f); assert.strictEqual(VR, 1); assert.deepStrictEqual([1, 2, 3].map(perft), n, f); }
+  // con el rey en f1 y la torre en g1, el enroque corto los intercambia (rey a g1, torre a f1) y se deshace bien
+  fen960('nrbbqkrn/pppppppp/8/8/8/8/PPPPPPPP/NRBBQKRN w GBgb - 0 1');
+  const o = legal().find(m => m.rf != null && m.fl === 3); assert.ok(o, 'enroque corto posible');
+  const before = B.join(','); make(o); assert.strictEqual(B[62], 'K'); assert.strictEqual(B[61], 'R'); assert.strictEqual(CS & 3, 0); unmake(o); assert.strictEqual(B.join(','), before);
+  VR = 0; CRS = [63, 56, 7, 0];
+});
+check('rey de la colina y tres jaques: fin de partida para el motor', () => {
+  fen('8/8/8/8/8/4K3/8/k7 w - - 0 1'); VR = 2;
+  const r = root(4, 2000, 0); assert.ok(r && r.s > MATE - 1000, 'el rey blanco sube a la colina'); assert.ok([35, 36, 28, 27].includes(r.t) || r.s > MATE - 1000);
+  fen('4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'); VR = 3; CK = [2, 0];
+  const m = legal().find(x => sq(x.f) === 'd2' && sq(x.t) === 'd8'); make(m); assert.strictEqual(CK[0], 3); assert.ok(varLost()); unmake(m); assert.strictEqual(CK[0], 2);
+  const r2 = root(3, 2000, 0); assert.ok(r2.s > MATE - 1000, 'el motor ve el tercer jaque');
+  VR = 0; CK = [0, 0];
+});
 console.log(`\n${ok} pruebas superadas`);

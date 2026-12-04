@@ -20,7 +20,7 @@
    PICTURE: the playable board itself, framed in wood, with a blue hint arrow
    COLOUR and TYPE: maple and walnut squares, warm stone ground, one sharp blue accent; Archivo + Inter
    LAYOUT: title, eval bar, board, actions; side panel with level, colour and move list */
-:root{color-scheme:light dark;--bg:#ebe4d8;--bg:light-dark(#ebe4d8,#1a1815);--ink:#1f1b16;--ink:light-dark(#1f1b16,#f1ebe2);--mut:#6b6157;--mut:light-dark(#6b6157,#a99e90);--card:#faf7f2;--card:light-dark(#faf7f2,#25221e);--line:#d9cfc1;--line:light-dark(#d9cfc1,#3a352f);--lt:#efd9b4;--dk:#a8774f;--acc:#2f6fed;--acc2:light-dark(#2f6fed,#5d92ff)}
+:root{color-scheme:light dark;--bg:#ebe4d8;--bg:light-dark(#ebe4d8,#1a1815);--ink:#1f1b16;--ink:light-dark(#1f1b16,#f1ebe2);--mut:#6b6157;--mut:light-dark(#6b6157,#a99e90);--card:#faf7f2;--card:light-dark(#faf7f2,#25221e);--line:#d9cfc1;--line:light-dark(#d9cfc1,#3a352f);--lt:#efd9b4;--dk:#a8774f;--acc:#2f6fed;--acc2:light-dark(#2159c9,#5d92ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -105,7 +105,7 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .okm{font:800 20px Archivo,Inter,sans-serif;margin:0}.okm .up{color:var(--acc2)}.okm .down{color:#d0453a}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.stats div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font:800 20px Archivo,Inter,sans-serif}.stats span{font-size:12px;color:var(--mut)}
 .wide{width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip small{opacity:.75;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip small{opacity:.75;font-weight:400}.chip.on small{opacity:1}
 .hist{display:flex;flex-wrap:wrap;gap:6px}.hist span{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;background:var(--bg)}.hist .y{color:var(--acc2)}.hist .n{color:#d0453a}
 .prow2{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.prow2 b{white-space:nowrap}
 .llist.sm{margin:4px 0 0}.sub{font-size:14px;color:var(--mut);margin:0}
@@ -167,7 +167,7 @@ body.noscroll{overflow:hidden}
 @media(min-width:1080px){.hd{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"logo title tabs pill" "status status status status";align-items:center;column-gap:22px}
  .hd .brand{display:contents}.hd .logo{grid-area:logo}.hd .brand>div{grid-area:title}.hd #hoyPill{grid-area:pill;margin-left:0}
  .hd #segMode{grid-area:tabs;justify-self:end;width:100%;max-width:520px;margin:0}.hd .status{grid-area:status;margin-top:12px}}
-.btn.danger{background:#d0453a;border-color:#d0453a;color:#fff}.tipbox.wipe{border:1px solid #d0453a}.linkb{background:none;border:0;padding:0;font:inherit;color:#d0453a;text-decoration:underline;cursor:pointer}
+.btn.danger{background:#d0453a;border-color:#d0453a;color:#fff}.tipbox.wipe{border:1px solid #d0453a}.linkb{background:none;border:0;padding:0;font:inherit;color:var(--acc2);text-decoration:underline;cursor:pointer}.linkb[data-a="wipe"]{color:#b8372d;color:light-dark(#b8372d,#ff8a80)}
 .elo0 .tick{width:auto;min-width:46px;padding:0 6px;border-radius:14px;font-weight:700}.eloch{margin:12px 0 4px}.eloch svg{width:100%;height:70px;display:block}.elochl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
 .elorow{display:flex;gap:8px;margin:10px 0}.elorow input{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
 .elod{display:block;font-size:14px;margin:2px 0 6px}.elod .down,#eloNote .down,.elochl .down{color:#d0453a}.elod .up,#eloNote .up,.elochl .up{color:var(--acc2)}
@@ -176,7 +176,7 @@ body.noscroll{overflow:hidden}
 #segRuta{margin-bottom:0}
 .gmrec{margin-left:auto;flex:none;font:700 15px Inter,sans-serif;color:var(--acc2)}[data-gm] .tt{flex:1 1 auto}.gmp{color:var(--acc2)}
 .impbox{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px}.impbox input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}.impbox textarea{box-sizing:border-box;width:100%;min-height:120px;margin:4px 0 10px;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.impbox .note{margin:10px 0 0}.okt{color:var(--acc2);font-weight:600}
-.lo-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lo-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--bg);filter:grayscale(1);opacity:.45}.lo-it.on .lo-ic{filter:none;opacity:1;background:color-mix(in srgb,var(--acc2) 14%,var(--bg))}.lo-tx{display:grid;gap:2px;flex:1;min-width:0}.lo-tx small{font-size:13px;color:var(--mut)}.lo-tx .lo-ok{color:var(--acc2);font-weight:600}.lo-bar{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:4px 0 0}.lo-bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.lo-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lo-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--bg);filter:grayscale(1);opacity:.72}.lo-it.on .lo-ic{filter:none;opacity:1;background:color-mix(in srgb,var(--acc2) 14%,var(--bg))}.lo-tx{display:grid;gap:2px;flex:1;min-width:0}.lo-tx small{font-size:13px;color:var(--mut)}.lo-tx .lo-ok{color:var(--acc2);font-weight:600}.lo-bar{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:4px 0 0}.lo-bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 2px}.kpi{background:var(--bg);border-radius:12px;padding:10px;min-width:0}.kpi span{display:block;font-size:12px;color:var(--mut)}.kpi b{display:block;font:600 24px/1.15 Inter,sans-serif;margin:3px 0 2px}.kpi small{display:block;font-size:12px;color:var(--mut)}.kpi svg{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
 .st-h{margin-top:18px}.strow{display:grid;gap:5px;margin:10px 0}.strow-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.strow-t span{min-width:0}.strow-t span small{color:var(--mut);font-size:13px}.strow-t b{font-variant-numeric:tabular-nums;white-space:nowrap}.strow>small{font-size:13px;color:var(--mut)}
 .sgbar{display:flex;gap:2px;height:8px}.sgbar i{display:block;height:100%;border-radius:4px;min-width:4px}.sg-w{background:#2f6fed;background:light-dark(#2f6fed,#5d92ff)}.sg-d{background:#b3a99b;background:light-dark(#b3a99b,#6b6258)}.sg-l{background:#e0483f;background:light-dark(#e0483f,#eb6263)}
@@ -267,7 +267,7 @@ body.noscroll{overflow:hidden}
 .simg i{position:relative;aspect-ratio:1;background:var(--lt)}.simg i.d{background:var(--dk)}
 .simg .pc{position:absolute;inset:0;width:100%;height:100%;filter:none}
 .simt{display:flex;align-items:center;gap:4px;font-size:12px;min-width:0;white-space:nowrap;overflow:hidden}
-.sims{font-size:12px;font-weight:700;color:var(--mut)}.simb.st-you .sims{color:#2f9e44}.simb.r-w .sims{color:#2f9e44}.simb.r-l .sims{color:#d0453a}
+.sims{font-size:12px;font-weight:700;color:var(--mut)}.simb.st-you .sims{color:#1e7a32;color:light-dark(#1e7a32,#4cc764)}.simb.r-w .sims{color:#1e7a32;color:light-dark(#1e7a32,#4cc764)}.simb.r-l .sims{color:#b8372d;color:light-dark(#b8372d,#ff8a80)}
 .siml{padding-left:18px}.siml li{margin:6px 0}
 /* Con ventaja */
 .olist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 10px}
@@ -370,7 +370,7 @@ body.wrapon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(prefers-reduced-motion:reduce){.evalbar i{transition:none}}
 @media(max-width:420px){.actions{grid-template-columns:1fr 1fr}.actions .pri{grid-column:1/-1}}
-@supports not (color:light-dark(#000,#fff)){:root{--bg:#ebe4d8;--ink:#1f1b16;--mut:#6b6157;--card:#faf7f2;--line:#d9cfc1;--acc2:#2f6fed}@media (prefers-color-scheme:dark){:root{--bg:#1a1815;--ink:#f1ebe2;--mut:#a99e90;--card:#25221e;--line:#3a352f;--acc2:#5d92ff}}}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#ebe4d8;--ink:#1f1b16;--mut:#6b6157;--card:#faf7f2;--line:#d9cfc1;--acc2:#2159c9}@media (prefers-color-scheme:dark){:root{--bg:#1a1815;--ink:#f1ebe2;--mut:#a99e90;--card:#25221e;--line:#3a352f;--acc2:#5d92ff}}}
 </style>
 </head>
 <body>
@@ -389,7 +389,7 @@ body.wrapon{overflow:hidden}
     <p id="status" class="status">Te toca mover.</p>
     <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button><button data-m="coach">Entrenador</button></div>
   </header>
-  <section class="play">
+  <section class="play" role="main">
     <div id="rmap" class="rmap" hidden></div>
     <div id="coach" class="rmap" hidden></div>
     <div id="boardWrap" class="bw">
@@ -1260,9 +1260,9 @@ function leagueCard(){
     <div class="rsel">${rivAv(S,'rav-l')}<div><h3>${S.n} <small>${S.elo} Elo</small></h3><span class="rtag">${S.tag}</span></div>
     <p class="rq">«${S.s.hi[0]}»</p><p class="rd">${S.d}</p>${x.w+x.d+x.l?`<p class="rd">Contra ${S.n}: ${pl2(x.w,'victoria','victorias')}, ${pl2(x.d,'empate','empates')} y ${pl2(x.l,'derrota','derrotas')}.</p>`:''}</div>
     <button class="btn pri wide" data-a="rivgo">Jugar contra ${S.n}</button>
-    <div class="rlist" role="list">`;
+    <div class="rlist">`;
   RIV.forEach((R,k)=>{const op=rivOpen(k),r=rivRec(R),mk=r.c?'★':r.w?'✓':'';
-    h+=`<button role="listitem" data-a="rivsel" data-id="${R.id}" class="${R===S?'on':''}"${op?'':' disabled'} aria-label="${R.n}, ${R.elo} Elo${op?'':', bloqueado'}${r.c?', vencido sin ayudas':r.w?', vencido':''}">${rivAv(R,'')}${mk?`<span class="rmk">${mk}</span>`:''}${op?'':'<svg class="rlk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg>'}<span>${R.n}</span><small>${R.elo}</small></button>`});
+    h+=`<button data-a="rivsel" data-id="${R.id}" class="${R===S?'on':''}"${op?'':' disabled'} aria-label="${R.n} ${R.elo} Elo${op?'':', bloqueado'}${r.c?', vencido sin ayudas':r.w?', vencido':''}">${rivAv(R,'')}${mk?`<span class="rmk">${mk}</span>`:''}${op?'':'<svg class="rlk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg>'}<span>${R.n}</span><small>${R.elo}</small></button>`});
   h+=`</div><p class="note" style="margin:0 0 14px">Gana a un rival para desbloquear el siguiente. ✓ vencido · ★ vencido sin pistas ni deshacer. Los rivales hasta tu Elo están abiertos desde el principio.</p>`;
   return h}
 const isDuo=()=>!act&&!!(game&&game.duo);
@@ -2309,12 +2309,12 @@ const ANA_MS=[300,1200,3500];
 let anaEng=store.get('anaEng',true);
 // posición de partida de lo que hay en el tablero (deshaciendo todas las jugadas)
 const fen0=()=>withSaved(()=>{while(moves.length){const m=moves.pop();keys.pop();unmake(m)}return toFen()});
-function startAna(fen,line,cur,side){
+function startAna(fen,line,cur,side,tree){
   if(tab==='play'&&!act)saveCur();
   cancel();clk=null;tab='play';setHash('analisis');
   const f=fen&&fen.split(' ')[0]!==START_FEN.split(' ')[0]?fen:null,p=(f||START_FEN).split(' ');
   act={type:'ana',fen:f,line:(line||[]).slice(),cur:0,lines:null,d:0,n0:+p[5]||1,t0:p[1]==='b'?'b':'w',setup:false,err:'',tree:{u:null,ch:[],sh:[]},path:[],draw:false,col:0};
-  {let n=act.tree;for(const u of act.line){const c={u,ch:[],sh:[]};n.ch.push(c);n=c}}anaSync();
+  if(tree)act.tree=tree;else{let n=act.tree;for(const u of act.line){const c={u,ch:[],sh:[]};n.ch.push(c);n=c}}anaSync();
   pc=side==='b'?'b':'w';anaGo(cur==null?act.line.length:cur)}
 // árbol de variantes: cada nodo es {u: jugada, ch: hijos, sh: dibujos}; el primer hijo es la continuación principal.
 // act.path dice qué hijo se toma en cada paso; act.line es la línea que se ve (el camino y, después, siempre el primer hijo).
@@ -2377,13 +2377,29 @@ function anaNum(p){const q=p+(act.t0==='b'?1:0);return{w:q%2===0,n:act.n0+Math.f
 function anaPv(pv,max){return withSaved(()=>{const out=[];let p=act.cur;
   for(const u of pv.slice(0,max)){const m=uciMove(u);if(!m)break;const s=san(m,legal()),N=anaNum(p);out.push(N.w?`${N.n}. ${s}`:out.length?s:`${N.n}… ${s}`);make(m);p++}
   return out.join(' ')})}
+// lee un PGN con variantes entre paréntesis y lo convierte en el árbol del tablero de análisis
+function pgnTree(mt){
+  const toks=mt.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ').replace(/\$\d+/g,' ').replace(/[()]/g,c=>' '+c+' ').replace(/\d+\.(\.\.)?/g,' ').replace(/…/g,' ')
+    .split(/\s+/).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(t));
+  const root={u:null,ch:[],sh:[]};let i=0,n=0,bad=null;
+  const seq=node=>{const made=[];let prev=null;
+    while(i<toks.length){const t=toks[i++];
+      if(t===')')break;
+      if(t==='('){if(!prev){let d=1;while(i<toks.length&&d){const x=toks[i++];if(x==='(')d++;else if(x===')')d--}continue}
+        unmake(prev.m);const ok=seq(prev.par);make(prev.m);if(!ok)return false;continue}
+      const m=sanFind(t);if(!m){bad=[n,t];return false}
+      const u=uci(m);let c=node.ch.find(x=>x.u===u);if(!c){c={u,ch:[],sh:[]};node.ch.push(c)}
+      prev={par:node,m};make(m);made.push(m);node=c;n++}
+    for(let k=made.length-1;k>=0;k--)unmake(made[k]);return true};
+  const ok=seq(root);return ok?{tree:root}:{bad}}
 function anaLoad(txt){
   const t=String(txt||'').trim();if(!t){act.err='Pega un FEN o un PGN.';render();return}
   if(/^[1-8kqrbnpKQRBNP/]+ [wb]( |$)/.test(t)){const e=fenError(t,1);if(e){act.err=e;render();return}return startAna(t,[],0,t.split(' ')[1])}
   const P=pgnSplit(t)[0];if(!P){act.err='No entiendo ese texto: pega un FEN o un PGN.';render();return}
-  const st=P.h.FEN||null,toks=pgnToks(P.mt);let bad=null;const line=withSaved(()=>{try{setPos(st||START_FEN)}catch(e){return null}const o=[];for(const k of toks){const m=sanFind(k);if(!m){bad=[o.length,k];return null}o.push(uci(m));make(m)}return o});
-  if(!line){act.err=!bad||bad[0]===0?'No entiendo ese texto: pega un FEN o un PGN.':`Hasta la jugada ${bad[0]} todo bien, pero «${bad[1]}» no es una jugada legal ahí.`;render();return}
-  startAna(st,line,line.length,'w')}
+  const st=P.h.FEN||null;let bad=null;const R=withSaved(()=>{try{setPos(st||START_FEN)}catch(e){return null}return pgnTree(P.mt)});
+  if(!R||!R.tree){bad=R&&R.bad;act.err=!bad||bad[0]===0?'No entiendo ese texto: pega un FEN o un PGN.':`Hasta la jugada ${bad[0]} todo bien, pero «${bad[1]}» no es una jugada legal ahí.`;render();return}
+  const line=[];for(let n=R.tree;n.ch.length;){n=n.ch[0];line.push(n.u)}
+  startAna(st,line,line.length,'w',R.tree)}
 function anaPanel(){
   const sideTxt=over?(over.indexOf('mate')>=0?`Jaque mate: ganan las ${colN(T==='w'?'b':'w')}.`:over):`Juegan las ${colN(T)}.`;
   let x=`<button class="back" data-a="anaback">← Volver a jugar</button><h2>Tablero de análisis</h2><p class="sub">Mueve las piezas de los dos bandos; Stockfish te dice cómo está la posición y sus mejores jugadas. Si vuelves atrás y juegas otra cosa, se guarda como variante.</p>`;
@@ -2782,7 +2798,8 @@ function wrapCard(){const tot=coach.w+coach.d+coach.l;if(tot<3&&pst.n<10)return'
 // ---------- copia de seguridad ----------
 let bk={mode:null,text:'',err:'',pend:null,busy:false},bkDone=false;
 const bkKeys=()=>{const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(cm-|ajedrez-)/.test(k))ks.push(k)}}catch(e){}return ks};
-function bkData(light){const d={};for(const k of bkKeys()){let v=localStorage.getItem(k);
+// en la versión corta (código y enlace) no van los clones ni las partidas añadidas al explorador: pesan mucho y se vuelven a traer en un momento
+function bkData(light){const d={};for(const k of bkKeys()){if(light&&(k==='cm-clones'||k==='cm-expG'))continue;let v=localStorage.getItem(k);
   if(light&&k==='cm-games'){try{v=JSON.stringify(JSON.parse(v).map(g=>{const x=Object.assign({},g);delete x.an;return x}))}catch(e){}}d[k]=v}
   return{app:'cheesmaster',v:1,date:new Date().toISOString(),data:d}}
 const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -2852,6 +2869,7 @@ function trfCard(){
   if(trf.qr)x+=`<button class="qrbox" data-a="trfbig" aria-label="Ampliar el código QR">${trf.qr}</button><p class="note">Escanéalo con la cámara del otro dispositivo (tócalo para verlo más grande).${trf.ess?' El QR lleva lo esencial, sin la lista de partidas ni el historial de desafíos; para pasarlo todo, usa el enlace.':''}</p>`;
   else x+=`<p class="note">Tu progreso no cabe en un código QR: envíate el enlace.</p>`;
   x+=`<div class="lact">${navigator.share?btn('trfshare','Compartir enlace',1):''}${btn('trfcopy','Copiar enlace',!navigator.share)}</div>`;
+  if(clones.length||expG.length)x+=`<p class="note">Los clones y las partidas añadidas al explorador no van en el enlace: en el otro dispositivo se vuelven a traer en un momento.</p>`;
   x+=`<p class="note">En el otro dispositivo, abre el enlace: te enseñará lo que trae y te preguntará antes de sustituir su progreso. Tus datos van dentro del propio enlace, así que no lo compartas con otras personas. En iPhone, si tienes Cheesmaster en la pantalla de inicio, abre la app y pega el enlace en «Restaurar», en la copia de seguridad.</p>`;
   if(trf.big)x+=`<div class="qrbig" data-a="trfbig" role="dialog" aria-label="Código QR ampliado">${trf.qr}<p>Toca para cerrar</p></div>`;
   return x+'</article>'}
@@ -2869,10 +2887,10 @@ function trfShow(){
 
 function bkCard(){
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null;
-  let x=`<article class="card"><h2>Copia de seguridad</h2><p class="sub">Tu progreso (Elo, racha, partidas, errores y Ruta) solo está guardado en este navegador: si borras sus datos o cambias de móvil, se pierde.</p>`;
+  let x=`<article class="card"><h2>Copia de seguridad</h2><p class="sub">Tu progreso (Elo, racha, partidas, errores, Ruta, rivales…) solo está guardado en este navegador: si borras sus datos o cambias de móvil, se pierde.</p>`;
   if(days==null&&games.length>=3||days>30)x+=`<p class="warn">${days==null?'Aún no has guardado ninguna copia.':`Tu última copia es de hace ${days} días.`}</p>`;
   x+=`<div class="lact"><button class="btn pri" data-a="bkfile">Descargar copia</button><button class="btn" data-a="bkcode">Copiar código</button></div>`;
-  x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;
+  x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas${clones.length||expG.length?', los clones ni las partidas añadidas al explorador':''}, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;
   if(bk.mode==='confirm'&&bk.pend)x+=`<div class="tipbox"><p class="ln">${escH(bkSummary(bk.pend))}</p><p class="ln"><b>Esto sustituirá todo tu progreso actual en este navegador.</b></p><div class="lact"><button class="btn pri" data-a="bkyes">Sí, restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;
   else if(bk.mode==='restore')x+=`<div class="bkr"><div class="lact"><button class="btn" data-a="bkpick">Elegir archivo</button></div><textarea id="bkIn" rows="3" spellcheck="false" placeholder="…o pega aquí el código o el enlace">${escH(bk.text)}</textarea><div class="lact"><button class="btn pri" data-a="bkgo"${bk.busy?' disabled':''}>Restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div>${bk.err?`<p class="warn">${escH(bk.err)}</p>`:''}</div>`;
   else if(bk.mode==='wipe')x+=`<div class="tipbox wipe"><p class="ln"><b>¿Borrar todo tu progreso en este navegador?</b></p><p class="ln">Se borrarán tu Elo estimado, tus partidas y análisis, tus errores, la racha y los objetivos, la Ruta, los desafíos, tu repertorio y los ajustes. No se puede deshacer.</p><p class="ln">Si quieres conservar una copia, descárgala antes con el botón de arriba.</p><div class="lact"><button class="btn danger" data-a="wipeyes">Sí, borrar todo</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;

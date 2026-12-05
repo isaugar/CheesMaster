@@ -175,6 +175,9 @@ module.exports = [
     intro: 'Peón aislado: no tiene peones propios en las columnas de al lado, así que ningún peón puede defenderlo; a cambio, si está en el centro, controla casillas importantes. Peones doblados: dos en la misma columna, se estorban. Peón pasado: ningún peón rival puede frenarlo, ni en su columna ni en las de al lado; en el final vale oro. A veces se puede crear uno con una rotura.',
     ej: [
       { fen: '8/ppp5/8/PPP5/8/5k2/8/7K w - - 0 1', q: 'Tres peones contra tres y el rey negro lejos. ¿Puedes crear un peón pasado que corone?', exp: 'La rotura b6: si axb6, c6 y luego a6; si cxb6, a6 y luego c6. Siempre corona uno de tus peones.' },
+      { fen: '8/8/5k2/3P4/4K3/8/8/8 b - - 0 1', q: 'Juegas con negras. El peón blanco de d5 está pasado. ¿Cómo lo frenas?', exp: 'Pon tu rey delante del peón: Re7 o Rf7, camino de d7 y d8. Con tu rey bloqueando la casilla de delante son tablas; si te alejas, corona.', tablas: 1 },
+      { fen: '8/8/3k4/p2P4/2P5/8/8/4K3 w - - 0 1', q: 'Tienes un peón pasado protegido en d5. ¿Cuál es el plan?', exp: 'Lleva el rey al flanco de dama (Rd2, Re2 o Rd1) a por el peón de a5. El rey negro no puede ir a defenderlo: si se aleja, tu peón de d5 corona. No empujes c5: perderías la protección y serían tablas.' },
+      { fen: '8/8/8/4k3/8/3p4/8/4K3 w - - 0 1', q: 'El peón negro de d3 está pasado y su rey viene a ayudarlo. ¿Dónde pones tu rey?', exp: 'Delante del peón: Rd2 o Rd1. Mientras tu rey tape la casilla por la que tiene que pasar, no puede coronar y son tablas. Si te apartas, el rey negro lo escolta hasta el final.', tablas: 1 },
     ], end: 'Valora los peones antes de cambiar piezas: un peón pasado o una mayoría sana pueden decidir el final.' },
   { id: 'casillas', t: 'Casillas débiles y puestos avanzados', tipo: 'lecciones', les: ['Sveshnikov: la casilla débil d5'],
     intro: 'Una casilla débil es la que ningún peón puede defender. Si una pieza tuya se instala allí (un puesto avanzado), no habrá forma de echarla con un peón.' },
@@ -198,6 +201,8 @@ module.exports = [
     ej: [
       { fen: '3r2k1/5ppp/8/n7/8/2Q5/5PPP/6K1 w - - 0 1', q: 'El caballo negro está sin defensa. ¿Te lo comes ya?', exp: 'Si comes el caballo, Td1+ termina en mate: tu rey no tiene casillas de escape. Primero abre una salida al rey; el caballo seguirá ahí.', umbral: 300 },
       { fen: 'r3k2r/ppp2ppp/8/8/1n6/8/PPP2PPP/R3KB1R w KQkq - 0 1', q: 'Las negras amenazan algo muy fuerte. ¿Qué es y cómo lo evitas?', exp: 'Las negras amenazan Cxc2+, con horquilla al rey y a la torre. El enroque largo pone a salvo al rey y defiende c2; Ad3 o Rd2 también lo evitan.', alt: ['f1d3', 'e1d2'], tablas: 1 },
+      { fen: '4r1k1/5pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1', q: 'Tienes dos peones de más. ¿Metes la torre en la séptima con Td7?', exp: 'No: Td7 permite Te1#, porque tu rey no tiene salida. Antes de atacar, mira qué quiere el rival: abre una casilla a tu rey (h3, g3) o acércalo (Rf1). Luego habrá tiempo de atacar.', umbral: 300, alt: ['d1d8'] },
+      { fen: 'r1b2rk1/ppq2ppp/2n5/6NQ/8/8/PPP2PPP/R1B1R1K1 b - - 0 1', q: 'Juegas con negras. ¿Qué amenaza el blanco? Páralo.', exp: 'Amenaza Dxh7#: la dama y el caballo de g5 apuntan a h7. Af5 lo para (el alfil defiende h7 desde f5) y es lo mejor; h6, echando al caballo, también vale.', umbral: -200, tablas: 1 },
     ], end: 'La profilaxis es la marca de los jugadores fuertes: impedir el plan del rival vale tanto como ejecutar el tuyo.' },
   { id: 'espacio', t: 'La ventaja de espacio', tipo: 'lecciones', les: ['Caro-Kann del avance: ganar espacio', 'India de Rey: espacio contra contraataque'],
     intro: 'Quien controla más casillas tiene más sitio para maniobrar. Ganar espacio con los peones es útil si puedes mantenerlo; si no, se convierte en un blanco.' },
@@ -206,6 +211,9 @@ module.exports = [
     ej: [
       { fen: '3rk3/pp4p1/8/8/8/8/PP4PP/3R1K2 w - - 0 1', q: 'Tienes un peón de más. ¿Cambias las torres?', exp: 'Sí: en el final de peones tu mayoría en el flanco de rey crea un peón pasado lejano, y el rey negro no puede atender a los dos flancos.' },
       { fen: '3rk3/pp4p1/8/8/8/8/PP4PP/3RK3 b - - 0 1', q: 'Juegas con negras y tienes un peón menos. ¿Cambias las torres?', exp: 'No: el final de peones estaría perdido. Con las torres en el tablero tienes opciones de tablas.', umbral: -300, tablas: 1 },
+      { fen: '3rk3/5ppp/8/8/8/8/4PPPP/3R2K1 w - - 0 1', q: 'Tienes un peón de más y todos los peones están en el mismo flanco. ¿Cambias las torres?', exp: 'Sí: con torres, un peón de más en el mismo flanco suele acabar en tablas; el final de peones, en cambio, está ganado: tu rey y tu peón de más acaban abriéndose paso.' },
+      { fen: '3qk3/5ppp/8/8/3Q4/8/4PPPP/6K1 w - - 0 1', q: 'Tienes un peón de más. ¿Cambias las damas?', exp: 'Sí: Dxd8+. Con damas, el rival tiene jaques y contraataques por todas partes y es muy difícil ganar; el final de peones que queda está ganado.' },
+      { fen: '3rk3/5ppp/8/8/8/8/4PPPP/3RK3 b - - 0 1', q: 'Juegas con negras y tienes un peón menos, con todos los peones en el mismo flanco. ¿Cambias las torres?', exp: 'No: el final de peones está perdido, pero con torres son tablas casi seguras. Saca tu torre de la columna d (Tc8, Tb8 o Ta8) para que no te la puedan cambiar.', tablas: 1 },
     ], end: 'Regla de oro: con ventaja, cambia piezas (no peones); en desventaja, cambia peones (no piezas).' },
   { id: 'prep', t: 'Preparar aperturas a fondo', tipo: 'lecciones', les: ['Najdorf: el Ataque Inglés'],
     intro: 'Preparar una apertura no es memorizar jugadas: es entender sus planes típicos, sus estructuras de peones y sus golpes tácticos. Estudia partidas de maestros con esa apertura y repasa tus propias partidas con el Entrenador.' },

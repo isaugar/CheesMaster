@@ -31,7 +31,7 @@ jobs:
         run: |
           node tools/sw_version.js
           mkdir -p _site
-          cp -r index.html logo.svg manifest.webmanifest sw.js icons stockfish .nojekyll _site/
+          cp -r index.html logo.svg manifest.webmanifest sw.js og.jpg icons stockfish fonts .nojekyll _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

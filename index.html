@@ -164,8 +164,8 @@ body.noscroll{overflow:hidden}
 .lives{display:flex;gap:8px;margin:10px 0 4px;font-size:18px;color:var(--line)}.lives .x{color:#d0453a;font-weight:800}
 .rushbig{margin:6px 0 4px}.rushbig b{font:800 56px/1 Archivo,Inter,sans-serif;color:var(--acc)}.rushbig span{display:block;color:var(--mut)}
 .repr{margin:10px 0}.repr b{display:block}.repr span{font-size:13px;color:var(--mut)}.rbar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--acc2)}
-@media(min-width:1080px){.hd{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"logo title tabs pill" "status status status status";align-items:center;column-gap:22px}
- .hd .brand{display:contents}.hd .logo{grid-area:logo}.hd .brand>div{grid-area:title}.hd #hoyPill{grid-area:pill;margin-left:0}
+@media(min-width:1080px){.hd{display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"logo title tabs lv pill" "status status status status status";align-items:center;column-gap:22px}
+ .hd .brand{display:contents}.hd .logo{grid-area:logo}.hd .brand>div{grid-area:title}.hd #hoyPill{grid-area:pill;margin-left:0}.hd #lvPill{grid-area:lv;margin-left:0}
  .hd #segMode{grid-area:tabs;justify-self:end;width:100%;max-width:520px;margin:0}.hd .status{grid-area:status;margin-top:12px}}
 .btn.danger{background:#d0453a;border-color:#d0453a;color:#fff}.tipbox.wipe{border:1px solid #d0453a}.linkb{background:none;border:0;padding:0;font:inherit;color:var(--acc2);text-decoration:underline;cursor:pointer}.linkb[data-a="wipe"]{color:#b8372d;color:light-dark(#b8372d,#ff8a80)}
 .elo0 .tick{width:auto;min-width:46px;padding:0 6px;border-radius:14px;font-weight:700}.eloch{margin:12px 0 4px}.eloch svg{width:100%;height:70px;display:block}.elochl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
@@ -350,6 +350,98 @@ body.wrapon{overflow:hidden}
 .sestime{font:700 16px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.sesdots{display:none}}
 .sesin .btn{min-height:36px;padding:0 10px;font-size:14px}.sesin{gap:8px}.sesx{border:0;background:none;color:var(--mut);font-size:18px;width:36px;height:36px;cursor:pointer}
+.lvpill{margin-left:auto;flex:none;display:grid;justify-items:center;gap:1px;background:none;border:0;padding:4px;color:var(--mut);font:600 11px Inter,sans-serif;cursor:pointer;border-radius:12px;min-width:48px}
+.lvpill[hidden]{display:none}.lvpill:not([hidden])+.hoypill{margin-left:0}
+.lvpill svg{width:38px;height:38px;overflow:visible}.lvpill .rb{fill:#fbf1d6;fill:light-dark(#fbf1d6,#2e2a22);stroke:var(--line);stroke-width:4}.lvpill .rf{fill:none;stroke:#e0a21b;stroke-width:4;stroke-linecap:round}
+.lvpill text{font:800 13px Archivo,Inter,sans-serif;fill:var(--ink);text-anchor:middle}.lvpill:focus-visible{outline:3px solid var(--acc2)}
+.lvpill.bump svg{animation:lvBump .5s ease}
+@keyframes lvBump{40%{transform:scale(1.15)}}
+.xpfx{position:fixed;z-index:95;transform:translate(-50%,0);font:800 13px/1 Inter,sans-serif;color:#5a3a00;background:#ffd666;padding:5px 10px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;animation:xpUp 1.7s ease-out forwards}
+@keyframes xpUp{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}14%{opacity:1;transform:translate(-50%,0) scale(1)}72%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-22px)}}
+@keyframes xpFade{0%,100%{opacity:0}15%,75%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.xpfx{animation:xpFade 1.7s linear forwards}.lvpill.bump svg{animation:none}}
+.xpt{flex:none;align-self:center;margin-left:auto;font:700 11.5px/1 Inter,sans-serif;color:#7a4f00;color:light-dark(#7a4f00,#ffd666);background:#fff0c2;background:light-dark(#fff0c2,#3a2f12);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.topic.hecho .xpt{opacity:.75}
+.xpb{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}.xpb i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f0b429,#e08a00)}.xpb.sm{height:7px;margin:8px 0 4px}
+.xpl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;font-size:13px;color:var(--mut)}
+.wkm{margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.wkm.done{border-color:#d9a400}
+.wkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.wkh span{font-size:12.5px;color:var(--mut)}
+.wkt{margin:6px 0 2px;font-weight:600}.wkm .sub{margin:0}
+.wkf{display:flex;justify-content:space-between;align-items:center;margin:4px 0 0;font-size:13px;color:var(--mut)}.wkf .xpt{margin:0}
+.rpgh{display:flex;align-items:center;gap:12px}.rpgh .xbtn{align-self:flex-start;margin-left:auto;flex:none}
+.rpgw{min-width:0;flex:1}.rpgw h2{margin:0;font:700 11.5px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.rpgnm{display:block;width:100%;box-sizing:border-box;margin:1px 0 1px -6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:800 20px Archivo,Inter,sans-serif;padding:2px 6px}
+.rpgnm:hover{border-color:var(--line)}.rpgnm:focus{outline:none;border-color:var(--acc2);background:var(--bg)}.rpgnm::placeholder{color:var(--mut);font-weight:600}
+.rpgt{margin:0;font-size:14px}.emb{flex:none;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}.embn{font:800 7.5px Inter,sans-serif;fill:#fff}
+.rpgtabs{margin:14px 0 4px}
+#rpgIn h3.lab{margin:18px 0 8px;display:flex;align-items:center;gap:8px}#rpgIn h3 .rch{margin-left:auto;text-transform:none;letter-spacing:0}
+.rpga .pfn2{display:flex;gap:8px;align-items:baseline}.rpga abbr{font:800 11px Inter,sans-serif;letter-spacing:.04em;text-decoration:none;color:#875a00;color:light-dark(#875a00,#f0c45a);min-width:30px}
+.rgl{display:flex;flex-wrap:wrap;gap:6px}.rgc{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut)}.rgc.won{border-color:#d9a400;color:var(--ink);background:#fff4d1;background:light-dark(#fff4d1,#3a2f12)}.rgc i{font-style:normal;margin-right:4px;color:#c58b00}
+.xpls{list-style:none;margin:0;padding:0;display:grid}.xpls li{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}.xpls li:last-child{border:0}.xpls li>span{flex:1;min-width:0}.xpls small{color:var(--mut)}.xpls b{color:#875a00;color:light-dark(#875a00,#f0c45a);font-variant-numeric:tabular-nums}
+.rpgd{margin-top:16px;font-size:14px}.rpgd summary{cursor:pointer;font-weight:600}.rpgd ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.rpgpv{display:flex;gap:14px;align-items:center;margin:14px 0}.rpgpv .sub{margin:2px 0 0}
+.rpgfr{flex:none;padding:7px;border-radius:10px;background:linear-gradient(145deg,#6a452b,#3b2415);box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.rpgmb{display:grid;grid-template-columns:repeat(4,26px);grid-template-rows:repeat(4,26px);border-radius:2px;overflow:hidden}.rpgmb i{position:relative;background:var(--lt)}.rpgmb i.d{background:var(--dk)}
+.rwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.rwi{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;min-height:54px}
+.rwi:hover{border-color:var(--mut)}.rwi.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}.rwi.lock{cursor:default}.rwi.lock .sw{filter:saturate(.55);opacity:.7}.rwi:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
+.rwn{display:grid;min-width:0}.rwn small{font-weight:500;font-size:12px;color:var(--mut)}
+.sw{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font-style:normal;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);overflow:hidden}
+.swt{background:conic-gradient(var(--b) 0 25%,var(--a) 0 50%,var(--b) 0 75%,var(--a) 0)}
+.swp{display:flex;justify-content:center;background:#d8c4a0;background:light-dark(#d8c4a0,#8a7556)}.swp .pc{position:static;width:18px;height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.swf b{display:block;width:16px;height:16px;background:conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0)}
+.swl{background:#fff0c2;background:light-dark(#fff0c2,#3a2f12);color:#875a00;color:light-dark(#875a00,#f0c45a);font:700 15px Georgia,serif}
+.swx{background:#ffd666;color:#5a3a00;font:800 11px Inter,sans-serif}
+.rwc{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--bg);text-align:left;font-weight:600;font-size:14px}.rwc small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}.rwc .sw{width:30px;height:30px}
+.lvdlg{position:fixed;inset:0;z-index:85;background:rgba(12,8,4,.62);display:grid;place-items:center;padding:16px}.lvdlg[hidden]{display:none}
+.lvin{position:relative;overflow:hidden;background:var(--card);color:var(--ink);border-radius:22px;padding:26px 20px 18px;width:min(400px,100%);max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;text-align:center;display:grid;justify-items:center;gap:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:lvIn .45s cubic-bezier(.2,1.4,.4,1)}
+.lvin>*{position:relative}.lvin>.lvray{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(240,180,41,.18) 0 10deg,transparent 10deg 20deg);animation:lvSpin 30s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle 230px at 50% 42%,#000 25%,transparent 100%);mask:radial-gradient(circle 230px at 50% 42%,#000 25%,transparent 100%)}
+.lvk{margin:0;font:800 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#875a00;color:light-dark(#875a00,#f0c45a)}
+.lvin h2{margin:0 0 8px;font:800 28px/1.1 Archivo,Inter,sans-serif}
+.lvt{margin:6px 0 0;font-size:16px}.lvin .sub{margin:4px 0 0}.lvin .lab{margin:12px 0 2px}
+.lvu{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lvin .lact{margin-top:16px;justify-content:center}
+.lvav .rav{width:72px;height:72px;font-size:32px}
+@keyframes lvIn{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}@keyframes lvSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.lvin{animation:none}.lvin>.lvray{animation:none}}
+.rmapv{position:relative;aspect-ratio:340/220;width:100%;max-width:560px;margin:0 auto}
+.rmsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mbg{fill:#efe5cc;fill:light-dark(#efe5cc,#29251e);stroke:#d8c9a5;stroke:light-dark(#d8c9a5,#3d372c);stroke-width:1.5}
+.mg{fill:#bcd59c;fill:light-dark(#bcd59c,#3c4a2c)}.mg2{fill:#a6c682;fill:light-dark(#a6c682,#34422a)}
+.mt{fill:#5f8f4a;fill:light-dark(#5f8f4a,#40703a)}.mtk{fill:#7a5232;fill:light-dark(#7a5232,#5a3c25)}
+.mr{fill:#c99c6c;fill:light-dark(#c99c6c,#6b5038)}.mr2{fill:#b0825a;fill:light-dark(#b0825a,#5a4230)}
+.mc{fill:#9a8f86;fill:light-dark(#9a8f86,#615a52)}.mcf{fill:#d0453a}
+.mm{fill:#aaa6b8;fill:light-dark(#aaa6b8,#4a4757)}.ms{fill:#ffffff;fill:light-dark(#ffffff,#e6e6ee)}
+.mp{fill:none;stroke:#8a7a5c;stroke:light-dark(#8a7a5c,#857867);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.mpd{fill:none;stroke:#e0a21b;stroke-width:4;stroke-linecap:round}
+.rnode{position:absolute;transform:translate(-50%,-21px);display:grid;justify-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:700 12px Inter,sans-serif}
+.rnode .rn{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card);border:3px solid light-dark(#b9a983,#5c5446);font:800 16px Archivo,Inter,sans-serif;box-shadow:0 4px 10px -3px rgba(0,0,0,.4)}
+.rnode .rl{padding:1px 7px;border-radius:999px;background:var(--card);opacity:.94;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.rnode.cur .rn{border-color:var(--acc2);box-shadow:0 0 0 4px rgba(47,111,237,.25),0 4px 10px -3px rgba(0,0,0,.4)}
+.rnode.won .rn{background:#f0b429;border-color:#a86f00;color:#3a2400}
+.rnode:focus-visible{outline:none}.rnode:focus-visible .rn{outline:3px solid var(--acc2);outline-offset:2px}
+.rbadge{position:absolute;top:-6px;left:calc(50% + 10px);font-style:normal;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#c0392b;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+@media(prefers-reduced-motion:no-preference){.rnode.cur .rn{animation:rPulse 2.4s ease-in-out infinite}}
+@keyframes rPulse{50%{box-shadow:0 0 0 9px rgba(47,111,237,.08),0 4px 10px -3px rgba(0,0,0,.4)}}
+.lvl:focus{outline:none}.lvl:focus-visible{box-shadow:0 0 0 3px var(--acc2)}
+.badge.won{background:#f0b429;color:#3a2400}
+.jefe{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#fbf1de;background:light-dark(#fbf1de,#2c261c);border:1px solid light-dark(#ead6ad,#4a3f2c)}
+.jefe .rav{flex:none;width:46px;height:46px;font-size:21px}
+.jt{min-width:0;flex:1;display:grid;gap:2px}.jt .lab{margin:0}.jt small{color:var(--mut);font-size:13px}
+.jefe.won{border-color:#d9a400}.jok{font-size:22px;color:#c58b00}
+.jefe .btn{flex:none}.jefe .btn[aria-disabled="true"]{opacity:.55}
+.xpd{color:#875a00;color:light-dark(#875a00,#f0c45a);font-weight:700}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+@media(max-width:420px){.rnode{font-size:11px}.rnode .rn{width:34px;height:34px;font-size:15px}.rnode .rl{padding:1px 5px}}
+.rpga .pfrow{grid-template-columns:118px 1fr 30px}
+@media(max-width:440px){.brand{gap:8px}.brand>div{min-width:0}.brand h1{font-size:clamp(23px,6.5vw,28px)}.brand .logo{width:54px}.lvpill,.hoypill{min-width:40px;padding:3px 1px}.lvpill svg,.hoypill svg{width:34px;height:34px}}
+.lvl header>div{min-width:0;flex:1}.lvl header .badge{flex:none}
+@media(prefers-color-scheme:dark){.lvin>.lvray{opacity:.5}}
+.toast{z-index:90}
+.hoypill,.lvpill{position:relative}.hoypill .pn,.lvpill .pn{position:absolute;left:0;right:0;top:4px;height:38px;display:grid;place-items:center;font:700 10.5px/1 Inter,sans-serif;color:var(--ink);pointer-events:none}.lvpill .pn{font:800 13px/1 Archivo,Inter,sans-serif}
+@media(max-width:440px){.hoypill .pn,.lvpill .pn{top:3px;height:34px}}
 .why{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.why .ln{margin:0 0 6px}.why .lact{margin:8px 0 0}
 .pvl{margin:0;font-weight:600;line-height:1.9}.pvl span{padding:1px 4px;border-radius:6px}.pvl .mine{color:#d0453a}.pvl span.on{background:var(--acc);color:#fff}
 .clk{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;color:var(--mut)}
@@ -416,7 +508,7 @@ body.wrapon{overflow:hidden}
 </defs></svg>
 <div class="wrap">
   <header class="hd">
-    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" class="logo"><ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/><path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/><path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/></g><g fill="#d68a14"><ellipse cx="34" cy="86" rx="7" ry="6"/><ellipse cx="62" cy="91" rx="5" ry="4.5"/><ellipse cx="83" cy="80" rx="8" ry="7"/><path d="M44 100 a6 5 0 0 1 12 0 Z"/><ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/></g><g fill="#fff" opacity=".35"><path d="M20 69 L78 44 L84 47 L26 72 Z"/></g><ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/><g transform="rotate(-9 66 34)"><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round"><path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/><rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/></g><path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/><g stroke="#3b2415" stroke-width="3"><circle cx="39" cy="18" r="4" fill="#ffbf1f"/><circle cx="93" cy="18" r="4" fill="#ffbf1f"/><path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="49" r="3" fill="#e0392b"/><circle cx="66" cy="49" r="3.4" fill="#2f6fed"/><circle cx="78" cy="49" r="3" fill="#e0392b"/></g></g></svg><div><h1>Cheesmaster</h1><p class="tag">Ajedrez: juega y aprende</p></div><button id="hoyPill" class="hoypill" data-a="hoygo" type="button"></button></div>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" class="logo"><ellipse cx="64" cy="112" rx="50" ry="7" fill="#000" opacity=".16"/><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 70 L116 62 L116 100 Q64 106 12 102 Z" fill="#f4b32c"/><path d="M104 63 L116 62 L116 100 L104 101 Z" fill="#e39a1a"/><path d="M12 70 L80 40 L116 62 Z" fill="#ffd862"/></g><g fill="#d68a14"><ellipse cx="34" cy="86" rx="7" ry="6"/><ellipse cx="62" cy="91" rx="5" ry="4.5"/><ellipse cx="83" cy="80" rx="8" ry="7"/><path d="M44 100 a6 5 0 0 1 12 0 Z"/><ellipse cx="96" cy="58" rx="5" ry="2.6" fill="#e8b33c"/></g><g fill="#fff" opacity=".35"><path d="M20 69 L78 44 L84 47 L26 72 Z"/></g><ellipse cx="66" cy="55" rx="24" ry="5" fill="#d9a12a"/><g transform="rotate(-9 66 34)"><g stroke="#3b2415" stroke-width="4" stroke-linejoin="round"><path d="M44 50 L39 20 L54 33 L66 14 L78 33 L93 20 L88 50 Z" fill="#ffbf1f"/><rect x="42" y="44" width="48" height="10" rx="3" fill="#f0a500"/></g><path d="M47 42 L44 26 L54 35 Z" fill="#fff" opacity=".45"/><g stroke="#3b2415" stroke-width="3"><circle cx="39" cy="18" r="4" fill="#ffbf1f"/><circle cx="93" cy="18" r="4" fill="#ffbf1f"/><path d="M66 3 V15 M61 8 H71" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="49" r="3" fill="#e0392b"/><circle cx="66" cy="49" r="3.4" fill="#2f6fed"/><circle cx="78" cy="49" r="3" fill="#e0392b"/></g></g></svg><div><h1>Cheesmaster</h1><p class="tag">Ajedrez: juega y aprende</p></div><button id="lvPill" class="lvpill" data-a="rpg" type="button" hidden></button><button id="hoyPill" class="hoypill" data-a="hoygo" type="button"></button></div>
     <p id="status" class="status">Te toca mover.</p>
     <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button><button data-m="coach">Entrenador</button></div>
   </header>
@@ -473,7 +565,7 @@ body.wrapon{overflow:hidden}
       <div id="vsMach2"><p class="lab">Modo de partida</p>
       <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Catador</button><button data-q="2">Anticipa</button></div>
       <p class="note" id="qNote" style="margin:0 0 14px"></p></div>
-      <button class="chip on" id="sndBtn" data-a="snd" style="margin-bottom:14px">Sonido: sí</button>
+      <div class="chips2"><button class="chip on" id="sndBtn" data-a="snd">Sonido: sí</button><button class="chip on" id="rpgBtn" data-a="rpgon">Modo aventura: sí</button></div>
       <details class="fenbox"><summary>Empezar desde una posición (FEN)</summary><textarea id="fenIn" rows="2" spellcheck="false" placeholder="Pega aquí un FEN, por ejemplo de Lichess o Chess.com"></textarea><div class="lact"><button class="btn" data-a="fenw">Juego con blancas</button><button class="btn" data-a="fenb">Juego con negras</button></div><p class="warn" id="fenErr" hidden></p><p class="note">Las partidas desde una posición no cuentan para tu Elo.</p></details><button class="btn wide" data-a="ana" style="margin-top:10px">Tablero de análisis</button><button class="btn wide" data-a="sim" style="margin-top:8px">Simultáneas · 3 tableros a la vez</button>
       <p class="note warn" id="examNote" hidden></p>
       <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
@@ -489,7 +581,7 @@ body.wrapon{overflow:hidden}
   </aside>
 </div>
 
-<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden><div id="hoyDlg" class="sheet" hidden><div id="hoyIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="hoyT"></div></div>
+<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden><div id="hoyDlg" class="sheet" hidden><div id="hoyIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="hoyT"></div></div><div id="rpgDlg" class="sheet" hidden><div id="rpgIn" class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="rpgT"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="pgnDlg" class="dlg" hidden><div><h2 id="pgnTitle">Tu partida en PGN</h2><p class="sub">No se ha podido copiar automáticamente. Selecciona el texto y cópialo.</p><textarea id="pgnBox" readonly></textarea><button class="btn pri" data-a="pgnclose">Cerrar</button></div></div>
 <script id="eng">
@@ -862,7 +954,7 @@ function checkEnd(){
   else if(keys.filter(k=>k===keys[keys.length-1]).length>=3)over='Tablas por triple repetición.';
   else if(VR<2){const rest=B.filter(p=>p&&p.toLowerCase()!=='k');if(!rest.length||(rest.length===1&&/[nbNB]/.test(rest[0])))over='Tablas por material insuficiente.'}
   if(!act){
-    if(over&&over.indexOf('Has ganado')>=0){evalW=pc==='w'?MATE:-MATE;if(gameExam){const e=prog.ex[gameExam]||{};e.g=1;prog.ex[gameExam]=e;saveProg();over+=' Has aprobado la partida del examen del nivel '+gameExam+'.'}}
+    if(over&&over.indexOf('Has ganado')>=0){evalW=pc==='w'?MATE:-MATE;if(gameExam){const e=prog.ex[gameExam]||{};e.g=1;prog.ex[gameExam]=e;saveProg();over+=' Has aprobado la partida del examen de la región '+gameExam+'.'}}
     if(over&&over.indexOf('Gana la máquina')>=0)evalW=pc==='w'?-MATE:MATE;
     if(over&&over.indexOf('Tablas')===0)evalW=0;
     if(over){recordGame();if(game&&game.quesometro&&!game.qdone)qFinish();if(game&&game.ant)antFinish()}}}
@@ -874,7 +966,8 @@ function sfx(t){if(!snd)return;try{actx=actx||new(window.AudioContext||window.we
   if(t==='move')tone(240,.07,'triangle',.22,0);
   else if(t==='capture'){tone(170,.09,'square',.08,0);tone(115,.12,'triangle',.22,.015)}
   else if(t==='check'){tone(660,.08,'sine',.16,0);tone(880,.12,'sine',.14,.07)}
-  else if(t==='end'){tone(523,.14,'sine',.15,0);tone(659,.14,'sine',.14,.11);tone(784,.3,'sine',.13,.22)}}catch(e){}}
+  else if(t==='end'){tone(523,.14,'sine',.15,0);tone(659,.14,'sine',.14,.11);tone(784,.3,'sine',.13,.22)}
+  else if(t==='lv'){tone(523,.16,'triangle',.17,0);tone(659,.16,'triangle',.16,.1);tone(784,.16,'triangle',.16,.2);tone(1047,.45,'triangle',.15,.3);tone(1568,.5,'sine',.05,.3)}}catch(e){}}
 // ---------- nombres de aperturas ----------
 const OPN=[['e2e4','Apertura de peón de rey'],['d2d4','Apertura de peón de dama'],['c2c4','Apertura Inglesa'],['g1f3','Apertura Réti'],['f2f4','Apertura Bird'],['b2b3','Apertura Larsen'],['g2g3','Apertura del fianchetto'],['b1c3','Apertura Van Geet'],
  ['e2e4 e7e5','Juego abierto'],['e2e4 c7c5','Defensa Siciliana'],['e2e4 e7e6','Defensa Francesa'],['e2e4 c7c6','Defensa Caro-Kann'],['e2e4 d7d5','Defensa Escandinava'],['e2e4 g8f6','Defensa Alekhine'],['e2e4 d7d6','Defensa Pirc'],['e2e4 g7g6','Defensa Moderna'],['e2e4 b8c6','Defensa Nimzowitsch'],
@@ -1025,12 +1118,13 @@ function newGame(exam){
   if(!tourLeave()){render();return}
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':duo?'w':cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
-  clearTimeout(rivMsgT);rivMsg=null;const TP=exam?null:tourPend;tourPend=null;if(TP)pc=TP.col;
-  const RV=TP?(rivGet(TP.opp)||Object.assign({sty:null,bk:[],s:{}},TP.snap)):rivOn&&!duo&&!exam?(rivSt.tab==='clon'&&cloneSel()?cloneSel():rivSt.tab==='odds'?oddsSel():rivSel()):null;
-  const V=!exam&&!TP&&!(rivOn&&!duo)?(vari==='fog'&&duo?'':vari):'',n960=V==='960'?Math.floor(Math.random()*960):null;
+  clearTimeout(rivMsgT);rivMsg=null;const TP=exam?null:tourPend;tourPend=null;if(TP)pc=TP.col;const JP=exam||TP?null:jefePend;jefePend=null;
+  const RV=JP?rivGet(REG[JP-1].jefe):TP?(rivGet(TP.opp)||Object.assign({sty:null,bk:[],s:{}},TP.snap)):rivOn&&!duo&&!exam?(rivSt.tab==='clon'&&cloneSel()?cloneSel():rivSt.tab==='odds'?oddsSel():rivSel()):null;
+  const V=!exam&&!TP&&!JP&&!(rivOn&&!duo)?(vari==='fog'&&duo?'':vari):'',n960=V==='960'?Math.floor(Math.random()*960):null;
   loadStart(RV&&RV.odds?oddsFen(RV.odds,pc==='w'?'b':'w'):n960!=null?fen960(n960):undefined);if(V&&VARS[V].vr>1){VR=VARS[V].vr;keys=[key()]}
-  liveMsg=null;livePre=null;antWait=false;antMsg=null;game=newRecord(RV?RV.elo:PROF[exam?examProf:prof].elo,(RV&&RV.odds)||n960!=null?toFen():null,0);if(V){game.var=V;game.aids=true;game.quesometro=false;if(n960!=null)game.n960=n960}if(RV){game.riv=RV.id;if(TP){game.tour=TP.round;game.tourId=tour.id}else if(RV.odds){game.odds=RV.odds;rivSt.osel=RV.id}else if(RV.clone)rivSt.csel=RV.id;else rivSt.sel=RV.id;rivSave();rivSay('hi',1)}if(duo&&!exam)Object.assign(game,{duo:true,aids:true,quesometro:false});else if(!V&&repMap(pc))game.rep={st:'in'};
-  if(ant&&!game.duo&&!exam&&!V)game.ant=antNew();
+  liveMsg=null;livePre=null;antWait=false;antMsg=null;game=newRecord(RV?RV.elo:PROF[exam?examProf:prof].elo,(RV&&RV.odds)||n960!=null?toFen():null,0);if(V){game.var=V;game.aids=true;game.quesometro=false;if(n960!=null)game.n960=n960}if(RV){game.riv=RV.id;if(TP){game.tour=TP.round;game.tourId=tour.id}else if(RV.odds){game.odds=RV.odds;rivSt.osel=RV.id}else if(RV.clone)rivSt.csel=RV.id;else if(!JP)rivSt.sel=RV.id;rivSave();rivSay('hi',1)}if(duo&&!exam)Object.assign(game,{duo:true,aids:true,quesometro:false});else if(!V&&repMap(pc))game.rep={st:'in'};
+  if(JP)Object.assign(game,{jefe:JP,aids:false,quesometro:false});
+  if(ant&&!game.duo&&!exam&&!V&&!JP)game.ant=antNew();
   clk=!exam&&((!live&&!ant)||game.duo||V)&&TCS[tcI][0]?{w:TCS[tcI][0]*1000,b:TCS[tcI][0]*1000,inc:TCS[tcI][1]*1000,run:null,last:0}:null;if(clk)game.tc=tcName(tcI);
   render();if(T!==pc)engineMove();else livePreStart()}
 function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),date:today(),pc,opp,start,base,aids:q,quesometro:q,exam:gameExam,saved:false,q:{pts:0,acc:[],st:0,best:0,n:{brillante:0,mejor:0,'':0,impre:0,error:0,grave:0}}}}
@@ -1041,6 +1135,7 @@ function recordGame(){
   if(!game||game.saved)return;game.saved=true;if(game.ant)antFinish();if(game.duo)return;const repInfo=game.rep&&game.rep.st==='dev'?{ply:game.rep.ply,exp:game.rep.exp}:null;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
   const res=over.indexOf('Has ganado')>=0?'w':over.indexOf('Gana la máquina')>=0?'l':'d';
+  game.xp=rpgGame(res,mv.length,game);
   // las variantes no van a tus partidas (no se pueden analizar con Stockfish) ni cuentan para tu Elo
   if(game.var){const R=varRec[game.var]||{w:0,d:0,l:0};R[res]=(R[res]||0)+1;varRec[game.var]=R;store.set('varRec',varRec);game.eloRes={why:'es una variante'};if(clk)clk.run=null;return}
   const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,qm:game.quesometro,tc:game.tc||null,why:over,rep:repInfo};
@@ -1061,6 +1156,7 @@ function recordGame(){
   if(game.hist){const hg=GM.find(x=>x.id===game.hist);if(hg){const o={w:3,d:2,l:1};if(!histB[hg.id]||o[res]>o[histB[hg.id]]){histB[hg.id]=res;store.set('histB',histB)}game.histEnd={res,real:histRealSan(hg),los:histLN(hg)}}}
   if(game.tour&&tour&&!tour.done&&tour.round===game.tour&&(game.tourId==null||game.tourId===tour.id)){game.tourEnd=tourResult(res);g.tour=1}
   if(game.riv){g.riv=game.riv;g.rivN=game.odds?'Stockfish '+(rivOf()||{tag:''}).tag.toLowerCase():(rivOf()||{}).n||null;if(game.odds)g.odds=game.odds;rivResult(res,!g.aids)}
+  if(game.jefe)rpgJefe(game.jefe,res,!g.aids);
   if(!g.from)coach[res]++;games.unshift(g);games=games.slice(0,GAMES_MAX);saveGames();saveCoach()}
 // ---------- tu Elo: inicial, previsión y evolución ----------
 const ELO0=[[400,'Nunca he jugado'],[800,'Sé mover las piezas'],[1000,'Juego de vez en cuando'],[1200,'Juego a menudo (online)'],[1500,'Juego en un club']];
@@ -1294,7 +1390,7 @@ const tourStand=()=>tour.p.map((_,i)=>i).sort((a,b)=>tour.p[b].pts-tour.p[a].pts
 function tourApply(){const T=tour;for(const x of T.pairs){if(!x.r)tourSim(x);const w=T.p[x.w],b=T.p[x.b],sw=x.r==='1-0'?1:x.r==='½'?.5:0;
     w.pts+=sw;b.pts+=1-sw;w.opp.push(x.b);b.opp.push(x.w);w.cols.push('w');b.cols.push('b');w.res.push(sw);b.res.push(1-sw)}
   T.rounds.push(T.pairs);T.pairs=null;
-  if(T.round>=TOUR_R){T.done=true;T.place=tourStand().indexOf(0)+1;tourH.unshift({date:T.date,place:T.place,pts:T.p[0].pts,n:T.p.length});tourH=tourH.slice(0,10)}
+  if(T.round>=TOUR_R){T.done=true;T.place=tourStand().indexOf(0)+1;rpgGain(T.place===1?120:T.place<=3?80:50,'Torneo terminado');tourH.unshift({date:T.date,place:T.place,pts:T.p[0].pts,n:T.p.length});tourH=tourH.slice(0,10)}
   else{T.round++;tourPair()}}
 // tu partida de la ronda ha terminado (res desde tu punto de vista)
 function tourResult(res){const x=tourMy();if(!x)return null;const r=tour.round,meW=x.w===0;x.r=res==='d'?'½':(res==='w')===meW?'1-0':'0-1';
@@ -1372,7 +1468,7 @@ function leagueCard(){
 const isDuo=()=>!act&&!!(game&&game.duo);
 const colN=c=>c==='w'?'blancas':'negras';
 const boardBottom=()=>isDuo()&&!duoRot&&tab==='play'?'w':pc;
-const liveOn=()=>live&&!gameExam&&!act&&!(game&&(game.duo||game.var));
+const liveOn=()=>live&&!gameExam&&!act&&!(game&&(game.duo||game.var||game.jefe));
 // ---------- piensa como tu rival: antes de cada jugada de la máquina, adivinas cuál será ----------
 let ant=store.get('antMode',false)&&!live,antWait=false,antMsg=null,antRec=store.get('antRec',{best:0,n:0});
 if(!antRec||typeof antRec!=='object')antRec={best:0,n:0};
@@ -1562,7 +1658,7 @@ function exSolved(){
   act.st='ok';busy=false;const clean=act.tries===0&&!act.shown;
   if(act.kind==='examen')act.res[act.i]=clean;
   if(act.kind==='tema'){act.res[act.i]=act.res[act.i]||clean||'r';if(act.list.every((_,j)=>act.res[j])){prog.t[act.topic]=1;saveProg()}}
-  if(act.kind==='reto'){if(!act.rated&&!act.hinted&&!act.shown)rate(true);if(act.daily){pst.day=today();savePst()}hoyAdd('puz',act.puz)}
+  if(act.kind==='reto'){rpgEv('puz');if(!act.rated&&!act.hinted&&!act.shown)rate(true);if(act.daily){pst.day=today();savePst()}hoyAdd('puz',act.puz)}
   else if(['repaso','tema','examen'].includes(act.kind))hoyAdd('learn');
   if(act.kind==='repaso')srMark(act.list[act.i],clean&&!act.hinted);
   render()}
@@ -1579,10 +1675,10 @@ function exShow(){
     if(act.k*2-1<e.sol.length&&legal().length)later(()=>{const r=uciMove(e.sol[act.k*2-1]);if(r)applyMove(r);render();later(step,800)},800);else{act.st='ok';render()}};
   later(step,500)}
 function rate(win){
-  const p=act.puz;act.rated=true;const E=1/(1+Math.pow(10,(p.r-pst.r)/400)),K=pst.n<10?60:pst.n<30?40:24;
+  const p=act.puz,r0=pst.r,rep0=pst.seen[p.id]===1;act.rated=true;const E=1/(1+Math.pow(10,(p.r-pst.r)/400)),K=pst.n<10?60:pst.n<30?40:24;
   const d=Math.round(K*((win?1:0)-E));pst.r=Math.max(400,pst.r+d);pst.n++;
   if(win){pst.ok++;pst.st++;pst.best=Math.max(pst.best,pst.st)}else pst.st=0;
-  pst.seen[p.id]=win?1:-1;pst.hist.unshift({id:p.id,w:win?1:0,d,r:p.r});pst.hist=pst.hist.slice(0,12);savePst();act.delta=d}
+  pst.seen[p.id]=win?1:-1;pst.hist.unshift({id:p.id,w:win?1:0,d,r:p.r});pst.hist=pst.hist.slice(0,12);savePst();act.delta=d;if(win)act.xp=rpgPuz(p,r0,rep0)}
 const matchTh=(p,th)=>th==='all'||(th==='mate'?p.th.some(t=>t.startsWith('mate')):p.th.includes(th));
 function puzToEx(p){return{fen:p.fen,om:p.om,sol:p.sol,th:p.th,r:p.r,ok1:p.ok1}}
 function pickPuz(){
@@ -1913,7 +2009,7 @@ function finishAnalysis(g,P){
     const it={c:drop>=15?'grave':drop>=10?'error':drop>=5?'impre':u===best?'mejor':'',side};
     if(side===g.pc){aU.push(a);if(it.c==='grave'||it.c==='error')it.th=errTheme(g,P,i)}else aM.push(a);
     cls.push(it)}
-  g.an.cls=cls;g.an.acc=[avg(aU),avg(aM)];g.an.done=true;
+  g.an.cls=cls;g.an.acc=[avg(aU),avg(aM)];g.an.done=true;rpgAna(g.id);
   cls.forEach((it,i)=>{if(it.side!==g.pc||!(it.c==='grave'||it.c==='error')||!ev[i].b)return;
     const sb=cpOf(ev[i].s),acc=[...new Set([ev[i].b].concat((ev[i].l||[]).filter(x=>cpOf(x[1])>=sb-60).map(x=>x[0])))];
     const ex=coach.deck.find(d=>d.fen===P[i].fen);
@@ -2072,7 +2168,7 @@ function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
   const W=weak(),pr=coach.seed==null&&coach.n<5;
   if(coach.elo==null&&!coach.n&&!coach.skip&&eloUI==null)eloUI='set';
-  let x=`<article class="card"><h2>Tu nivel</h2>`+(eloUI==='set'?eloChooser():'')+`<div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
+  let x=`<article class="card"><h2>Tu Elo</h2>`+(eloUI==='set'?eloChooser():'')+`<div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
     ${eloChart()}<p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Es orientativo: usa la escala de la máquina.${eloUI!=='set'?` <button class="linkb" style="color:var(--acc2)" data-a="eloadj">${coach.elo==null?'Elegir mi Elo inicial':'Ajustar mi Elo'}</button>`:''}</p>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
   x+=sesCard();
@@ -2666,7 +2762,7 @@ function statsCard(){
   return x+'</article>'}
 
 // ---------- logros ----------
-const LOG_CAT={Partidas:'♟️',Elo:'📈',Desafíos:'🧩',Aprender:'📚',Finales:'👑',Maestros:'🎓',Constancia:'🔥'};
+const LOG_CAT={Partidas:'♟️',Rivales:'⚔️',Elo:'📈',Desafíos:'🧩',Aprender:'📚',Finales:'👑',Maestros:'🎓',Constancia:'🔥'};
 const own=g=>!g.src&&!g.from,anyG=f=>games.some(g=>own(g)&&f(g))?1:0,eloOk=()=>coach.elo!=null&&coach.n>=5?coach.elo:0;
 const repN=dom=>Object.entries(repProg).filter(([k,v])=>k[0]!=='_'&&v&&(!dom||v.box>SRI.length)).length;
 const finS=f=>(finP[f.id]||{}).s||0;
@@ -2690,6 +2786,10 @@ const LOGROS=[
   ['riv5','Rivales','Media liga','Gana a 5 rivales de la liga.',()=>rivBeatN(),5],
   ['rivc','Rivales','Sin ayudas','Gana a un rival sin pistas ni deshacer.',()=>RIV.some(R=>rivRec(R).c>0)?1:0,1],
   ['ses1','Constancia','Sesión completa','Termina una sesión de 10 minutos.',()=>sesRec.n||0,1],
+  ['nv10','Constancia','Nivel 10','Llega al nivel 10 del modo aventura.',()=>rpg?rpgLv().lv:0,10],
+  ['nv25','Constancia','Nivel 25','Llega al nivel 25 del modo aventura.',()=>rpg?rpgLv().lv:0,25],
+  ['jefe1','Aprender','Primera región conquistada','Vence al jefe de una región de la Ruta.',()=>rpg?Object.keys(rpg.jefes).length:0,1],
+  ['jefe5','Aprender','Las cinco regiones','Conquista todas las regiones de la Ruta.',()=>rpg?Object.keys(rpg.jefes).length:0,5],
   ['ses10','Constancia','Diez sesiones','Termina 10 sesiones de 10 minutos.',()=>sesRec.n||0,10],
   ['estr6','Aprender','Conoces los peones','Juega las seis estructuras de peones.',()=>ESTR.filter(E=>estrB[E.id]).length,6],
   ['val16','Desafíos','Ojo de analista','Consigue 16 de 20 puntos en «Adivina la valoración».',()=>valRec.best||0,16],
@@ -2717,7 +2817,7 @@ const LOGROS=[
   ['cob','Desafíos','Desde el otro lado','Acierta 15 coordenadas en 30 segundos viendo el tablero desde las negras.',()=>Math.max(coRec.find_b||0,coRec.name_b||0),15],
   ['les1','Aprender','Primera lección','Completa una lección guiada.',()=>LES.filter(l=>doneLines[l.t]).length,1],
   ['lesall','Aprender','Todas las lecciones',`Completa las ${LES.length} lecciones guiadas.`,()=>LES.filter(l=>doneLines[l.t]).length,LES.length],
-  ...LEVELS.filter(l=>l.examen).map(l=>['ex'+l.n,'Aprender',`Nivel ${l.n} aprobado`,`Aprueba las dos partes del examen del nivel ${l.n}: ${l.t}.`,()=>{const e=prog.ex[l.n]||{};return(e.p?1:0)+(e.g?1:0)},2]),
+  ...LEVELS.filter(l=>l.examen).map(l=>['ex'+l.n,'Aprender',`Región ${l.n}: examen aprobado`,`Aprueba las dos partes del examen de la región ${l.n}: ${l.t}.`,()=>{const e=prog.ex[l.n]||{};return(e.p?1:0)+(e.g?1:0)},2]),
   ['rep1','Aprender','Mi repertorio','Aprende tu primera línea de repertorio.',()=>repN(0),1],
   ['rep10','Aprender','Repertorio sólido','Domina 10 líneas de tu repertorio.',()=>repN(1),10],
   ['err1','Aprender','Error corregido','Domina uno de tus errores en el repaso.',()=>coach.mastered||0,1],
@@ -3024,6 +3124,7 @@ function wrapData(){
   if(tot)S.push({k:'part',big:pl2(tot,'partida','partidas'),t:`+${coach.w} =${coach.d} −${coach.l}`,s:`Ganas el ${Math.round(100*coach.w/tot)} % de tus partidas.`,sh:`${pl2(tot,'partida','partidas')} (+${coach.w} =${coach.d} −${coach.l})`});
   const H=(coach.eh||[]).filter(x=>x&&typeof x.e==='number');
   if(coach.elo!=null&&H.length>=2){const e0=H[0].e,pk=Math.max(...H.map(x=>x.e)),df=coach.elo-e0;S.push({k:'elo',big:`${coach.elo}`,t:'de Elo',s:`Empezaste con ${e0}: ${df>=0?'+':''}${df}. Tu máximo: ${pk}.`,sh:`Elo ${coach.elo} (máximo ${pk})`})}
+  if(rpg&&rpg.xp>0){const L=rpgLv().lv,n=Object.keys(rpg.jefes).length;S.push({k:'lv',big:`Nivel ${L}`,t:rpgTitle(),s:`${fmtN(rpg.xp)} puntos de experiencia${n?` y ${pl2(n,'región conquistada','regiones conquistadas')}`:''}.`,sh:`Nivel ${L} (${rpgTitle()})`})}
   // apertura favorita
   const op={};for(const g of G){if(g.start)continue;const o=openingOf(g.moves.slice(0,10));if(!o)continue;const x=op[o]||(op[o]={n:0,p:0});x.n++;x.p+=g.res==='w'?1:g.res==='d'?.5:0}
   const fo=Object.entries(op).sort((a,b)=>b[1].n-a[1].n)[0];if(fo&&fo[1].n>=2)S.push({k:'op',big:fo[0],t:'tu apertura',s:`La has jugado ${fo[1].n} veces y puntúas un ${Math.round(100*fo[1].p/fo[1].n)} %.`,sh:`Apertura favorita: ${fo[0]}`});
@@ -3308,9 +3409,10 @@ function goalSt(g){
   const G=hoyGames(),ana=G.some(x=>x.an&&x.an.done);return{v:Math.min(G.length,g.n)+(ana?1:0),n:g.n+1,ok:G.length>=g.n&&ana,played:G.length,ana}}
 const hoyFrac=()=>{const st=hoy.goals.map(goalSt);return st.reduce((a,x)=>a+x.v/x.n,0)/st.length};
 function hoyAdd(k,p){
+  if(act&&act.type==='ej'){act.cnt=act.cnt||{};if(act.cnt[act.i])return;act.cnt[act.i]=1}
+  if(k==='learn'){rpgEv('learn');rpgGain(6,'Ejercicio o repaso',1)}
   hoyGet();const g=hoy.goals.find(g=>g.k===k);if(!g)return;
   if(k==='puz'&&p&&!matchTh(p,g.th))return;
-  if(act&&act.type==='ej'){act.cnt=act.cnt||{};if(act.cnt[act.i])return;act.cnt[act.i]=1}
   hoy.p[k]=(hoy.p[k]||0)+1;saveHoy()}
 const rachaFrzOk=d=>!racha.frz||(d-1)-dnum(racha.frz)>=7;
 function rachaNow(){
@@ -3327,8 +3429,8 @@ function hoyCheck(){
   hoyGet();let msg=null;
   for(const g of hoy.goals){const s=goalSt(g);
     if(g.k==='game'&&s.played>=g.n&&!s.ana&&!hoy.ann.g1){hoy.ann.g1=1;msg=g.n>1?'Partidas hechas. Ahora analiza una para tu objetivo de hoy.':'Partida hecha. Ahora analízala para cumplir tu objetivo de hoy.'}
-    if(s.ok&&!hoy.ann[g.k]){hoy.ann[g.k]=1;msg='Objetivo de hoy cumplido: '+GNAME[g.k]+' ✓'}}
-  if(!hoy.done&&hoy.goals.every(g=>goalSt(g).ok)){hoy.done=true;rachaDone();msg=`¡Objetivos de hoy cumplidos! Racha: ${racha.cur} ${racha.cur===1?'día':'días'}.`}
+    if(s.ok&&!hoy.ann[g.k]){hoy.ann[g.k]=1;const x=rpgMis(g.k);msg='Misión de hoy cumplida: '+GNAME[g.k]+' ✓'+(x&&rpgOn?` · +${x} XP`:'')}}
+  if(!hoy.done&&hoy.goals.every(g=>goalSt(g).ok)){hoy.done=true;rachaDone();const x=rpgMis('all');msg=`¡Misiones de hoy cumplidas!${x&&rpgOn?` +${x} XP más.`:''} Racha: ${racha.cur} ${racha.cur===1?'día':'días'}.`}
   if(msg){saveHoy();toast(msg)}}
 function goalText(g){
   const s=goalSt(g);
@@ -3336,7 +3438,7 @@ function goalText(g){
   if(g.k==='learn'){const R=rutaNext(),dl=deckDue().length;
     if(!dl&&repToday().length)return{t:`Entrena ${g.n} líneas de tu repertorio`,d:'Repasa tus aperturas para jugarlas sin pensar en tus partidas.',s};
     if(dl)return{t:dl>=g.n-s.v?`Repasa ${g.n} errores de tus partidas`:`Repasa tus errores y sigue la Ruta (${g.n})`,d:'Lo que más rápido sube el Elo: no repetir tus propios fallos.',s};
-    return{t:R?`Ruta: ${g.n} ${R.t.tipo==='lecciones'?'lecciones':'ejercicios'} de «${R.t.t}»`:`Repasa ${g.n} ejercicios`,d:R?`Lo siguiente de tu nivel ${R.lv}. Ejercicios, lecciones o prácticas: todo cuenta.`:'',s}}
+    return{t:R?`Ruta: ${g.n} ${R.t.tipo==='lecciones'?'lecciones':'ejercicios'} de «${R.t.t}»`:`Repasa ${g.n} ejercicios`,d:R?`Lo siguiente de la región ${R.lv}. Ejercicios, lecciones o prácticas: todo cuenta.`:'',s}}
   const lv=coach.elo!=null?`Contra ${PROF[nearestProf(coach.elo)].elo} Elo, tu nivel, sin prisa. `:'Elige un nivel que te cueste pero no te arrolle. ';
   return{t:g.n>1?`Juega ${g.n} partidas y analiza una`:'Juega una partida y analízala',d:lv+(s.played>=g.n?(s.ana?'':'Ya la has jugado: falta el análisis.'):'Revisar tus errores es lo que más enseña.'),s}}
 function hoyTip(){
@@ -3351,10 +3453,11 @@ function hoyCard(sheet){
   let wk='';for(let k=6;k>=0;k--){const s=dstr(d-k),wd=DL[new Date((d-k)*864e5).getUTCDay()];
     const c=racha.log[s]?'y':s===racha.frz?'r':k===0?'t':(racha.part[s]>0?'p':'n');
     wk+=`<span class="wd ${c}"><i>${c==='y'?'✓':c==='r'?'–':''}</i>${wd}</span>`}
-  let x=`<article class="${sheet?'':'card '}hoyc"><div class="hoyh"><h2 id="hoyT">Objetivos de hoy</h2><span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span>${sheet?'<button class="xbtn" data-a="hoyclose" aria-label="Cerrar">✕</button>':''}</div><div class="week">${wk}</div>`;
+  let x=`<article class="${sheet?'':'card '}hoyc"><div class="hoyh"><h2 id="hoyT">Misiones de hoy</h2><span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span>${sheet?'<button class="xbtn" data-a="hoyclose" aria-label="Cerrar">✕</button>':''}</div><div class="week">${wk}</div>`;
   if(R.rest)x+=`<p class="sub">Ayer fue tu día libre. Cumple hoy y mantienes la racha.</p>`;
-  x+=`<div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span></button>`}).join('')}</div>`;
+  x+=`<div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span>${rpgOn&&rpg?`<span class="xpt">${G.s.ok?'✓ ':''}+${RPG_MIS}</span>`:''}</button>`}).join('')}</div>`;
   if(hoy.done)x+=`<p class="okm" style="margin-top:10px">¡Hecho por hoy! Mañana, más.</p>`;
+  x+=rpgWeekRow();
   x+=`<p class="lab" style="margin-top:14px">Tiempo al día</p><div class="seg" id="segHoy">${[10,20,40].map(v=>`<button data-a="hoymin" data-v="${v}" class="${v===hoyMin?'on':''}">${v} min</button>`).join('')}</div>`;
   x+=`<p class="sub" style="margin-top:6px">${hoyMin===10?'Desafíos y repaso. Para una partida necesitas algo más de rato.':hoyMin===20?'Desafíos, repaso y una partida analizada.':'Más desafíos y repaso, y dos partidas.'} Un día libre a la semana no rompe la racha.${racha.best>1?' Mejor racha: '+pl2(racha.best,'día','días')+'.':''}</p>`;
   const tip=hoyTip();if(tip)x+=`<div class="tipbox"><p class="ln">${tip.t}</p><button class="btn" data-a="hoymin" data-v="${tip.v}">Cambiar a ${tip.v} min</button></div>`;
@@ -3365,12 +3468,11 @@ function hoyShow(v){if(v===hoyOpen)return;hoyOpen=v;if(v)hoyFocus=document.activ
   if(v){const x=document.querySelector('#hoyIn .xbtn');if(x)x.focus()}else if(hoyFocus&&hoyFocus.focus)hoyFocus.focus()}
 function hoyPill(){
   const e=$('hoyPill');if(!e)return;hoyGet();const st=hoy.goals.map(goalSt),ok=st.filter(x=>x.ok).length,f=hoyFrac(),R=rachaNow(),C=2*Math.PI*15;
-  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}<text x="18" y="22.5">${hoy.done?'✓':ok+'/'+st.length}</text></svg><span>${R.cur?'racha '+R.cur:'hoy'}</span>`;
-  e.setAttribute('aria-label',`Objetivos de hoy: ${ok} de ${st.length}${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}`)}
+  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}</svg><b class="pn">${hoy.done?'✓':ok+'/'+st.length}</b> <span>${R.cur?'racha '+R.cur:'hoy'}</span><span class="vh">: misiones de hoy, ${ok} de ${st.length} cumplidas${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}</span>`;e.removeAttribute('aria-label')}
 function hoyLine(){
   if(!act||act.type!=='ej')return'';const k=act.kind==='reto'?'puz':['repaso','tema','examen'].includes(act.kind)?'learn':null;if(!k||!hoy)return'';
   const g=hoy.goals.find(g=>g.k===k);if(!g)return'';if(k==='puz'&&act.puz&&!matchTh(act.puz,g.th))return'';const s=goalSt(g);
-  return `<p class="sub hoyl">${s.ok?'Objetivo de hoy cumplido ✓':`Objetivo de hoy: ${s.v} de ${s.n}`}</p>`}
+  return `<p class="sub hoyl">${s.ok?'Misión de hoy cumplida ✓':`Misión de hoy: ${s.v} de ${s.n}`}</p>`}
 function hoyGo(k){
   window.scrollTo({top:0,behavior:'smooth'});const g=hoy.goals.find(g=>g.k===k);if(!g)return;
   if(k==='puz'){retoTh=g.th;store.set('retoTh',retoTh);startReto();return}
@@ -3380,6 +3482,262 @@ function hoyGo(k){
   if(store.get('cur',null)&&resumeCur())return;
   if(duo){duo=false;store.set('duo',false)}
   if(coach.elo!=null){prof=nearestProf(coach.elo);saveCfg()}newGame()}
+
+// ---------- modo aventura: experiencia, niveles, títulos, misiones, regiones con jefe y equipo ----------
+// El nivel mide la constancia y el trabajo; la fuerza de verdad la sigue midiendo el Elo.
+const RPG_MAX=50,RPG_CAP=400,RPG_MIS=30,RPG_MALL=60,RPG_WK=300,RPG_JEFE=300;
+const lvXP=L=>L<=1?0:Math.round(80*Math.pow(L-1,1.75));
+const fmtN=n=>Math.round(n).toLocaleString('es-ES');
+const RPG_T=[[1,'Aprendiz'],[5,'Aspirante'],[10,'Escudero','Escudera'],[15,'Jinete'],[20,'Paladín','Paladina'],[25,'Alfil del reino'],[30,'Guardián de la torre','Guardiana de la torre'],[35,'Estratega'],[40,'Campeón','Campeona'],[45,'Sabio del tablero','Sabia del tablero'],[50,'Leyenda']];
+const RPG_PC=L=>L>=45?'k':L>=35?'q':L>=30?'r':L>=25?'b':L>=10?'n':'p';
+const RPG_TIER=L=>L>=45?['#5b3fa3','#f3d77a']:L>=30?['#b8901c','#fff6d5']:L>=15?['#7d8794','#f4f6f8']:['#9c6236','#f6dcc2'];
+const REG=[
+  {n:1,nm:'Pradera de los Peones',c:'Pradera',a:'la',jefe:'lucia',tit:['Héroe de la Pradera','Heroína de la Pradera'],rw:['frm','prad']},
+  {n:2,nm:'Bosque de las Tácticas',c:'Bosque',a:'el',jefe:'nora',tit:['Cazador del Bosque','Cazadora del Bosque'],rw:['tab','otono']},
+  {n:3,nm:'Desfiladero del Cálculo',c:'Desfiladero',a:'el',jefe:'sofia',tit:['Señor del Desfiladero','Señora del Desfiladero'],rw:['frm','cobre']},
+  {n:4,nm:'Fortaleza de la Estrategia',c:'Fortaleza',a:'la',jefe:'elena',tit:['Conquistador de la Fortaleza','Conquistadora de la Fortaleza'],rw:['tab','hielo']},
+  {n:5,nm:'Cumbre de los Maestros',c:'Cumbre',a:'la',jefe:'victor',tit:['Rey de la Cumbre','Reina de la Cumbre'],rw:['pcs','mith']}];
+const regDe=J=>(J.a==='el'?'del ':'de la ')+J.c;
+const RIV_F={pepa:1,lucia:1,nora:1,sofia:1,elena:1};
+const RWK={tab:'Tablero',pcs:'Piezas',frm:'Marco',tit:'Título'};
+const RWD={
+  tab:[{id:'clas',n:'Clásico',lv:1,c:['#efd9b4','#a8774f']},{id:'bosq',n:'Bosque',lv:3,c:['#eeeed2','#769656']},{id:'mar',n:'Mar',lv:6,c:['#dee3e6','#8ca2ad']},
+    {id:'arena',n:'Arena',lv:9,c:['#f3e4c7','#c39b6b']},{id:'marm',n:'Mármol',lv:12,c:['#ebebe8','#a3a29c']},{id:'coral',n:'Coral',lv:16,c:['#f6e2d8','#c47e6c']},
+    {id:'lav',n:'Lavanda',lv:20,c:['#ebe5f3','#9a87bb']},{id:'noche',n:'Noche',lv:25,c:['#cfd6e0','#74849b']},{id:'jade',n:'Jade',lv:30,c:['#e2efe6','#5f9b7c']},
+    {id:'real',n:'Real',lv:40,c:['#f1e7cf','#8a6b9f']},{id:'otono',n:'Otoño',reg:2,c:['#f4e1c6','#b9733f']},{id:'hielo',n:'Hielo',reg:4,c:['#edf5f8','#7ea6bd']}],
+  pcs:[{id:'clas',n:'Clásicas',lv:1,w:['#fbf6ea','#2a1a10','#2a1a10'],b:['#2b2019','#0d0805','#efe3cc']},{id:'mad',n:'Madera',lv:7,w:['#f1d9ad','#3a2414','#3a2414'],b:['#6e4528','#1c1009','#f3dcb2']},
+    {id:'tinta',n:'Tinta',lv:14,w:['#f4f7fb','#1d2b3d','#1d2b3d'],b:['#22395a','#0b1420','#e3ecf7']},{id:'rubi',n:'Rubí',lv:22,w:['#fbf3ea','#3b1d1d','#3b1d1d'],b:['#7b1f2c','#2a070c','#f8dede']},
+    {id:'oro',n:'Oro y ébano',lv:35,w:['#f5df97','#4a3410','#4a3410'],b:['#1d1916','#000','#e7c35f']},{id:'mith',n:'Plata y noche',reg:5,w:['#eef2f6','#2a3442','#2a3442'],b:['#36404e','#0e141b','#dfe7ef']}],
+  frm:[{id:'mad',n:'Madera',lv:1,g:'linear-gradient(145deg,#6a452b,#3b2415)'},{id:'nogal',n:'Nogal',lv:4,g:'linear-gradient(145deg,#4b2f1d,#1f120a)'},
+    {id:'piedra',n:'Piedra',lv:11,g:'linear-gradient(145deg,#8f8b83,#4f4b45)'},{id:'hierro',n:'Hierro',lv:18,g:'linear-gradient(145deg,#5d6672,#262b32)'},
+    {id:'plata',n:'Plata',lv:28,g:'linear-gradient(145deg,#e1e5ea,#8d949d)'},{id:'oro',n:'Oro',lv:45,g:'linear-gradient(145deg,#f0cd68,#8b6416)'},
+    {id:'leyenda',n:'Leyenda',lv:50,g:'linear-gradient(145deg,#4a3384,#150c30)'},{id:'prad',n:'Pradera',reg:1,g:'linear-gradient(145deg,#77a356,#365424)'},
+    {id:'cobre',n:'Cobre',reg:3,g:'linear-gradient(145deg,#c27a4a,#5e2f16)'}]};
+let rpg=store.get('rpg',null),rpgOn=store.get('rpgOn',true)!==false,rpgQuiet=/[?&]test\b/.test(location.search),jefePend=null;
+const rpgNew=()=>({xp:0,snap:null,dd:'',dx:0,log:[],ev:{},eq:{tab:'clas',pcs:'clas',frm:'mad',tit:''},g:'m',name:'',jefes:{},q:[],md:{},wk:null,ana:[],tip:0,ini:0});
+if(rpg&&typeof rpg==='object'&&typeof rpg.xp==='number'&&isFinite(rpg.xp)){const B=rpgNew();rpg=Object.assign(B,rpg);
+  for(const k of['ev','eq','jefes','md'])if(!rpg[k]||typeof rpg[k]!=='object'||Array.isArray(rpg[k]))rpg[k]=rpgNew()[k];
+  for(const k of['log','q','ana'])if(!Array.isArray(rpg[k]))rpg[k]=[];rpg.eq=Object.assign(rpgNew().eq,rpg.eq)}
+else rpg=null;
+const rpgSave=()=>{if(rpg)store.set('rpg',rpg)};
+function rpgLv(x){if(x==null)x=rpg?rpg.xp:0;let L=1;while(L<RPG_MAX&&x>=lvXP(L+1))L++;const a=lvXP(L),b=L<RPG_MAX?lvXP(L+1):a;
+  return{lv:L,in:x-a,need:b-a,f:L>=RPG_MAX?1:(x-a)/(b-a)}}
+const rpgGi=()=>rpg&&rpg.g==='f'?1:0;
+function rpgTitleOf(L){let t=RPG_T[0];for(const x of RPG_T)if(L>=x[0])t=x;return t[1+rpgGi()]||t[1]}
+function rpgTits(){return[{id:'',n:'Según tu nivel',lv:1,auto:1}].concat(RPG_T.map(t=>({id:'t'+t[0],n:t[1+rpgGi()]||t[1],lv:t[0]})),REG.map(r=>({id:'r'+r.n,n:r.tit[rpgGi()],reg:r.n})))}
+const rpgHas=it=>!!rpg&&(it.reg?!!rpg.jefes[it.reg]:rpgLv().lv>=(it.lv||1));
+function rwList(k){return k==='tit'?rpgTits():RWD[k]}
+function rwFind(k,id){const L=rwList(k),it=L.find(x=>x.id===id);return it&&rpgHas(it)?it:L[0]}
+function rpgTitle(){return rpg&&rpg.eq.tit?rwFind('tit',rpg.eq.tit).n.replace('Según tu nivel',rpgTitleOf(rpgLv().lv)):rpgTitleOf(rpgLv().lv)}
+// lo que llevas puesto: colores del tablero, de las piezas y el marco
+function rpgApply(){
+  let css='';if(rpg){const T=rwFind('tab',rpg.eq.tab),P=rwFind('pcs',rpg.eq.pcs),F=rwFind('frm',rpg.eq.frm);
+    if(T.id!=='clas')css+=`:root{--lt:${T.c[0]};--dk:${T.c[1]}}`;
+    if(P.id!=='clas')css+=`.pc.w{--pf:${P.w[0]};--ps:${P.w[1]};--pd:${P.w[2]}}.pc.b{--pf:${P.b[0]};--ps:${P.b[1]};--pd:${P.b[2]}}`;
+    if(F.id!=='mad')css+=`.frame,.rpgfr{background:${F.g}}`}
+  let s=$('rpgSt');if(!s){s=document.createElement('style');s.id='rpgSt';document.head.appendChild(s)}if(s.textContent!==css)s.textContent=css}
+// ganar experiencia. «grind»: lo que se puede repetir sin fin (desafíos, partidas, ejercicios, series);
+// a partir de RPG_CAP en un día rinde la mitad, y desde el doble, la cuarta parte. Misiones, exámenes, logros y jefes, siempre enteros.
+function rpgGain(n,t,grind,k){
+  if(!rpg||!(n>0))return 0;const d=today();if(rpg.dd!==d){rpg.dd=d;rpg.dx=0}
+  if(grind){const m=rpg.dx<RPG_CAP?1:rpg.dx<2*RPG_CAP?.5:.25;n=Math.max(1,Math.round(n*m));rpg.dx+=n}
+  n=Math.round(n);const L0=rpgLv().lv;rpg.xp+=n;const L1=rpgLv().lv;
+  const h=rpg.log[0];if(h&&h.t===t&&h.d===d){h.n+=n;h.k=(h.k||1)+(k||1)}else{rpg.log.unshift({d,t,n,k:k||1});rpg.log=rpg.log.slice(0,24)}
+  if(L1>L0){const q=rpg.q.find(x=>x.k==='lv');if(q)q.to=L1;else rpg.q.push({k:'lv',from:L0,to:L1})}
+  if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toast('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
+  rpgSave();rpgFx(n);return n}
+const rpgEv=(k,d)=>{if(rpg){rpg.ev[k]=(rpg.ev[k]||0)+(d||1);rpgSave()}};
+// «+12 XP» que sube desde tu nivel (o desde la esquina si la cabecera no se ve)
+function rpgFx(n){if(!rpgOn)return;rpgFx.n=(rpgFx.n||0)+n;clearTimeout(rpgFx.t);
+  rpgFx.t=setTimeout(()=>{const e=$('lvPill'),v=rpgFx.n;rpgFx.n=0;if(!e||e.hidden||!e.offsetParent)return;const r=e.getBoundingClientRect(),off=r.bottom<8;
+    const s=document.createElement('span');s.className='xpfx';s.setAttribute('aria-hidden','true');s.textContent='+'+v+' XP';
+    s.style.left=(off?window.innerWidth-52:r.left+r.width/2)+'px';s.style.top=(off?10:r.bottom+2)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);
+    e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')},90)}
+// contadores que ya guardaba la app: se compara con la última foto y se da experiencia por lo nuevo
+const RPG_W={top:[30,'Tema de la Ruta'],ex:[75,'Examen de región'],fin:[20,'Estrella de finales'],log:[40,'Logro'],ser:[10,'Serie de entrenamiento',1],
+  ses:[50,'Sesión de 10 minutos'],riv:[60,'Rival de la liga vencido'],hist:[20,'Partida histórica'],estr:[20,'Estructura de peones']};
+const finStarN=()=>FIN.reduce((a,f)=>a+((finP[f.id]||{}).s||0),0);
+function rpgCnt(){let ex=0;for(const k in prog.ex){const e=prog.ex[k]||{};ex+=(e.p?1:0)+(e.g?1:0)}
+  return{top:Object.keys(prog.t).length,ex,fin:finStarN(),log:logP?Object.keys(logP).length:0,
+    ser:(cmbRec.n||0)+(valRec.n||0)+(rushRec.n||0)+VB_M.reduce((a,[k])=>a+((vbRec[k]&&vbRec[k].n)||0),0),
+    ses:sesRec.n||0,riv:rivBeatN(),hist:Object.keys(histB).length,estr:Object.keys(estrB).length}}
+// la primera vez: experiencia por todo lo que ya habías hecho, para no empezar de cero
+function rpgInit(){
+  rpg=rpgNew();const c=rpgCnt();let x=0;for(const k in RPG_W)x+=(c[k]||0)*RPG_W[k][0];
+  x+=(pst.ok||0)*10+(coach.w||0)*40+(coach.d||0)*20+(coach.l||0)*8+Object.keys(doneLines).length*6+Object.keys(racha.log||{}).length*RPG_MALL+tourH.length*60;
+  for(const k in varRec){const R=varRec[k]||{};x+=(R.w||0)*30+(R.d||0)*15+(R.l||0)*6}
+  rpg.snap=c;rpg.xp=Math.round(x);rpg.ini=rpg.xp;rpg.dd=today();
+  if(rpg.xp>0){rpg.q.push({k:'ini'});rpg.tip=1;rpg.log=[{d:today(),t:'Lo que ya habías hecho',n:rpg.xp,k:1}]}
+  rpgSave()}
+function rpgSync(){
+  if(!rpg){rpgInit();rpgApply();return}
+  const c=rpgCnt(),s=rpg.snap||{};let ch=!rpg.snap;
+  for(const k in RPG_W){const d=(c[k]||0)-(s[k]||0);if(d)ch=true;
+    if(d>0){const W=RPG_W[k];rpgGain(d*W[0],W[1],W[2],d);if(k==='fin'||k==='ser'||k==='ses')rpg.ev[k]=(rpg.ev[k]||0)+d}}
+  if(ch){rpg.snap=c;rpgSave()}rpgWeek()}
+// desafíos: más si el problema es difícil para tu Elo de problemas; los repetidos, casi nada
+function rpgPuz(p,r0,rep){return rpgGain(rep?2:Math.max(4,Math.min(25,10+(p.r-r0)/25)),'Desafío resuelto',1)}
+// partidas: ganar a alguien más fuerte da más; las muy cortas no dan nada (así no se puede abandonar para farmear)
+function rpgGame(res,nm,G){
+  if(!rpg||nm<10)return 0;const opp=+G.opp||1000,me=coach.elo!=null?coach.elo:opp;
+  let x=res==='w'?40+Math.max(-30,Math.min(60,(opp-me)/10)):res==='d'?20+Math.max(-12,Math.min(30,(opp-me)/20)):8;
+  if(G.var)x*=.8;else if(G.aids)x*=.5;if(G.from||G.odds)x*=.5;
+  rpgEv('game');if(res==='w')rpgEv('win');
+  return rpgGain(x,res==='w'?'Partida ganada':res==='d'?'Partida en tablas':'Partida jugada',1)}
+function rpgAna(id){if(!rpg||rpg.ana.includes(id))return;rpg.ana=[id].concat(rpg.ana).slice(0,80);rpgEv('ana');rpgGain(10,'Partida analizada',1)}
+function rpgMis(k){if(!rpg)return 0;const d=today();if(rpg.md.d!==d)rpg.md={d};if(rpg.md[k])return 0;rpg.md[k]=1;if(k==='all')rpgEv('hoy');
+  return rpgGain(k==='all'?RPG_MALL:RPG_MIS,k==='all'?'Todas las misiones de hoy':'Misión de hoy')}
+// misión de la semana: una cada semana (de lunes a domingo), por turnos
+const WKM=[
+  {id:'puz',n:30,t:'Resuelve 30 desafíos',d:'En Desafíos o con el problema del día: cuenta cada desafío que terminas.'},
+  {id:'learn',n:25,t:'Completa 25 ejercicios o repasos',d:'De la Ruta, los finales, tus errores o tu repertorio.'},
+  {id:'game',n:5,t:'Termina 5 partidas contra la máquina',d:'De al menos 10 jugadas: partida normal, rivales o torneo.'},
+  {id:'ana',n:3,t:'Analiza 3 de tus partidas',d:'Al terminar una partida, o desde el Entrenador, pulsa «Analizar».'},
+  {id:'ser',n:6,t:'Juega 6 series de entrenamiento',d:'Visión del tablero, ¿Cuál es mejor?, Adivina la valoración o Contrarreloj.'},
+  {id:'hoy',n:4,t:'Cumple tus misiones de hoy 4 días',d:'Cuatro días distintos de esta semana.'},
+  {id:'win',n:3,t:'Gana 3 partidas',d:'Contra la máquina o tus rivales, de al menos 10 jugadas.'},
+  {id:'fin',n:4,t:'Gana 4 estrellas nuevas en finales',d:'En la escuela de finales de la Ruta.'}];
+const wkNum=()=>Math.floor((dnum(today())+3)/7);
+const wkOk=M=>M.id!=='fin'||FIN.length*3-finStarN()>=M.n;
+function rpgWeek(){
+  if(!rpg)return null;const n=wkNum();
+  if(!rpg.wk||rpg.wk.n!==n){const i=n%WKM.length;let M=WKM[i];for(let j=1;j<WKM.length&&!wkOk(M);j++)M=WKM[(i+j)%WKM.length];
+    rpg.wk={n,id:M.id,base:Object.assign({},rpg.ev),done:''};rpgSave()}
+  const M=WKM.find(m=>m.id===rpg.wk.id)||WKM[0],v=Math.max(0,Math.min(M.n,(rpg.ev[M.id]||0)-(rpg.wk.base[M.id]||0)));
+  if(v>=M.n&&!rpg.wk.done){rpg.wk.done=today();rpgSave();const x=rpgGain(RPG_WK,'Misión de la semana');if(rpgOn)toast(`¡Misión de la semana cumplida! +${x} XP`)}
+  return{M,v,done:!!rpg.wk.done,left:7-((dnum(today())+3)%7)}}
+function rpgWeekRow(){
+  const W=rpgOn&&rpgWeek();if(!W)return'';const{M,v,done,left}=W;
+  return `<div class="wkm${done?' done':''}"><div class="wkh"><b>Misión de la semana</b><span>${done?'¡Cumplida!':left===1?'Último día':`Quedan ${left} días`}</span></div>
+    <p class="wkt">${M.t}</p><p class="sub">${M.d}</p><div class="xpb sm" role="progressbar" aria-label="Misión de la semana" aria-valuemin="0" aria-valuemax="${M.n}" aria-valuenow="${v}"><i style="width:${(100*v/M.n).toFixed(1)}%"></i></div>
+    <p class="wkf"><span>${v} de ${M.n}</span><span class="xpt">${done?'✓ ':''}+${RPG_WK} XP</span></p></div>`}
+// jefes de región: un rival de la liga, más fuerte que el examen. Hay que ganarle sin deshacer ni pistas.
+function jefeGo(n){
+  const J=REG[n-1],lv=LEVELS.find(l=>l.n===n);if(!J||!lv)return;
+  if(!levelStats(lv).examOk){toast('Primero aprueba el examen de la región.');return}
+  rpgShow(false);if(duo){duo=false;store.set('duo',false)}jefePend=n;newGame();window.scrollTo({top:0,behavior:'smooth'})}
+function rpgJefe(n,res,clean){
+  const J=REG[n-1];if(!J||!rpg)return;const won=res==='w'&&clean,first=won&&!rpg.jefes[n];
+  game.jefeEnd={n,res,won,first};
+  if(first){rpg.jefes[n]=today();rpgGain(RPG_JEFE,'Jefe vencido: '+J.c);rpg.q.push({k:'jefe',n});rpgSave()}}
+// novedades que trae subir del nivel «a» al «b»
+function rpgUnl(a,b){const out=[];for(const k of['tab','pcs','frm'])for(const it of RWD[k])if(!it.reg&&it.lv>a&&it.lv<=b)out.push([k,it]);
+  for(const it of rpgTits())if(!it.reg&&!it.auto&&it.lv>a&&it.lv<=b)out.push(['tit',it]);return out}
+// muestras de color del equipo
+function pcSw(p,it,c){const v=it[c]||RWD.pcs[0][c];return `<svg class="pc ${c}" viewBox="3.5 2 38 38" style="--pf:${v[0]};--ps:${v[1]};--pd:${v[2]}" aria-hidden="true"><use href="#pc-${p}"/></svg>`}
+function rwSw(k,it){
+  if(k==='tab')return `<i class="sw swt" style="--a:${it.c[0]};--b:${it.c[1]}" aria-hidden="true"></i>`;
+  if(k==='pcs')return `<i class="sw swp" aria-hidden="true">${pcSw('n',it,'w')}${pcSw('n',it,'b')}</i>`;
+  if(k==='frm')return `<i class="sw swf" style="background:${it.g}" aria-hidden="true"><b></b></i>`;
+  return `<i class="sw swl" aria-hidden="true">${it.auto?'Aa':'❦'}</i>`}
+const rwChip=([k,it])=>`<span class="rwc">${rwSw(k,it)}<span><small>${RWK[k]}</small>${it.n}</span></span>`;
+// escudo con la pieza de tu rango y el número de nivel
+function rpgEmb(L,s){const T=RPG_TIER(L);
+  return `<svg class="emb" width="${s}" height="${Math.round(s*1.125)}" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 60 11.5V36c0 17.5-12.4 28.6-28 34C16.4 64.6 4 53.5 4 36V11.5Z" fill="${T[0]}"/><path d="M32 2 60 11.5V36c0 17.5-12.4 28.6-28 34Z" fill="#000" opacity=".12"/>
+    <path d="M32 7.5 55 15.4V36c0 14.4-10.2 23.7-23 28.4C19.2 59.7 9 50.4 9 36V15.4Z" fill="none" stroke="${T[1]}" stroke-opacity=".6" stroke-width="1.5"/>
+    <svg x="14" y="10" width="36" height="36" viewBox="3.5 2 38 38" style="--pf:${T[1]};--ps:rgba(20,12,6,.7);--pd:rgba(20,12,6,.7)"><use href="#pc-${RPG_PC(L)}"/></svg>
+    <path d="M12 47.5h40l-3.5 8.5h-33Z" fill="rgba(15,10,5,.45)"/><text x="32" y="54.4" text-anchor="middle" class="embn">${L}</text></svg>`}
+// ---------- cabecera: tu nivel ----------
+function lvPill(){
+  const e=$('lvPill');if(!e)return;e.hidden=!rpgOn||!rpg;if(e.hidden)return;const P=rpgLv(),C=2*Math.PI*15;
+  const h=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${P.f>0?`<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(C*P.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>`:''}</svg><b class="pn">${P.lv}</b> <span>nivel</span><span class="vh">: tu personaje, ${rpgTitle()}. ${P.lv<RPG_MAX?`${fmtN(P.in)} de ${fmtN(P.need)} puntos de experiencia para el nivel ${P.lv+1}.`:'Nivel máximo.'}</span>`;
+  if(h!==e.dataset.h){e.innerHTML=h;e.dataset.h=h}}
+// ---------- hoja del personaje ----------
+let rpgUI={open:false,tab:'ficha',eq:'tab',ret:null};
+const RPG_AB={tac:'TÁC',calc:'CÁL',vis:'VIS',juic:'JUI',aper:'APE',fin:'FIN'};
+function rpgDay(d){const t=dnum(today()),x=dnum(d);return x===t?'hoy':x===t-1?'ayer':fmtD(d).replace(/ de \d{4}$/,'')}
+function rpgCard(){
+  const P=rpgLv(),t=rpgUI.tab;
+  let x=`<div class="rpgh">${rpgEmb(P.lv,60)}<div class="rpgw"><h2 id="rpgT">Tu personaje</h2><label class="vh" for="rpgName">Nombre de tu personaje</label><input id="rpgName" class="rpgnm" maxlength="20" placeholder="Ponle nombre" autocomplete="off" spellcheck="false"><p class="rpgt"><b>Nivel ${P.lv}</b> · ${rpgTitle()}</p></div><button class="xbtn" data-a="rpgclose" aria-label="Cerrar">✕</button></div>
+    <div class="xpb" role="progressbar" aria-label="Experiencia para el nivel ${Math.min(RPG_MAX,P.lv+1)}" aria-valuemin="0" aria-valuemax="${P.need||1}" aria-valuenow="${P.need?P.in:1}"><i style="width:${(100*P.f).toFixed(1)}%"></i></div>
+    <p class="xpl">${P.lv<RPG_MAX?`<span>${fmtN(P.in)} / ${fmtN(P.need)} XP</span><span>${fmtN(rpg.xp)} XP en total</span>`:`<span>Nivel máximo</span><span>${fmtN(rpg.xp)} XP en total</span>`}</p>
+    <div class="seg rpgtabs" role="group" aria-label="Secciones">${[['ficha','Ficha'],['mis','Misiones'],['eq','Equipo']].map(([k,l])=>`<button data-a="rpgtab" data-v="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
+  if(t==='ficha'){
+    const D=perfData(),v=D.v;
+    x+=`<h3 class="lab">Atributos</h3><div class="pfl rpga">${PERF_K.map(([k,n])=>`<div class="pfrow"><span class="pfn2"><abbr title="${n}" aria-hidden="true">${RPG_AB[k]}</abbr><span>${n}</span></span><span class="pfbar" aria-hidden="true"><i style="width:${v[k]||0}%"></i></span><b>${v[k]==null?'—':v[k]}</b></div>`).join('')}</div>
+      <p class="note">Salen de cómo juegas y entrenas, como tu perfil del Entrenador: suben cuando mejoras de verdad, no con la experiencia. Tu fuerza la mide tu Elo${coach.elo!=null?` (${coach.elo})`:''}; el nivel mide tu constancia.</p>
+      <h3 class="lab">Regiones</h3><div class="rgl">${REG.map(J=>{const w=rpg.jefes[J.n];return `<span class="rgc${w?' won':''}">${w?'<i aria-hidden="true">⚑</i>':''}${J.c}<span class="vh">${w?': conquistada':': sin conquistar'}</span></span>`}).join('')}</div>
+      <div class="lact"><button class="btn" data-a="rpgmap">Ver el mapa de la Ruta</button></div>`;
+    if(rpg.log.length)x+=`<h3 class="lab">Últimas ganancias</h3><ul class="xpls">${rpg.log.slice(0,6).map(h=>`<li><span>${h.t}${h.k>1?` <small>×${h.k}</small>`:''}</span><small>${rpgDay(h.d)}</small><b>+${fmtN(h.n)}</b></li>`).join('')}</ul>`;
+    x+=`<details class="rpgd"><summary>Cómo se gana experiencia</summary><ul>
+      <li><b>Desafíos:</b> de 4 a 25, más cuanto más difícil sea para ti (2 si ya lo habías resuelto).</li>
+      <li><b>Partidas:</b> ganar da de 10 a 100, más cuanto más fuerte sea el rival; tablas, hasta 50; perder, 8. Las de menos de 10 jugadas no cuentan, y con deshacer o pistas, la mitad.</li>
+      <li><b>Aprender:</b> cada ejercicio o repaso, 6; cada tema de la Ruta, 30; cada parte de un examen, 75; cada estrella de finales, 20; analizar una partida, 10.</li>
+      <li><b>Misiones:</b> 30 cada misión de hoy y 60 más si las cumples todas; la de la semana, 300; cada jefe de región, 300.</li>
+      <li><b>Otros:</b> cada logro, 40; cada sesión de 10 minutos, 50; cada serie de entrenamiento, 10.</li>
+      <li>Para premiar la constancia y no el atracón, a partir de ${RPG_CAP} XP de práctica en un día lo que ganas rinde la mitad (y la cuarta parte desde ${2*RPG_CAP}). Las misiones, los exámenes, los logros y los jefes siempre cuentan enteros.</li></ul></details>
+      <p class="lab" style="margin-top:14px">Títulos en</p><div class="seg" id="segRpgG"><button data-a="rpgg" data-v="m" class="${rpg.g!=='f'?'on':''}" aria-pressed="${rpg.g!=='f'}">Masculino</button><button data-a="rpgg" data-v="f" class="${rpg.g==='f'?'on':''}" aria-pressed="${rpg.g==='f'}">Femenino</button></div>
+      <button class="chip on" data-a="rpgon" style="margin-top:12px">Modo aventura: sí</button><p class="sub" style="margin-top:6px">Si lo desactivas, desaparecen tu nivel de la cabecera, la experiencia y las misiones semanales. Lo que ganes se sigue guardando.</p>`}
+  else if(t==='mis'){
+    hoyGet();const R=rachaNow();
+    x+=`<h3 class="lab">Misiones de hoy <span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span></h3><div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span><span class="xpt">${G.s.ok?'✓ ':''}+${RPG_MIS}</span></button>`}).join('')}</div>
+      <p class="sub" style="margin-top:6px">${hoy.done?'¡Todas cumplidas! Mañana, más.':`Si las cumples todas, ${RPG_MALL} XP más y un día más de racha.`}</p>${rpgWeekRow()}`}
+  else{
+    const k=rpgUI.eq,L=rwList(k),cur=k==='tit'?rpg.eq.tit:rwFind(k,rpg.eq[k]).id,B='r..k.pp..N..P..K'.split('');
+    x+=`<div class="rpgpv"><div class="rpgfr"><div class="rpgmb" aria-hidden="true">${B.map((p,i)=>`<i class="${((i>>2)+(i&3))&1?'d':''}">${p!=='.'?glyph(p):''}</i>`).join('')}</div></div><div><p class="rpgt"><b>${rpg.name?rpg.name.replace(/[<>&"]/g,''):'Tú'}</b></p><p class="sub">${rpgTitle()}</p><p class="sub">${['tab','pcs','frm'].map(q=>`${RWK[q]}: ${rwFind(q,rpg.eq[q]).n.toLowerCase()}`).join(' · ')}</p></div></div>
+      <div class="seg" id="segEq" role="group" aria-label="Qué equipar">${Object.entries(RWK).map(([q,l])=>`<button data-a="rpgeqt" data-v="${q}" class="${k===q?'on':''}" aria-pressed="${k===q}">${l}</button>`).join('')}</div>
+      <div class="rwg">${L.map(it=>{const has=rpgHas(it),on=it.id===cur,req=it.reg?`Jefe ${regDe(REG[it.reg-1])}`:`Nivel ${it.lv}`;
+        return `<button class="rwi${on?' on':''}${has?'':' lock'}" data-a="rpgeq" data-k="${k}" data-v="${it.id}" aria-pressed="${on}"${has?'':' aria-disabled="true"'}>${rwSw(k,it)}<span class="rwn">${it.n}<small>${on?'Equipado':has?(it.reg?REG[it.reg-1].c:'Disponible'):'🔒 '+req}</small></span></button>`}).join('')}</div>
+      <p class="note">Subiendo de nivel y venciendo a los jefes de las regiones consigues más tableros, piezas, marcos y títulos.</p>`}
+  return x}
+function rpgSheet(){const d=$('rpgDlg');if(!d)return;const on=rpgUI.open&&!!rpg;d.hidden=!on;if(!on){rpgSheet.last=null;return}
+  document.body.classList.add('noscroll');const In=$('rpgIn'),h='<div class="grab" aria-hidden="true"></div>'+rpgCard();
+  if(h!==rpgSheet.last){const sc=In.scrollTop;In.innerHTML=h;In.scrollTop=sc;rpgSheet.last=h}
+  const i=$('rpgName');if(i&&document.activeElement!==i)i.value=rpg.name||''}
+function rpgShow(v,tab){if(tab)rpgUI.tab=tab;if(v===rpgUI.open){if(v)render();return}rpgUI.open=v;
+  if(v){if(hoyOpen)hoyOpen=false;rpgUI.ret=document.activeElement}render();
+  if(v){const x=document.querySelector('#rpgIn .xbtn');if(x)x.focus()}else if(rpgUI.ret&&rpgUI.ret.isConnected&&rpgUI.ret.focus)rpgUI.ret.focus()}
+const rpgRefocus=sel=>{const b=document.querySelector(sel);if(b)b.focus()};
+// ---------- ventana de «¡Subes de nivel!», bienvenida y región conquistada ----------
+let rpgMod=false,rpgModRet=null;
+function rpgIdle(){
+  if(rpgUI.open||hoyOpen||rpgMod)return false;if(document.querySelector('.sheet:not([hidden]),.dlg:not([hidden]),.wrapdlg:not([hidden]),.trfov,.qrbig'))return false;
+  if(ses&&!ses.done)return false;if(act&&act.kind==='rush')return false;
+  if(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0))return false;return true}
+const rpgT0=Date.now();
+// espera a que no haya nada a medias (partida, contrarreloj, otra ventana) y a que la app termine de arrancar
+function rpgModalTick(){if(!rpg||!rpg.q.length||rpgQuiet&&!rpgModalTick.on)return;if(!rpgOn){rpg.q=[];rpgSave();return}
+  if(Date.now()-rpgT0<1500||!rpgIdle()){clearTimeout(rpgModalTick.t);rpgModalTick.t=setTimeout(rpgModalTick,1000);return}const it=rpg.q.shift();rpgSave();rpgModalOpen(it)}
+function rpgModalOpen(it){
+  const P=rpgLv();let h='',eq=false;
+  if(it.k==='ini')h=`<p class="lvk">Modo aventura</p><h2 id="lvT">Empiezas en el nivel ${P.lv}</h2>${rpgEmb(P.lv,92)}<p class="lvt">${rpgTitleOf(P.lv)}</p>
+    <p class="sub">Lo que ya habías hecho cuenta: ${fmtN(rpg.ini)} puntos de experiencia por tus desafíos, partidas, la Ruta, tus logros… Desde ahora, todo lo que entrenes te hace subir de nivel y desbloquea tableros, piezas, marcos y títulos.</p>`;
+  else if(it.k==='lv'){const t0=rpgTitleOf(it.from),t1=rpgTitleOf(it.to),U=rpgUnl(it.from,it.to);eq=U.length>0;rpgModalOpen.eq=U.length?U[0][0]:null;
+    h=`<p class="lvk">¡Subes de nivel!</p><h2 id="lvT">Nivel ${it.to}</h2>${rpgEmb(it.to,92)}<p class="lvt">${t1!==t0?`Nuevo título: <b>${t1}</b>`:t1}</p>${U.length?`<p class="lab">Desbloqueas</p><div class="lvu">${U.map(rwChip).join('')}</div>`:''}`}
+  else if(it.k==='jefe'){const J=REG[it.n-1],R=J&&RIVM[J.jefe];if(!J||!R)return;const rk=J.rw[0],ri=RWD[rk].find(x=>x.id===J.rw[1]);eq=true;rpgModalOpen.eq=rk;
+    h=`<p class="lvk">¡Región conquistada!</p><h2 id="lvT">${J.nm}</h2><div class="lvav">${rivAv(R,'')}</div><p class="lvt">Has vencido a ${R.n}, ${RIV_F[R.id]?'la jefa':'el jefe'} de la región.</p>
+      <p class="lab">Recompensas</p><div class="lvu">${rwChip(['tit',{n:J.tit[rpgGi()]}])}${ri?rwChip([rk,ri]):''}<span class="rwc"><i class="sw swx" aria-hidden="true">XP</i><span><small>Experiencia</small>+${RPG_JEFE}</span></span></div>`}
+  if(!h)return;
+  let o=$('lvDlg');if(!o){o=document.createElement('div');o.id='lvDlg';o.className='lvdlg';o.innerHTML='<div class="lvin" role="dialog" aria-modal="true" aria-labelledby="lvT"></div>';document.body.appendChild(o)}
+  o.querySelector('.lvin').innerHTML=`<div class="lvray" aria-hidden="true"></div>${h}<div class="lact">${it.k==='ini'?'<button class="btn" data-a="lvok">Seguir</button><button class="btn pri" data-a="lvgo">Ver mi personaje</button>':eq?'<button class="btn" data-a="lvok">Seguir</button><button class="btn pri" data-a="lveq">Equipar</button>':'<button class="btn pri" data-a="lvok">¡Bien!</button>'}</div>`;
+  rpgModRet=document.activeElement;rpgMod=true;o.hidden=false;document.body.classList.add('noscroll');sfx('lv');
+  const b=o.querySelector('.btn.pri');if(b)b.focus({preventScroll:true})}
+function rpgModalClose(){const o=$('lvDlg');if(o)o.hidden=true;rpgMod=false;if(!hoyOpen&&!rpgUI.open)document.body.classList.remove('noscroll');
+  if(rpgModRet&&rpgModRet.isConnected)try{rpgModRet.focus({preventScroll:true})}catch(e){}rpgModRet=null;setTimeout(()=>{if(!rpgMod)rpgModalTick()},350)}
+// ---------- mapa de la Ruta: cinco regiones ----------
+const REG_P=[[13,79],[34,47],[54,75],[73,42],[89,16]];
+function regMap(rec){
+  const W=340,H=220,pt=REG_P.map(([x,y])=>[x*W/100,y*H/100]),f=p=>p.map(v=>v.toFixed(1)).join(',');
+  const seg=i=>{const p0=pt[i-1]||pt[i],p1=pt[i],p2=pt[i+1],p3=pt[i+2]||p2;return `C${f([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])} ${f([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])} ${f(p2)}`};
+  let all='M'+f(pt[0]),dn='M'+f(pt[0]);for(let i=0;i<pt.length-1;i++){all+=seg(i);if(i<rec-1)dn+=seg(i)}
+  const tree=(x,y,s)=>`<path d="M${x} ${y-14*s}l${7*s} ${11*s}h-${3*s}l${5*s} ${8*s}h-${18*s}l${5*s} -${8*s}h-${3*s}z" class="mt"/><rect x="${x-1.2*s}" y="${y+5*s}" width="${2.4*s}" height="${4*s}" class="mtk"/>`;
+  const svg=`<svg class="rmsvg" viewBox="0 0 ${W} ${H}" aria-hidden="true" preserveAspectRatio="none">
+    <defs><clipPath id="rmclip"><rect width="${W}" height="${H}" rx="16"/></clipPath></defs><rect width="${W}" height="${H}" rx="16" class="mbg"/><g clip-path="url(#rmclip)">
+    <path d="M0 ${H}V176Q34 156 74 168T150 182Q132 204 110 ${H}Z" class="mg"/><path d="M0 ${H}V196Q50 182 96 198T168 ${H}Z" class="mg2"/>
+    ${tree(62,92,1)}${tree(80,76,1.2)}${tree(150,92,.9)}${tree(166,80,1.1)}${tree(136,68,.8)}
+    <path d="M150 ${H}l14-30 10 8 12-22 14 26 8-6 16 24Z" class="mr"/><path d="M196 ${H}l10-16 9 6 9-12 12 22Z" class="mr2"/>
+    <path d="M268 118v-26h6v6h5v-6h6v6h5v-6h6v26Z" class="mc"/><path d="M279 92v-10h12v10" class="mc"/><path d="M285 82v-8l7 3-7 3" class="mcf"/>
+    <path d="M238 70 296 2 ${W} 52V70Z" class="mm"/><path d="M286 14 296 2 306 14l-5 4-5-5-5 6Z" class="ms"/>
+    </g><path d="${all}" class="mp"/><path d="${dn}" class="mpd"/></svg>`;
+  const nodes=REG.map((J,i)=>{const lv=LEVELS.find(l=>l.n===J.n);if(!lv)return'';const s=levelStats(lv),w=rpg&&rpg.jefes[J.n],cur=J.n===rec&&!w,boss=s.examOk&&!w;
+    return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}"><span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
+  return `<div class="rmapv">${svg}${nodes}</div>`}
+function jefeBox(lv,s){
+  const J=REG[lv.n-1],R=J&&RIVM[J.jefe];if(!R)return'';const w=rpg&&rpg.jefes[J.n],f=RIV_F[R.id],rk=J.rw[0],ri=RWD[rk].find(x=>x.id===J.rw[1]);
+  const rw=`título «${J.tit[rpgGi()]}»${ri?`, ${RWK[rk].toLowerCase()} ${ri.n}`:''} y ${RPG_JEFE} XP`;
+  return `<div class="jefe${w?' won':''}">${rivAv(R,'')}<div class="jt"><p class="lab">${f?'Jefa':'Jefe'} de la región</p><b>${R.n} · ${R.elo} Elo</b><small>${w?`Conquistada el ${fmtD(w)}. Recompensa: ${rw}.`:s.examOk?`Gána${f?'la':'le'} sin deshacer ni pistas para conquistar la región. Recompensa: ${rw}.`:`Aprueba el examen para desafiar${f?'la':'le'}. Recompensa: ${rw}.`}</small></div>${w?'<span class="jok" aria-hidden="true">⚑</span>':`<button class="btn${s.examOk?' pri':''}" data-a="jefe" data-v="${J.n}"${s.examOk?'':' aria-disabled="true"'}>Desafiar</button>`}</div>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rpgName'&&rpg){rpg.name=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,20);rpgSave();render()}});
+rpgApply();
 
 // ---------- pintado ----------
 const xy=sq=>{let r=sq>>3,c=sq&7;if(boardBottom()==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
@@ -3429,8 +3787,10 @@ function renderBoard(){
   {const R=rivOf();if(R&&rivMsg&&!over&&tab==='play'&&!act&&!antWait)h+=`<div class="rmsg" role="status">${rivAv(R,'rav-s')}<span><b>${R.n}:</b> ${rivMsg.t}</span></div>`}
   const RE=over&&!act&&rivOf()&&game.rivEnd?rivOf():null,REN=RE&&game.rivEnd.next?rivGet(game.rivEnd.next):null;
   const HE=over&&!act&&game&&game.histEnd,histEndH=HE?`<p class="rnew">${HE.res==='w'?'¡Has reescrito la historia! Ganas donde él perdió.':HE.res==='d'?'¡Has salvado la partida! En la historia, perdió.':'La historia se repite: también pierdes.'} En la partida real se jugó <b>${HE.real}</b>.</p>`:'',TE=over&&!act&&game&&game.tourEnd,tourEndH=TE?`<p class="rnew">Torneo, ronda ${TE.round}: ${TE.res==='w'?'ganas':TE.res==='l'?'pierdes':'tablas'} · ${TE.done?'terminas':'vas'} ${TE.pos}.º (${ptsL(TE.pts)})</p>`:'';
-  const rivEndH=RE?`<div class="rend">${rivAv(RE,'')}<p><b>${RE.n}:</b> «${game.rivEnd.t}»</p></div>${TE?'':REN?(REN.odds?`<p class="rnew">Siguiente reto: <b>${REN.tag.toLowerCase()}</b>.</p>`:`<p class="rnew">¡Has desbloqueado a <b>${REN.n}</b>!</p>`):game.rivEnd.last?'<p class="rnew">¡Has ganado la liga de rivales!</p>':game.rivEnd.lastT?`<p class="rnew">${game.rivEnd.lastT}</p>`:''}`:'';
-  if(over&&!act)h+=`<div class="endb${RE?' riv':''}"><strong>${rivOver(over)}</strong>${eloL}${rivEndH}${tourEndH}${histEndH}<div class="lact">${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">Analizar</button>':''}<button class="btn" data-act="pgn">PGN</button>${TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
+  const JE=over&&!act&&game&&game.jefeEnd,JEJ=JE&&REG[JE.n-1],xpB=over&&!act&&game&&game.xp&&rpgOn?`<b class="xpd">+${game.xp} XP</b>`:'',xpL=!xpB?eloL:eloL&&eloL.endsWith('</span>')?eloL.slice(0,-7)+` · ${xpB}</span>`:eloL+`<span class="elod">${xpB}</span>`;
+  const jefeEndH=JE&&JEJ?`<p class="rnew">${JE.won?(JE.first?`¡Has conquistado ${JEJ.a} ${JEJ.nm}!`:'¡Vuelves a vencer al jefe de la región!'):JE.res==='w'?'Has ganado, pero con ayudas: para conquistar la región, gana sin deshacer ni pedir pistas.':`${RIVM[JEJ.jefe].n} sigue invict${RIV_F[JEJ.jefe]?'a':'o'}. Repasa la región y vuelve a intentarlo.`}</p>`:'';
+  const rivEndH=RE?`<div class="rend">${rivAv(RE,'')}<p><b>${RE.n}:</b> «${game.rivEnd.t}»</p></div>${TE||JE?'':REN?(REN.odds?`<p class="rnew">Siguiente reto: <b>${REN.tag.toLowerCase()}</b>.</p>`:`<p class="rnew">¡Has desbloqueado a <b>${REN.n}</b>!</p>`):game.rivEnd.last?'<p class="rnew">¡Has ganado la liga de rivales!</p>':game.rivEnd.lastT?`<p class="rnew">${game.rivEnd.lastT}</p>`:''}`:'';
+  if(over&&!act)h+=`<div class="endb${RE?' riv':''}"><strong>${rivOver(over)}</strong>${xpL}${rivEndH}${jefeEndH}${tourEndH}${histEndH}<div class="lact">${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">Analizar</button>':''}<button class="btn" data-act="pgn">PGN</button>${JE?(JE.won?'<button class="btn pri" data-a="rpgmap">Ver el mapa</button>':`<button class="btn" data-a="rpgmap">Ver el mapa</button><button class="btn pri" data-a="jefe" data-v="${JE.n}">Revancha</button>`):TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
   $('board').innerHTML=h}
 const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-a="${a}">${t}</button>`;
 function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${act.res[j]===true?'y':act.res[j]===false?'n':act.res[j]?'y':''}${j===act.i?' cur':''}"></span>`).join('')}</div>`}
@@ -3455,8 +3815,8 @@ function renderPanel(){
     const q=e.q||(N?`${side}: mate en ${N}.`:`${side}. Encuentra la mejor jugada.`);
     if(act.kind==='repaso')x=`${back}<p class="lg">Repaso de tus errores · ${act.i+1} de ${act.list.length}</p><h2>¿Qué había que jugar?</h2>${dots()}`;
     if(act.kind==='tema'){const tp=act.tp;
-      x=`${back}<p class="lg">Nivel ${act.level} · ejercicio ${act.i+1} de ${act.list.length}</p><h2>${tp.t}</h2>${act.i===0&&act.st!=='ok'?`<p class="ln">${tp.intro}</p>`:''}${dots()}`}
-    else if(act.kind==='examen')x=`${back}<p class="lg">Examen del nivel ${act.level} · problema ${act.i+1} de ${act.list.length}</p><h2>Demuestra lo que sabes</h2><p class="ln">Necesitas ${act.min} aciertos a la primera. Sin pistas.</p>${dots()}`;
+      x=`${back}<p class="lg">Región ${act.level} · ejercicio ${act.i+1} de ${act.list.length}</p><h2>${tp.t}</h2>${act.i===0&&act.st!=='ok'?`<p class="ln">${tp.intro}</p>`:''}${dots()}`}
+    else if(act.kind==='examen')x=`${back}<p class="lg">Examen de la región ${act.level} · problema ${act.i+1} de ${act.list.length}</p><h2>Demuestra lo que sabes</h2><p class="ln">Necesitas ${act.min} aciertos a la primera. Sin pistas.</p>${dots()}`;
     else if(act.kind!=='repaso')x=`<p class="lg">${act.daily?'Desafío del día':'Desafío'}${act.st==='ok'||act.shown||act.rated?` · dificultad ${e.r}`:''}</p>`;
     if(act.st==='intro')x+=`<p class="ask">Mira la última jugada del rival…</p>`;
     else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;
@@ -3493,14 +3853,14 @@ function renderPanel(){
   else if(act.type==='val')x=valPanel();
   else if(act.type==='estr')x=estrPanel();
   else if(act.type==='prac'){const tp=act.tp;
-    x=`${back}<p class="lg">Nivel ${act.level} · práctica contra la máquina</p><h2>${tp.t}</h2><p class="ln">${tp.intro}</p><p class="sub">Jugada ${act.n} de ${tp.max}${(tp.goal||'mate')==='tablas'?'':' como máximo'}. La máquina juega lo mejor posible.</p>`;
+    x=`${back}<p class="lg">Región ${act.level} · práctica contra la máquina</p><h2>${tp.t}</h2><p class="ln">${tp.intro}</p><p class="sub">Jugada ${act.n} de ${tp.max}${(tp.goal||'mate')==='tablas'?'':' como máximo'}. La máquina juega lo mejor posible.</p>`;
     if(act.st==='ok')x+=`<p class="okm">${(tp.goal||'mate')==='corona'?`¡Has coronado en ${pl2(act.n,'jugada','jugadas')}!`:(tp.goal||'mate')==='tablas'?'¡Tablas! Has aguantado.':`¡Jaque mate en ${pl2(act.n,'jugada','jugadas')}!`}</p><p class="ln">${tp.end}</p><div class="lact">${btn('ruta','Volver a la ruta',1)}${btn('retry','Repetir')}</div>`;
     else if(act.st==='bad')x+=`<p class="warn">${act.msg}</p><div class="lact">${btn('retry','Intentarlo otra vez',1)}</div>`;
     else x+=`<div class="lact">${btn('retry','Reiniciar')}</div>`;
     const fo=FIN.find(f=>f.id===FIN_OF[act.topic]);if(fo)x+=`<div class="llist sm"><button class="lbtn" data-fin="${fo.id}"><span>Más práctica en la Escuela de finales</span><small>${finStars((finP[fo.id]||{}).s||0)}</small></button></div>`}
   if(act.type==='ej'&&act.kind==='examen'&&act.st==='result'){
     const ok=act.res.filter(r=>r===true).length,pass=ok>=act.min,e=prog.ex[act.level]||{};
-    x=`${back}<p class="lg">Examen del nivel ${act.level}</p><h2>${pass?'¡Aprobado!':'Casi…'}</h2>${dots()}<p class="ln">Has acertado ${ok} de ${act.list.length} a la primera${pass?'.':`; necesitabas ${act.min}. Repasa los temas del nivel y vuelve a intentarlo.`}</p>`+
+    x=`${back}<p class="lg">Examen de la región ${act.level}</p><h2>${pass?'¡Aprobado!':'Casi…'}</h2>${dots()}<p class="ln">Has acertado ${ok} de ${act.list.length} a la primera${pass?'.':`; necesitabas ${act.min}. Repasa los temas del nivel y vuelve a intentarlo.`}</p>`+
       (pass&&!e.g?`<p class="ln">Te falta la segunda parte: ganar una partida a la máquina de ${LEVELS.find(l=>l.n===act.level).examen.elo} Elo.</p>`:'')+
       `<div class="lact">${pass&&!e.g?btn('examgame','Jugar la partida del examen',1):''}${pass?'':btn('examagain','Repetir el examen',1)}${btn('ruta','Volver a la ruta')}</div>`}
   P.innerHTML=x;{const ei=$('expUser');if(ei)ei.value=expUI.user}}
@@ -3510,19 +3870,20 @@ function levelStats(lv){
 function recLevel(){for(const lv of LEVELS){const s=levelStats(lv);if(!s.complete)return lv.n}return LEVELS[LEVELS.length-1].n}
 function renderMap(){
   const M=$('rmap');if(tab!=='ruta'||act){M.hidden=true;return}M.hidden=false;
-  let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Niveles</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
+  let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Regiones</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
   if(rutaV==='fin'){M.innerHTML=x0+finMap();return}
   if(rutaV==='estr'){M.innerHTML=x0+estrMap();return}
-  const rec=recLevel();let x=x0+`<p class="lead">Aprende en este orden: cada nivel prepara el siguiente. Cuando termines los temas de un nivel, haz su examen. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
+  const rec=recLevel();let x=x0+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
-    x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}"><header><span class="num">${s.complete?'✓':lv.n}</span><div><h2>${lv.t}</h2><p>${lv.rango} Elo</p></div>${lv.n===rec?'<span class="badge">Tu nivel</span>':''}</header>
+    const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
+    x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
       <p class="lintro">${lv.intro}</p>${s.avail?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}<div class="topics">`;
     lv.temas.forEach((t,j)=>{const d=prog.t[t.id];const kind=t.prox?'Próximamente':t.tipo==='ej'?(t.ej.length===1?'1 ejercicio':`${t.ej.length} ejercicios`)+(t.lecciones?' + lección':''):t.tipo==='practica'?'Práctica contra la máquina':(t.les.length===1?'1 lección guiada':`${t.les.length} lecciones guiadas`);
       x+=`<button class="topic${d?' hecho':''}${t.prox?' prox':''}" ${t.prox?'disabled':''} data-lv="${lv.n}" data-tp="${t.id}"><span class="tick">${d?'✓':j+1}</span><span class="tt">${t.t}<small>${kind}</small></span></button>`});
     x+='</div>';
     if(lv.examen){const g=lv.examen.elo;
-      x+=`<div class="exam"><p><b>Examen del nivel ${lv.n}</b></p><div class="ex2"><button class="topic${s.e.p?' hecho':''}" data-exam="${lv.n}"><span class="tick">${s.e.p?'✓':'1'}</span><span class="tt">Problemas<small>${lv.examen.min} de ${lv.examen.de} a la primera</small></span></button>
-        <button class="topic${s.e.g?' hecho':''}" data-examg="${lv.n}"><span class="tick">${s.e.g?'✓':'2'}</span><span class="tt">Partida<small>Gana a la máquina de ${g} Elo</small></span></button></div></div>`}
+      x+=`<div class="exam"><p><b>Examen de la región</b></p><div class="ex2"><button class="topic${s.e.p?' hecho':''}" data-exam="${lv.n}"><span class="tick">${s.e.p?'✓':'1'}</span><span class="tt">Problemas<small>${lv.examen.min} de ${lv.examen.de} a la primera</small></span></button>
+        <button class="topic${s.e.g?' hecho':''}" data-examg="${lv.n}"><span class="tick">${s.e.g?'✓':'2'}</span><span class="tt">Partida<small>Gana a la máquina de ${g} Elo</small></span></button></div></div>`+jefeBox(lv,s)}
     else x+=`<p class="sub">Examen: próximamente.</p>`;
     x+='</article>'}
   M.innerHTML=x}
@@ -3553,9 +3914,10 @@ function renderSide(){
     const rec=recLevel(),lv=LEVELS.find(l=>l.n===rec),s=levelStats(lv);
     const next=lv.temas.find(t=>!t.prox&&!prog.t[t.id]);
     let x=`<h2>Tu progreso</h2>`;
-    for(const l of LEVELS){const st=levelStats(l);x+=`<div class="prow2"><span>Nivel ${l.n} · ${l.t}</span><b>${st.complete?'Completado':st.avail?st.done+'/'+st.avail:'—'}</b></div>`}
+    for(const l of LEVELS){const st=levelStats(l),J=REG[l.n-1],w=J&&rpg&&rpg.jefes[l.n];x+=`<div class="prow2"><span>${J?J.c:'Región '+l.n} · ${l.t}</span><b>${w?'⚑ Conquistada':st.complete?'Falta el jefe':st.avail?st.done+'/'+st.avail:'—'}</b></div>`}
     if(next)x+=`<button class="btn pri wide" style="margin-top:14px" data-lv="${rec}" data-tp="${next.id}">Continuar: ${next.t}</button>`;
-    else if(lv.examen&&!s.complete)x+=`<button class="btn pri wide" style="margin-top:14px" ${s.e.p?`data-examg="${rec}"`:`data-exam="${rec}"`}>Hacer el examen del nivel ${rec}</button>`;
+    else if(lv.examen&&!s.complete)x+=`<button class="btn pri wide" style="margin-top:14px" ${s.e.p?`data-examg="${rec}"`:`data-exam="${rec}"`}>Hacer el examen de la región ${rec}</button>`;
+    {const pj=LEVELS.find(l=>REG[l.n-1]&&levelStats(l).examOk&&!(rpg&&rpg.jefes[l.n]));if(pj){const J=REG[pj.n-1],R=RIVM[J.jefe];x+=`<button class="btn wide" style="margin-top:10px" data-a="jefe" data-v="${pj.n}">Desafiar a ${R.n}, ${RIV_F[R.id]?'jefa':'jefe'} ${regDe(J)}</button>`}}
     x+=`<p class="note" style="margin-top:12px">Tu progreso se guarda en este navegador.</p>`;
     $('cardRuta').innerHTML=x}}
 // en pantallas anchas, el tablero de análisis pone su panel en la columna de la derecha
@@ -3568,7 +3930,7 @@ function render(){
   if(!drag)clearGhosts();
   document.body.classList.toggle('coachw',tab==='coach'&&!act);
   placePanel();renderBoard();renderCaps();renderPanel();renderMap();renderSide();
-  hoyCheck();logCheck();hoyPill();hoySheet();renderCoach();renderSes();saveCur();
+  hoyCheck();logCheck();rpgSync();hoyPill();lvPill();hoySheet();rpgSheet();rpgModalTick();renderCoach();renderSes();saveCur();
   {const el=$('instBox');if(el){const h=tab==='play'&&!act?instCard():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}}
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
@@ -3578,7 +3940,7 @@ function render(){
   if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
   else if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
-    const pre=act.kind==='rush'?`Contrarreloj · ${act.rush.score} resueltos`:act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen del nivel ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
+    const pre=act.kind==='rush'?`Contrarreloj · ${act.rush.score} resueltos`:act.kind==='reto'?`Tu Elo de problemas: ${pst.r}`:act.kind==='examen'?`Examen de la región ${act.level}`:act.kind==='repaso'?'Repaso de tus errores':`Nivel ${act.level}`;
     st=act.st==='ask'?`${pre} · <b>${e.q||(N?side+': mate en '+N+'.':side+'.')}</b>`:act.st==='intro'?`${pre} · mira la jugada del rival…`:act.st==='ok'?`${pre} · <b>¡Bien!</b>`:pre}
   else if(act&&act.type==='cmb')st=act.st==='run'?`¿Cuál es mejor? · <b>${pl2(act.pts,'acierto','aciertos')}</b> · quedan <b id="cmbT2">${Math.max(0,Math.ceil(cmbLeft()/1000))}</b> s`:'¿Cuál es mejor?';
   else if(act&&act.type==='hist')st='Reescribe la historia';
@@ -3602,7 +3964,7 @@ function render(){
   else if(isDuo())st='<b>Con un amigo</b> · '+(game.var?`${VARS[game.var].n} · `+(VR===3?`jaques: blancas ${CK[0]}, negras ${CK[1]} · `:''):'')+(()=>{const o=!game.start&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(chk?'<b>¡Jaque!</b> ':'')+`Mueven las ${colN(T)}.`;
   else if(antWait&&!act)st='<b>Anticipa</b> · ¿Qué jugará tu rival?';
   else if(busy)st=(game&&game.from&&!act?`<b>Práctica</b> · `:'')+(T===pc?'Buscando la mejor jugada…':rivName()+' está pensando…');
-  else st=(gameExam?`<b>Examen del nivel ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:liveOn()?'<b>Catador</b> · ':'')+(varOf()?`<b>${VARS[varOf()].n}</b> · `+(VR===3?`jaques: ${CK[pc==='w'?0:1]} tuyos y ${CK[pc==='w'?1:0]} de la máquina · `:''):'')+(game&&game.hist?'<b>Reescribe la historia</b> · ':game&&game.from?`<b>Práctica</b> desde ${game.from.label} · `:'')+(()=>{const o=game&&!game.start&&!fogOn()&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
+  else st=(gameExam?`<b>Examen de la región ${gameExam}:</b> gana a la máquina de ${PROF[examProf].elo} Elo. `:game&&game.jefe&&REG[game.jefe-1]?`<b>Jefe ${regDe(REG[game.jefe-1])}</b> · gana sin deshacer ni pistas · `:liveOn()?'<b>Catador</b> · ':'')+(varOf()?`<b>${VARS[varOf()].n}</b> · `+(VR===3?`jaques: ${CK[pc==='w'?0:1]} tuyos y ${CK[pc==='w'?1:0]} de la máquina · `:''):'')+(game&&game.hist?'<b>Reescribe la historia</b> · ':game&&game.from?`<b>Práctica</b> desde ${game.from.label} · `:'')+(()=>{const o=game&&!game.start&&!fogOn()&&moves.length&&moves.length<=40?openingOf(moves.map(uci)):null;return o?`<span class="opn">${o}</span> · `:''})()+(T===pc?(chk?'<b>¡Estás en jaque!</b> Te toca mover.':'Te toca mover.'):'Turno de la máquina.');
   $('status').innerHTML=st;
   const adv=pc==='w'?evalW:-evalW,mate=Math.abs(adv)>MATE-1000;
   const pct=mate?(adv>0?100:0):50+50*Math.tanh(adv/600);
@@ -3654,7 +4016,7 @@ function render(){
       else if(P&&P.prov)t=`Tu Elo: <b>${coach.elo}</b> (provisional: ${P.prov===1?'falta 1 partida':'faltan '+P.prov+' partidas'}).`;
       else if(P)t=`Tu Elo: <b>${coach.elo}</b> · contra ${PROF[prof].elo}: si ganas <b class="up">+${P.w}</b>, tablas <b class="${P.d>=0?'up':'down'}">${P.d>=0?'+':''}${P.d}</b>, si pierdes <b class="down">−${P.l}</b>${live?'. Con el Catador no cuenta':''}.`}
     el.hidden=!t;if(el.dataset.t!==t){el.innerHTML=t;el.dataset.t=t}}
-  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');$('pgnNowBtn').hidden=!moves.length||!game;
+  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
   {const vb=$('varBox'),vOn=!!vari&&!(rivOn&&!duo);if(vb){vb.hidden=rivOn&&!duo;document.querySelectorAll('#segVar button').forEach(b=>{b.classList.toggle('on',b.dataset.var===vari);b.disabled=b.dataset.var==='fog'&&duo});
     $('varNote').textContent=duo&&vari==='fog'?'La niebla es para jugar contra la máquina: con un amigo, en el mismo móvil, los dos lo veríais todo.':varCard()}
    document.querySelectorAll('#segQ button').forEach(b=>{if(b.dataset.q!=='0')b.disabled=vOn})}
@@ -3754,6 +4116,8 @@ $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');i
 document.addEventListener('click',e=>{
   saveCur();
   if(hoyOpen&&e.target.id==='hoyDlg'){hoyShow(false);return}
+  if(rpgUI.open&&e.target.id==='rpgDlg'){rpgShow(false);return}
+  if(rpgMod&&e.target.id==='lvDlg'){rpgModalClose();return}
   const g0=e.target.closest('[data-graph]');if(g0&&act&&act.type==='review'){const r=g0.getBoundingClientRect();reviewGo(Math.round((e.clientX-r.left)/r.width*act.g.moves.length));return}
   const pl=e.target.closest('[data-ply]');if(pl&&act&&act.type==='review'){reviewGo(+pl.dataset.ply);return}
   const t=e.target.closest('[data-tp],[data-exam],[data-examg],[data-a],[data-line],[data-th],[data-fin],[data-gm],[data-estr]');if(!t||t.closest('#board'))return;
@@ -3766,6 +4130,20 @@ document.addEventListener('click',e=>{
   if(t.dataset.line){const back=act&&act.type==='ej'?[act.level,act.topic]:act&&act.back?act.back:null;startLine(+t.dataset.line,back);return}
   if(t.dataset.th&&!t.dataset.a){retoTh=t.dataset.th;store.set('retoTh',retoTh);startReto();return}
   const a=t.dataset.a;
+  if(a==='rpg'){rpgShow(!rpgUI.open);return}
+  if(a==='rpgclose'){rpgShow(false);return}
+  if(a==='rpgtab'){rpgUI.tab=t.dataset.v;render();rpgRefocus(`#rpgIn [data-a="rpgtab"][data-v="${rpgUI.tab}"]`);return}
+  if(a==='rpgeqt'){rpgUI.eq=t.dataset.v;render();rpgRefocus(`#rpgIn [data-a="rpgeqt"][data-v="${rpgUI.eq}"]`);return}
+  if(a==='rpgeq'){const k=t.dataset.k,it=rwList(k).find(x=>x.id===t.dataset.v);if(!it||!rpg)return;if(!rpgHas(it)){toast(it.reg?`Se consigue venciendo al jefe ${regDe(REG[it.reg-1])}.`:`Se desbloquea en el nivel ${it.lv}.`);return}
+    rpg.eq[k]=it.id;rpgSave();rpgApply();render();rpgRefocus(`#rpgIn [data-a="rpgeq"][data-k="${k}"][data-v="${it.id}"]`);return}
+  if(a==='rpgg'){rpg.g=t.dataset.v==='f'?'f':'m';rpgSave();render();rpgRefocus(`#rpgIn [data-a="rpgg"][data-v="${rpg.g}"]`);return}
+  if(a==='rpgon'){rpgOn=!rpgOn;store.set('rpgOn',rpgOn);if(!rpgOn&&rpgUI.open)rpgShow(false);toast(rpgOn?'Modo aventura activado.':'Modo aventura desactivado. Lo puedes activar de nuevo en Jugar.');render();return}
+  if(a==='rpgmap'){rpgShow(false);cancel();clk=null;act=null;tab='ruta';rutaV='niv';store.set('rutaV',rutaV);setHash('ruta');render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='regto'){const el=$('reg-'+t.dataset.v);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.focus({preventScroll:true})}return}
+  if(a==='jefe'){if(t.getAttribute('aria-disabled')==='true'){toast('Primero aprueba el examen de la región.');return}jefeGo(+t.dataset.v);return}
+  if(a==='lvok'){rpgModalClose();return}
+  if(a==='lvgo'){rpgModalClose();rpgShow(true,'ficha');return}
+  if(a==='lveq'){const q=rpgModalOpen.eq;rpgModalClose();if(q)rpgUI.eq=q;rpgShow(true,'eq');return}
   if(a==='ruta'){cancel();act=null;tab='ruta';rutaV='niv';store.set('rutaV',rutaV);setHash('ruta');render();return}
   if(a==='rv'){rutaV=['fin','estr'].includes(t.dataset.v)?t.dataset.v:'niv';store.set('rutaV',rutaV);setHash(rutaV==='fin'?'finales':rutaV==='estr'?'estructuras':'ruta');render();return}
   if(a==='estrx'){cancel();act=null;loadStart();tab='ruta';rutaV='estr';setHash('estructuras');render();return}
@@ -3928,7 +4306,7 @@ document.addEventListener('click',e=>{
   if(a==='wipeyes'){for(const k of bkKeys())localStorage.removeItem(k);bkDone=true;location.reload();return}
   if(a==='mvrev'){const g=games[0];if(g){openReview(g);reviewGo(+t.dataset.ply);window.scrollTo({top:0,behavior:'smooth'})}return}
   if(a==='rot'){duoRot=!duoRot;store.set('duoRot',duoRot);render();return}
-  if(a==='hoy'){hoyShow(false);hoyGo(t.dataset.k);return}
+  if(a==='hoy'){hoyShow(false);rpgShow(false);hoyGo(t.dataset.k);return}
   if(a==='hoymin'){hoyMin=+t.dataset.v;store.set('hoyMin',hoyMin);render();return}
   if(a==='hoygo'){hoyShow(true);return}
   if(a==='hoyclose'){hoyShow(false);return}
@@ -3972,7 +4350,8 @@ document.addEventListener('click',e=>{
     return}
   if(act.type==='prac'&&a==='retry')startTopic(act.level,act.topic)});
 if(/[?&]test\b/.test(location.search))window.__cm={x:s=>eval(s),ses:()=>ses?{i:ses.i,n:ses.steps.length,k:ses.steps.map(s=>s.k),hit:ses.steps[ses.i]&&ses.steps[ses.i].hit,done:ses.done,act:act&&act.type}:null,val:()=>act&&act.type==='val'?{st:act.st,i:act.i,n:act.list&&act.list.length,pts:act.pts,band:act.list&&act.list[act.i]?valBand(act.list[act.i][1]):null,rec:valRec}:null,wrap:()=>({open:!!($('wrapDlg')&&!$('wrapDlg').hidden),i:wrapI,keys:(wrapS||wrapData()).map(x=>x.k),cur:wrapS&&wrapS[wrapI]&&{big:wrapS[wrapI].big,t:wrapS[wrapI].t,s:wrapS[wrapI].s},share:wrapShareText()}),cmb:()=>act&&act.type==='cmb'?{st:act.st,pts:act.pts,bad:act.bad,i:act.i,n:act.list&&act.list.length,left:act.st==='run'?cmbLeft():0,cur:act.cur&&{gs:act.cur.gs,bs:act.cur.bs,left:act.cur.left},ans:act.ans,rec:cmbRec,gm:act.list&&act.list.filter(x=>x.gm).length}:null,cmbEnd:()=>cmbEnd(),hist:()=>({act:act&&act.type,game:game&&game.hist,riv:game&&game.riv,fen:game&&game.start,pc,he:game&&game.histEnd,best:histB,prof:gameProf()}),tour:()=>tour&&{round:tour.round,done:tour.done,place:tour.place,p:tour.p.map(x=>({id:x.id,n:x.n,elo:x.elo,pts:x.pts,opp:x.opp,cols:x.cols})),pairs:tour.pairs,game:game&&game.tour,te:game&&game.tourEnd,h:tourH},expl:()=>act&&act.type==='exp'?(()=>{const I=expIndex(act.col),k=key();return{col:act.col,line:act.line.slice(),n:I.n,add:I.add,here:I.N.get(k)||null,next:I.E.get(k)||null,sf:act.sf&&{san:act.sf.san,wait:act.sf.wait},ui:expUI,expG:expG.length}})():null,odds:()=>({sel:oddsSel().id,fen:game&&game.start,odds:game&&game.odds,riv:game&&game.riv,st:ODDS_R.map(r=>rivRec(r).w),prof:gameProf()}),simForce:(i,why)=>{simFinish(i,why);simSave();render()},sim:()=>act&&act.type==='sim'?{st:act.st,cur:act.cur,boards:act.boards&&act.boards.map(b=>({rid:b.rid,n:b.mv.length,st:b.st,res:b.res,why:b.why})),q:simQ.slice(),busy:simBusy}:null,ant:()=>({on:ant,wait:antWait,msg:antMsg,st:game&&game.ant,rec:antRec,clk:!!clk}),clon:()=>({me:myClone()&&{elo:meClone.elo,ng:meClone.ng,sty:meClone.sty,tr:meClone.tr,op:meClone.op,err:meClone.err,nk:Object.keys(meClone.tree).length},list:clones.map(c=>({id:c.id,n:c.n,elo:c.elo,ng:c.ng,sty:c.sty,tr:c.tr,nk:Object.keys(c.tree).length})),sel:cloneSel()&&cloneSel().id,ui:clUI,game:game&&game.riv}),ana2:()=>act&&act.type==='ana'?{path:act.path.slice(),line:act.line.slice(),cur:act.cur,tree:JSON.parse(JSON.stringify(act.tree)),draw:act.draw,col:act.col,pgn:anaPgnTree()}:null,vb:()=>act&&act.type==='vb'?{st:act.st,mode:act.mode,i:act.i,n:act.list&&act.list.length,shown:act.shown,ans:act.list&&act.list[act.i]?act.list[act.i].ans:null,marks:act.marks,found:act.found,wrong:act.wrong,r:act.r,pct:act.pct,ok:act.ok,miss:act.miss,bad:act.bad}:null,riv:()=>({on:rivOn,sel:rivSel().id,st:rivSt,game:game&&game.riv,msg:rivMsg&&rivMsg.t,end:game&&game.rivEnd,prof:gameProf()}),rivForce:res=>{for(const u of['e2e4','e7e5']){const m=uciMove(u);if(m)applyMove(m)}over=res==='w'?'¡Jaque mate! Has ganado.':res==='l'?'Jaque mate. Gana la máquina.':'Tablas por triple repetición.';recordGame();render()},rivUnlock:n=>{RIV.slice(0,n).forEach(R=>rivSt.r[R.id]={w:1,d:0,l:0,c:0});rivSave();render()},retoId:id=>{const p=PUZ[id];tab='reto';startEx({kind:'reto',list:[puzToEx(p)],puz:p,norate:true});render()},exSt:()=>act&&{st:act.st,altOk:act.altOk,k:act.k,tries:act.tries,ok1:act.list&&act.list[act.i]&&act.list[act.i].ok1},puzN:()=>PUZ.length,puzAlt:()=>PUZ.filter(p=>p.ok1).map(p=>[p.id,p.th.join(' '),p.sol.length,p.ok1.join(' '),p.sol.join(' ')]),caps:()=>({op:$('capOp').hidden?null:$('capOp').textContent+'|'+($('capOp').querySelector('.tray')||{}).ariaLabel,me:$('capMe').hidden?null:$('capMe').textContent+'|'+($('capMe').querySelector('.tray')||{}).ariaLabel,nop:$('capOp').querySelectorAll('.pc').length,nme:$('capMe').querySelectorAll('.pc').length}),vis:()=>act&&act.type==='vis'?{st:act.st,i:act.i,n:act.list&&act.list.length,ok:act.ok,ans:act.ans,opts:act.opts&&act.opts.map(o=>o.u+'='+o.s),txt:act.txt,hid:act.hid,shown:!!act.shown,fen:toFen(),pc,L:act.L&&act.L.n,rec:act.rec}:null,visRec:()=>visRec,visCheck:()=>VIS_LV.map(L=>{const P=PUZ.filter(p=>p.sol.length>=L.h);let bad=0,few=0;for(const p of P){const all=[p.om,...p.sol],o=visOpts(p.fen,all.slice(0,L.h),all[L.h]);if(!o)bad++;else if(o.opts.length<4)few++}return[P.length,bad,few]}),trf:()=>({st:trf.st,link:trf.link,qr:!!trf.qr,ess:trf.ess,inc:!!trfIn}),trfMake:()=>trfMake(),co:()=>act&&act.type==='coord'?{st:act.st,mode:act.mode,side:act.side,score:act.score,miss:act.miss,target:act.target!=null?sqn(act.target):null,opts:act.opts&&act.opts.map(sqn),rec:act.rec,pc}:null,coRec:()=>coRec,coEnd:()=>{if(act&&act.type==='coord'){act.end=Date.now();coordEnd()}},ana:()=>act&&act.type==='ana'?{cur:act.cur,n:act.line.length,line:act.line.slice(),lines:act.lines&&act.lines.map(l=>[l.u,l.s]),d:act.d,err:act.err,fen:toFenN(),pc}:null,anaStart:(f,l,c)=>startAna(f,l,c),log:{p:()=>logP,check:()=>logCheck(true),list:()=>LOGROS.map(L=>[L[0],logCur(L),L[5]])},imp:{run:()=>impRun(),ui:()=>impUI,set:o=>Object.assign(imp,o),split:t=>pgnSplit(t),toks:t=>pgnToks(t)},gm:()=>act&&act.type==='gm'?{st:act.st,p:act.p,n:act.n,N:act.N,pts:act.pts,max:act.max,hit:act.hit,exp:act.G&&act.G.mv[act.p],fb:act.fb&&{p:act.fb.p,lab:act.fb.lab,same:act.fb.same,key:act.fb.key,sanG:act.fb.sanG,sanM:act.fb.sanM},pct:act.pct,busy}:null,gmStart:id=>startGm(id),gmP:()=>gmP,GM:()=>GM.map(g=>({id:g.id,an:Object.keys(g.an).length,from:g.from,n:g.mv.length})),fin:()=>act&&act.type==='fin'?{id:act.id,pi:act.pi,st:act.st,n:act.n,err:act.err,hints:act.hints,stars:act.stars,msg:act.msg,undo:act.undo,pend:act.pend&&uci(act.pend),hint:hint&&uci(hint.m),busy,sf:sfState}:null,finP:()=>finP,finStart:(id,pi)=>startFin(id,pi),FIN:()=>FIN,eloPrev:o=>eloPreview(o),gameElo:()=>game&&game.eloRes,inst:()=>({onPages,standalone:standalone(),ev:!!instEv,card:instCard()}),rep:()=>act&&act.type==='rep'?{st:act.st,k:act.k,mv:act.mv,bad:act.bad,learn:act.x.learn,i:act.i,n:act.list.length}:null,repSel:()=>repSel,repProg:()=>repProg,gameRep:()=>game&&game.rep,rush:()=>act&&act.rush&&Object.assign({st:act.st,sol:act.list[act.i].sol,left:RUSH_MS-(Date.now()-act.rush.t0)},act.rush),rushT0:ms=>{if(act&&act.rush)act.rush.t0=Date.now()-RUSH_MS+ms},rec:()=>rushRec,bk:{code:()=>bkCode(),parse:t=>bkParse(t),data:l=>bkData(l)},hoy:()=>(hoyGet(),{hoy,racha,frac:hoyFrac(),st:hoy.goals.map(goalSt)}),clk:()=>clk&&{w:clkRem('w'),b:clkRem('b'),run:clk.run},setClk:(c,ms)=>{if(clk){clk[c]=ms+(clk.run===c?Date.now()-clk.last:0)}},puz:i=>{tab='reto';startEx({kind:'reto',list:[puzToEx(PUZ[i])],puz:PUZ[i],daily:false})},npuz:()=>PUZ.length,fenPlay:(f,c)=>{cancel();tab='play';act=null;gameExam=0;loadStart(f);pc=c||T;liveMsg=null;livePre=null;game=newRecord(PROF[prof].elo,f,0);render();if(T!==pc)engineMove();else livePreStart()},state:()=>({tab,act:act&&act.type,kind:act&&act.kind,st:act&&act.st,promo:!!promo}),lv:()=>LEVELS.map(l=>({n:l.n,t:l.temas.map(t=>({id:t.id,tipo:t.tipo,n:t.ej?t.ej.length:t.les?t.les.length:1}))})),wth:()=>Object.entries(WTH).map(([k,v])=>[k,v.ruta,v.ruta?!!topicOf(v.ruta[0],v.ruta[1]):null]),exp:()=>act&&act.type==='line'?(lineExpected()?uci(lineExpected()):null):act&&act.type==='ej'?act.list[act.i].sol[act.k*2]:null,legal:()=>legal().map(uci),over:()=>over,busy:()=>busy,turn:()=>T===pc,coach:()=>coach,games:()=>games,inject:g=>{games.unshift(g);saveGames()},review:i=>openReview(games[i]),act:()=>act,tab:()=>tab,pst:()=>pst,prog:()=>prog,fen:()=>toFen(),uci:u=>{const m=uciMove(u);if(m)userMove(m);return !!m}};
-document.addEventListener('keydown',e=>{if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(!e.target.closest('input,textarea')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&cmbKey(e.key)){e.preventDefault();return}if(act&&act.type==='ana'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){anaGo(act.cur-1);e.preventDefault();return}if(e.key==='ArrowRight'){anaGo(act.cur+1);e.preventDefault();return}}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
+document.addEventListener('keydown',e=>{if(rpgMod){if(e.key==='Escape'){e.preventDefault();rpgModalClose();return}if(e.key==='Tab'){const B=[...document.querySelectorAll('#lvDlg .btn')];if(B.length){e.preventDefault();const i=B.indexOf(document.activeElement);B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}return}return}
+  if(rpgUI.open&&e.key==='Escape'){rpgShow(false);return}if(hoyOpen&&e.key==='Escape'){hoyShow(false);return}if(!e.target.closest('input,textarea')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&cmbKey(e.key)){e.preventDefault();return}if(act&&act.type==='ana'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){anaGo(act.cur-1);e.preventDefault();return}if(e.key==='ArrowRight'){anaGo(act.cur+1);e.preventDefault();return}}if(act&&act.type==='review'&&!e.target.closest('input,textarea')){if(e.key==='ArrowLeft'){reviewGo(act.sel-1);e.preventDefault()}if(e.key==='ArrowRight'){reviewGo(act.sel+1);e.preventDefault()}}});
 if(/^#p=[01]/.test(location.hash)){const c=location.hash.slice(3);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}trfReceive(c)}
 const H=location.hash;
 if(H==='#ruta'||H==='#aprender'){loadStart();tab='ruta';rutaV='niv';render()}
@@ -3990,6 +4369,7 @@ else if(H==='#cualesmejor')cmbIntro();
 else if(H==='#valoracion')valIntro();
 else if(H==='#desafios'){loadStart();startReto()}
 else if(H==='#entrenador'){loadStart();tab='coach';render()}
+else if(H==='#personaje'){loadStart();render();rpgShow(true)}
 else if(H==='#sesion'){loadStart();tab='coach';render();sesStart()}
 else if(H==='#resumen'){loadStart();tab='coach';render();wrapOpen()}
 else goPlay();

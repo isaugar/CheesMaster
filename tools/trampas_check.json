@@ -1,0 +1,247 @@
+[
+ {
+  "id": "pastor",
+  "n": "Mate del pastor",
+  "ap": "Apertura de alfil",
+  "lado": "w",
+  "u": [
+   "e2e4",
+   "e7e5",
+   "f1c4",
+   "b8c6",
+   "d1h5",
+   "g8f6",
+   "h5f7"
+  ],
+  "bl": 5,
+  "pre": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 1",
+  "safe": [
+   "g7g6",
+   "d8e7",
+   "d8f6",
+   "g8h6"
+  ],
+  "best": "g7g6"
+ },
+ {
+  "id": "legal",
+  "n": "Trampa de Légal",
+  "ap": "Defensa Philidor",
+  "lado": "w",
+  "u": [
+   "e2e4",
+   "e7e5",
+   "g1f3",
+   "d7d6",
+   "f1c4",
+   "c8g4",
+   "b1c3",
+   "g7g6",
+   "f3e5",
+   "g4d1",
+   "c4f7",
+   "e8e7",
+   "c3d5"
+  ],
+  "bl": 9,
+  "pre": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 1",
+  "safe": [],
+  "best": "d6e5"
+ },
+ {
+  "id": "carokann",
+  "n": "Mate ahogado en la Caro-Kann",
+  "ap": "Defensa Caro-Kann",
+  "lado": "w",
+  "u": [
+   "e2e4",
+   "c7c6",
+   "d2d4",
+   "d7d5",
+   "b1c3",
+   "d5e4",
+   "c3e4",
+   "b8d7",
+   "d1e2",
+   "g8f6",
+   "e4d6"
+  ],
+  "bl": 9,
+  "pre": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 1",
+  "safe": [
+   "d7f6",
+   "d8c7",
+   "d7b6",
+   "e7e6",
+   "d8a5"
+  ],
+  "best": "d7f6"
+ },
+ {
+  "id": "blackburne",
+  "n": "Trampa de Blackburne",
+  "ap": "Apertura italiana",
+  "lado": "b",
+  "u": [
+   "e2e4",
+   "e7e5",
+   "g1f3",
+   "b8c6",
+   "f1c4",
+   "c6d4",
+   "f3e5",
+   "d8g5",
+   "e5f7",
+   "g5g2",
+   "h1f1",
+   "g2e4",
+   "c4e2",
+   "d4f3"
+  ],
+  "bl": 8,
+  "pre": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 1",
+  "safe": [
+   "c4f7",
+   "e1g1"
+  ],
+  "best": "c4f7"
+ },
+ {
+  "id": "elefante",
+  "n": "Trampa del elefante",
+  "ap": "Gambito de dama declinado",
+  "lado": "b",
+  "u": [
+   "d2d4",
+   "d7d5",
+   "c2c4",
+   "e7e6",
+   "b1c3",
+   "g8f6",
+   "c1g5",
+   "b8d7",
+   "c4d5",
+   "e6d5",
+   "c3d5",
+   "f6d5",
+   "g5d8",
+   "f8b4",
+   "d1d2",
+   "b4d2",
+   "e1d2",
+   "e8d8"
+  ],
+  "bl": 10,
+  "pre": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 1",
+  "safe": [
+   "e2e3",
+   "d1c2",
+   "g1f3",
+   "a1c1",
+   "a2a3",
+   "g5h4",
+   "g5f4",
+   "d1b3"
+  ],
+  "best": "e2e3"
+ },
+ {
+  "id": "englund",
+  "n": "Trampa del gambito Englund",
+  "ap": "Gambito Englund",
+  "lado": "b",
+  "u": [
+   "d2d4",
+   "e7e5",
+   "d4e5",
+   "b8c6",
+   "g1f3",
+   "d8e7",
+   "c1f4",
+   "e7b4",
+   "f4d2",
+   "b4b2",
+   "d2c3",
+   "f8b4",
+   "d1d2",
+   "b4c3",
+   "d2c3",
+   "b2c1"
+  ],
+  "bl": 10,
+  "pre": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 1",
+  "safe": [
+   "b1c3"
+  ],
+  "best": "b1c3"
+ },
+ {
+  "id": "lasker",
+  "n": "Trampa de Lasker",
+  "ap": "Contragambito Albin",
+  "lado": "b",
+  "u": [
+   "d2d4",
+   "d7d5",
+   "c2c4",
+   "e7e5",
+   "d4e5",
+   "d5d4",
+   "e2e3",
+   "f8b4",
+   "c1d2",
+   "d4e3",
+   "d2b4",
+   "e3f2",
+   "e1e2",
+   "f2g1n"
+  ],
+  "bl": 10,
+  "pre": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq - 0 1",
+  "safe": [
+   "f2e3"
+  ],
+  "best": "f2e3"
+ },
+ {
+  "id": "noe",
+  "n": "El arca de Noé",
+  "ap": "Apertura española",
+  "lado": "b",
+  "u": [
+   "e2e4",
+   "e7e5",
+   "g1f3",
+   "b8c6",
+   "f1b5",
+   "a7a6",
+   "b5a4",
+   "d7d6",
+   "d2d4",
+   "b7b5",
+   "a4b3",
+   "c6d4",
+   "f3d4",
+   "e5d4",
+   "d1d4",
+   "c7c5",
+   "d4d5",
+   "c8e6",
+   "d5c6",
+   "e6d7",
+   "c6d5",
+   "c5c4"
+  ],
+  "bl": 14,
+  "pre": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 1",
+  "safe": [
+   "a2a4",
+   "c2c3",
+   "e1g1",
+   "b3d5",
+   "d1f3",
+   "c1f4"
+  ],
+  "best": "a2a4"
+ }
+]

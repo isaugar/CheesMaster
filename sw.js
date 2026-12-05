@@ -1,13 +1,14 @@
 // Cheesmaster: funcionamiento sin conexión.
 // - La página (index.html) va primero a la red, para recibir siempre la última versión; si no hay conexión, sale de la caché.
-// - Stockfish, iconos y logo salen de la caché (cambian poco y así arranca al instante).
+// - Stockfish, letras, iconos y logo salen de la caché (cambian poco y así arranca al instante).
 // VERSION la actualiza tools/sw_version.js con una huella de los archivos: al cambiar, se borra la caché antigua.
-const VERSION = '6d5408cc0b';
+const VERSION = '30270693c0';
 const CACHE = 'cheesmaster-' + VERSION;
 const CORE = [
   './', './manifest.webmanifest', './logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-  './stockfish/stockfish-19-lite-single.js', './stockfish/stockfish-19-lite-single.wasm'
+  './stockfish/stockfish-19-lite-single.js', './stockfish/stockfish-19-lite-single.wasm',
+  './fonts/inter-latin-wght.woff2', './fonts/archivo-latin-wght.woff2'
 ];
 
 self.addEventListener('install', e => {

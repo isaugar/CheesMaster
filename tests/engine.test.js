@@ -156,4 +156,26 @@ check('rey de la colina y tres jaques: fin de partida para el motor', () => {
   const r2 = root(3, 2000, 0); assert.ok(r2.s > MATE - 1000, 'el motor ve el tercer jaque');
   VR = 0; CK = [0, 0];
 });
+// variantes: atómico (4), pierde-gana (5) y horda (6). Valores de perft de referencia (python-chess / Fairy-Stockfish)
+const withVR = (v, fn) => { const o = VR; VR = v; try { fn(); } finally { VR = o; CK = [0, 0]; } };
+check('perft atómico (profundidad 4)', () => withVR(4, () => { init(); CK = [0, 0];
+  assert.deepStrictEqual([1, 2, 3, 4].map(perft), [20, 400, 8902, 197326]); }));
+check('perft pierde-gana (profundidad 4)', () => withVR(5, () => { init(); CK = [0, 0];
+  assert.deepStrictEqual([1, 2, 3, 4].map(perft), [20, 400, 8067, 153299]); }));
+check('perft horda (profundidad 4)', () => withVR(6, () => { fen('rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq -'); CK = [0, 0];
+  assert.deepStrictEqual([1, 2, 3, 4].map(perft), [8, 128, 1274, 23310]); }));
+check('atómico: la explosión se lleva al rey y el rey no captura', () => withVR(4, () => {
+  fen('4k3/3p4/8/8/8/8/8/3QK3 w - -'); CK = [0, 0];
+  const m = legal().find(m => sq(m.f) + sq(m.t) === 'd1d7'); assert.ok(m, 'Dxd7 es legal'); make(m);
+  assert.strictEqual(kingSq('b'), -1, 'el rey negro ha explotado'); assert.strictEqual(B[sqi('d7')], '', 'la dama también explota'); unmake(m);
+  assert.strictEqual(B[sqi('d1')], 'Q'); assert.strictEqual(B[sqi('e8')], 'k');
+  fen('8/8/8/8/8/8/3q4/4K2k w - -'); CK = [0, 0];
+  assert.ok(!legal().some(m => sq(m.t) === 'd2'), 'el rey no puede capturar'); }));
+check('pierde-gana: capturar es obligatorio y quedarse sin piezas gana', () => withVR(5, () => {
+  fen('8/8/8/3p4/4P3/8/8/8 w - -'); assert.deepStrictEqual(legal().map(m => sq(m.f) + sq(m.t)), ['e4d5']);
+  fen('8/8/8/8/8/8/8/7p w - -'); assert.strictEqual(ab(2, -MATE - 1, MATE + 1, 0, false) > MATE - 100, true); }));
+check('horda: peones de la primera fila avanzan dos y sin peones blancos ganan las negras', () => withVR(6, () => {
+  fen('4k3/8/8/8/8/8/8/P7 w - -'); assert.ok(legal().some(m => sq(m.f) + sq(m.t) === 'a1a3'));
+  fen('4k3/8/8/8/8/8/8/8 w - -'); assert.strictEqual(varLost(), true); }));
+
 console.log(`\n${ok} pruebas superadas`);

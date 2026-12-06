@@ -1,10 +1,11 @@
 name: Comprobar y publicar
 
-# En cada cambio: pruebas del motor, que index.html salga igual de src/ y las pruebas de navegador.
-# Solo si todo pasa, y solo en main, se publica en GitHub Pages.
+# En cada cambio: pruebas del motor, que index.html salga igual de src/ y las pruebas de navegador
+# con Chromium y con WebKit (el motor de Safari). Solo si todo pasa, y solo en main, se publica en GitHub Pages.
+# Las ramas pruebas/* se comprueban sin publicar.
 on:
   push:
-    branches: [main]
+    branches: [main, 'pruebas/**']
   pull_request:
   workflow_dispatch:
 
@@ -41,12 +42,13 @@ jobs:
           fi
 
   navegador:
-    name: Pruebas de navegador (${{ matrix.parte }}/4)
+    name: ${{ matrix.navegador == 'webkit' && 'Safari (WebKit)' || 'Chrome' }} ${{ matrix.parte }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        navegador: [chromium, webkit]
         parte: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
@@ -55,19 +57,22 @@ jobs:
           python-version: '3.13'
       - name: Instalar Playwright
         run: pip install playwright==1.63.0
+      - name: Instalar WebKit
+        if: matrix.navegador == 'webkit'
+        run: python3 -m playwright install --with-deps webkit
       - name: Pruebas
-        run: python3 tests/ui/run.py --shard ${{ matrix.parte }}/4
+        run: python3 tests/ui/run.py --browser ${{ matrix.navegador }} --shard ${{ matrix.parte }}/4
       - name: Guardar los registros si algo falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: registros-${{ matrix.parte }}
+          name: registros-${{ matrix.navegador }}-${{ matrix.parte }}
           path: tests/ui/out/
           retention-days: 7
 
   preparar:
     name: Preparar la web
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [comprobar, navegador]
     runs-on: ubuntu-latest
     steps:

@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json,random,sys
 from playwright.async_api import async_playwright
 random.seed(3)
@@ -21,7 +21,7 @@ SEEN={str(i):(1 if random.random()<.6 else -1) for i in range(0,600,7)}
 DARK=len(sys.argv)>1
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme='dark' if DARK else 'light')
         await ctx.add_init_script("if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-games',%s);localStorage.setItem('cm-puz',JSON.stringify({r:1200,n:86,ok:50,st:0,best:4,seen:%s,day:'',hist:[]}))}"%(json.dumps(json.dumps(G)),json.dumps(SEEN)))
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate

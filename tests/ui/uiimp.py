@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 LI=[{"id":"abcd1234","rated":True,"variant":"standard","speed":"blitz","perf":"blitz","createdAt":1764600000000,"status":"mate","players":{"white":{"user":{"name":"Isaugar","id":"isaugar"},"rating":1500},"black":{"user":{"name":"Rival1","id":"rival1"},"rating":1520}},"winner":"white","moves":"e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#","clock":{"initial":300,"increment":3,"totalTime":420}},
@@ -51,7 +51,7 @@ PASTE='''[Event "Club"]
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1'''
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
         mode={'li':'ok'}
         async def li(route):

@@ -1,10 +1,10 @@
 # Desafíos con otra jugada que también gana: se da por buena y se explica cuál era la del problema
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1500)

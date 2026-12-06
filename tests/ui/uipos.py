@@ -1,11 +1,11 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 GAME={"id":5,"date":"2026-11-30","pc":"w","opp":1000,"start":None,"moves":["e2e4","e7e5","g1f3","b8c6","f1c4","g8f6","f3g5","d7d5","e4d5","f6d5"],"res":"l","aids":False,"exam":0,"rated":True}
 DECK=[{"fen":"r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6","best":"g5f7","acc":["g5f7","d2d4"],"th":"tactica","played":"Cc3","g":5}]
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844})
         await ctx.add_init_script("if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-games',JSON.stringify(["+json.dumps(GAME)+"]));localStorage.setItem('cm-coach',JSON.stringify({elo:900,n:6,w:3,d:1,l:2,auto:false,deck:"+json.dumps(DECK)+"}))}")
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

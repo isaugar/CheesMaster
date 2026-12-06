@@ -1,10 +1,10 @@
 # Meta de Elo: guardar, ritmo, previsión, misiones ajustadas y meta cumplida
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,sys
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         pg=await (await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=lambda s:pg.evaluate("s=>__cm.x(s)",s)
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1000)
         await J("coach.elo=1200;coach.n=20;const t=dnum(today());const D=k=>{const d=new Date();d.setDate(d.getDate()-k);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};coach.eh=[[21,1210],[14,1205],[7,1200],[1,1200]].map(([k,e])=>({d:D(k),e}));saveCoach();cancel();act=null;tab='coach';render()")

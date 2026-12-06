@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 INIT=r"""if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);
@@ -11,7 +11,7 @@ localStorage.setItem('cm-coach',JSON.stringify({elo:1000,n:6,w:3,d:0,l:3,auto:fa
  {fen:'6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',best:'a1a8',acc:['a1a8'],th:'mate',played:'h3',g:1,box:1,due:D(3)}]}))}"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(INIT)
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(2000)

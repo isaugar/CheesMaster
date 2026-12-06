@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json,random
 from playwright.async_api import async_playwright
 random.seed(5)
@@ -9,7 +9,7 @@ SEEN={str(random.randint(0,3000)):random.choice([1,-1]) for _ in range(300)}
 INIT="""if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-coach',JSON.stringify({elo:1288,seed:null,n:14,w:9,d:2,l:3,deck:[],hist:[],eh:[]}));localStorage.setItem('cm-games',%s);localStorage.setItem('cm-puz',JSON.stringify({r:1410,n:300,ok:200,st:0,best:9,seen:%s,day:'',hist:[]}));localStorage.setItem('cm-fin',JSON.stringify({dama:{s:3,n:1}}))}"""%(json.dumps(json.dumps([game(i) for i in range(12)])),json.dumps(SEEN))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
         await ctx.add_init_script(INIT)
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate

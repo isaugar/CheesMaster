@@ -1,10 +1,31 @@
 """Configuración común de las pruebas de navegador."""
 import os, shutil
 
-# Navegador: CM_CHROME, si no Google Chrome instalado; si no hay, el Chromium de Playwright (None)
+# Motor del navegador: chromium (por defecto) o webkit (el de Safari): CM_BROWSER=webkit
+BROWSER = os.environ.get('CM_BROWSER', 'chromium')
+# Chromium: CM_CHROME, si no Google Chrome instalado; si no hay, el Chromium de Playwright (None)
 CHROME = os.environ.get('CM_CHROME') or next(
     (p for p in ('/usr/bin/google-chrome', shutil.which('google-chrome') or '') if p and os.path.exists(p)), None)
 # Datos de prueba (partidas inventadas y respuestas simuladas de Lichess)
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 # Las pruebas abren http://127.0.0.1:8805/ (lo sirve run.py)
 PORT = 8805
+
+
+async def launch(p):
+    """Abre el navegador elegido. Con WebKit, las ventanas estrechas (móvil) se emulan como un iPhone: pantalla
+    táctil y viewport de móvil."""
+    if BROWSER != 'webkit':
+        return await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+    b = await p.webkit.launch()
+    nc = b.new_context
+
+    async def new_context(**kw):
+        if (kw.get('viewport') or {}).get('width', 1280) < 600:
+            kw.setdefault('is_mobile', True)
+            kw.setdefault('has_touch', True)
+        if kw.get('permissions'):  # WebKit no admite los permisos del portapapeles
+            kw['permissions'] = [x for x in kw['permissions'] if not x.startswith('clipboard')]
+        return await nc(**kw)
+    b.new_context = new_context
+    return b

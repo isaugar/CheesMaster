@@ -1,5 +1,5 @@
 # Tu resumen: diapositivas con datos sembrados, avance, mejor jugada con tablero, remontada, compartir y cierre
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,sys,json
 from playwright.async_api import async_playwright
 W=int(sys.argv[1]) if len(sys.argv)>1 else 390
@@ -19,7 +19,7 @@ SEED=r'''(it)=>{const ev=it.map((u,i)=>({s:0,b:u,pv:[u],l:[[u,0]]}));
  localStorage.setItem('cm-tourH',JSON.stringify([{date:'2026-05-02',place:1,pts:4,n:8},{date:'2026-05-09',place:3,pts:3,n:8}]));}'''
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':W,'height':844 if W<600 else 900},device_scale_factor=2 if W<600 else 1)
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(600)

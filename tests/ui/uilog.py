@@ -1,9 +1,9 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
         # usuario con progreso previo: 12 victorias, 60 desafíos, una racha de 4 días
         await ctx.add_init_script("""if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);

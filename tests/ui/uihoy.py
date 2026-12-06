@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json,sys
 from playwright.async_api import async_playwright
 INIT=r"""
@@ -14,7 +14,7 @@ if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);
 }"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         async def page(sc):
             ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
             await ctx.add_init_script(f"window.__SC='{sc}';"+INIT)

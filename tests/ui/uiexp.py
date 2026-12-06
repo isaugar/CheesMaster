@@ -1,12 +1,12 @@
 # Explorador de aperturas: árbol con tus resultados, navegar, cambiar de color, Stockfish, añadir partidas (Lichess simulado) y quitarlas
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,sys,json
 from playwright.async_api import async_playwright
 W=int(sys.argv[1]) if len(sys.argv)>1 else 390
 MOCK=open(os.path.join(FIX,'mock_lichess.ndjson')).read();GAMES=open(os.path.join(FIX,'mock_games.json')).read()
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':W,'height':844 if W<600 else 900},device_scale_factor=2 if W<600 else 1)
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=pg.evaluate
         async def lich(route):await route.fulfill(status=200,headers={'Content-Type':'application/x-ndjson','Access-Control-Allow-Origin':'*'},body=MOCK)

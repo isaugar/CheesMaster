@@ -1,11 +1,11 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 G=open(os.path.join(FIX,'games20.json')).read()
 INIT="if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-games',"+json.dumps(G)+");localStorage.setItem('cm-coach',JSON.stringify({elo:1180,n:20,w:8,d:2,l:10,auto:false,deck:[]}));localStorage.setItem('cm-racha',JSON.stringify({cur:6,best:9,last:'2026-11-30',frz:'',log:{},part:{}}));localStorage.setItem('cm-puz',JSON.stringify({r:1345,n:80,ok:50,st:0,best:7,seen:{},day:'',hist:[]}))}"
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         # A) con progreso: descargar y copiar código
         ca=await b.new_context(viewport={'width':390,'height':844},accept_downloads=True,permissions=['clipboard-read','clipboard-write'])
         await ca.add_init_script(INIT);pa=await ca.new_page();errs=[];pa.on('pageerror',lambda e:errs.append(str(e)))

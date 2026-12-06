@@ -4,6 +4,7 @@
     python3 tests/ui/run.py                 # todas
     python3 tests/ui/run.py uiamz uiresum   # solo esas
     python3 tests/ui/run.py --shard 2/4     # la 2.ª de 4 partes (integración continua)
+    python3 tests/ui/run.py --browser webkit  # con el motor de Safari (las de solo_chromium.txt se saltan)
 
 Sirve la web en http://127.0.0.1:8805/ si no hay nada ahí. Una prueba falla si termina con error, si hay un
 Traceback o si informa de errores de JavaScript. Las que fallan se repiten una vez: si a la segunda pasan,
@@ -23,11 +24,11 @@ def up(port):
         return s.connect_ex(('127.0.0.1', port)) == 0
 
 
-def once(name, timeout, out):
+def once(name, timeout, out, env):
     t0 = time.time()
     try:
         r = subprocess.run([sys.executable, os.path.join(HERE, name + '.py')], cwd=HERE, capture_output=True,
-                           text=True, timeout=timeout)
+                           text=True, timeout=timeout, env=env)
         log, rc = r.stdout + r.stderr, r.returncode
     except subprocess.TimeoutExpired as e:
         log, rc = ((e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or '')) + '\nTIEMPO AGOTADO', 124
@@ -45,11 +46,16 @@ def main():
     ap.add_argument('--shard', default='1/1')
     ap.add_argument('--timeout', type=int, default=400)
     ap.add_argument('--retries', type=int, default=1)
+    ap.add_argument('--browser', choices=['chromium', 'webkit'], default=os.environ.get('CM_BROWSER', 'chromium'))
     a = ap.parse_args()
     names = a.names or open(os.path.join(HERE, 'suite.txt')).read().split()
+    env = dict(os.environ, CM_BROWSER=a.browser)
+    if a.browser == 'webkit' and not a.names:
+        skip = {l.split('#')[0].strip() for l in open(os.path.join(HERE, 'solo_chromium.txt'), encoding='utf-8')} - {''}
+        names = [x for x in names if x not in skip]
     k, n = map(int, a.shard.split('/'))
     names = names[k - 1::n]
-    out = os.path.join(HERE, 'out')
+    out = os.path.join(HERE, 'out', a.browser)
     os.makedirs(out, exist_ok=True)
     srv = None
     if not up(PORT):
@@ -61,11 +67,11 @@ def main():
     bad, flaky, t0 = [], [], time.time()
     try:
         for i, name in enumerate(names, 1):
-            ok, secs, why = once(name, a.timeout, out)
+            ok, secs, why = once(name, a.timeout, out, env)
             tries = 0
             while not ok and tries < a.retries:
                 tries += 1
-                ok, secs2, why2 = once(name, a.timeout, out)
+                ok, secs2, why2 = once(name, a.timeout, out, env)
                 secs += secs2
                 if ok:
                     flaky.append(name)
@@ -79,7 +85,7 @@ def main():
         if srv:
             srv.terminate()
     mins = round((time.time() - t0) / 60, 1)
-    print(f'\n{len(names) - len(bad)} de {len(names)} pruebas bien en {mins} min'
+    print(f'\n{a.browser}: {len(names) - len(bad)} de {len(names)} pruebas bien en {mins} min'
           + (f'; inestables: {", ".join(flaky)}' if flaky else '') + (f'; FALLAN: {", ".join(bad)}' if bad else ''))
     sys.exit(1 if bad else 0)
 

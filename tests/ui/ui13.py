@@ -1,10 +1,10 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,random
 from playwright.async_api import async_playwright
 random.seed(9)
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         pg=await b.new_page(viewport={'width':390,'height':844})
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         J=lambda s:pg.evaluate(s)

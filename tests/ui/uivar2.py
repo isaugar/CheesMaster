@@ -1,10 +1,10 @@
 # Variantes nuevas: atómico, pierde-gana y horda (selección, máquina, reglas en el tablero y final de partida)
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,sys
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         pg=await (await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));J=lambda s:pg.evaluate("s=>__cm.x(s)",s)
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1000)
         await J("duo=false;rivOn=false;store.set('duo',false);store.set('rivOn',false);prof=5;cfgPc='w';newGame();render()");await pg.wait_for_timeout(300)

@@ -1,10 +1,10 @@
-import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio,json
 from playwright.async_api import async_playwright
 OLD_GAME={"id":1,"date":"2026-11-29","pc":"w","opp":600,"start":None,"moves":["e2e4","e7e5","g1f3","b8c6","f1c4","f8c5"],"res":"d","aids":False,"exam":0,"rated":True}
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+        b=await launch(p)
         ctx=await b.new_context(viewport={'width':390,'height':844})
         # datos de versiones anteriores
         await ctx.add_init_script("if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('ajedrez-perfil','2');localStorage.setItem('ajedrez-hechas','{\"0\":1,\"4\":1}');localStorage.setItem('cm-games',JSON.stringify(["+json.dumps(OLD_GAME)+"]));localStorage.setItem('cm-coach',JSON.stringify({elo:650,n:3,w:1,d:1,l:1,auto:false,deck:[]}))}")

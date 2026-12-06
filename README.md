@@ -126,4 +126,4 @@ Cada `push` a `main` ejecuta `.github/workflows/pages.yml`: pasa las pruebas, a�
 
 ## Licencia
 
-© 2026 isaugar. Todos los derechos reservados. La aplicación se puede usar gratis, pero su código, textos, ejercicios y diseño no se pueden copiar, modificar ni redistribuir sin permiso del autor. Stockfish (GPL v3) y las letras Inter y Archivo (SIL OFL 1.1) mantienen sus propias licencias. Detalles en [LICENSE](LICENSE).
+© 2026 Ivan Saugar Peinado (isaugar). Todos los derechos reservados. La aplicación se puede usar gratis, pero su código, textos, ejercicios y diseño no se pueden copiar, modificar ni redistribuir sin permiso del autor. Stockfish (GPL v3) y las letras Inter y Archivo (SIL OFL 1.1) mantienen sus propias licencias. Detalles en [LICENSE](LICENSE).

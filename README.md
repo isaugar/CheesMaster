@@ -72,7 +72,7 @@
 
 ## Cómo está hecho
 
-Todo es un único `index.html`, sin dependencias ni proceso de compilación:
+La web publicada es un único `index.html`, sin dependencias externas, que se monta desde `src/` (ver «Código fuente»):
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -109,17 +109,41 @@ python3 -m http.server 8000
 
 Usará la versión rápida de Stockfish que viene en la carpeta `stockfish/`. En `localhost` también se activa el modo sin conexión (service worker).
 
+## Código fuente
+
+`index.html` no se edita a mano: se monta desde `src/` con
+
+```bash
+python3 src/build.py
+```
+
+| Archivo | Qué es |
+|---|---|
+| `src/shell.html` | El marcado de la página, con huecos para estilos, motor y aplicación |
+| `src/styles.css` | Todos los estilos |
+| `src/engine.js` | El motor de ajedrez propio (lo usan la página y su *worker*) |
+| `src/app.js` | La aplicación |
+| `src/lessons.js` | Las lecciones de la Ruta |
+| `tools/*.json`, `tools/puzzles.jsonl` | Datos: desafíos, Ruta, finales, maestros, repertorio y valoraciones (los generan los scripts de `tools/`) |
+
+El montaje mete los datos con `tools/update_data.js`, pone en `sw.js` la huella de los archivos (`tools/sw_version.js`) para que el modo sin conexión se renueve, y comprueba la sintaxis. Se suben `src/` y el `index.html` resultante.
+
 ## Pruebas
 
 ```bash
-node tests/engine.test.js
+node tests/engine.test.js          # motor: perft, mates, lecciones y desafíos legales
+pip install playwright==1.63.0     # una vez
+python3 tests/ui/run.py            # 77 pruebas de navegador (unos 40 minutos)
+python3 tests/ui/run.py uiamz      # solo una
 ```
 
-Comprueba el generador de jugadas con *perft* (posición inicial y Kiwipete), que el motor encuentra un mate en una, que todas las lecciones, ejercicios y desafíos son legales, que las soluciones están entre las jugadas aceptadas y que los mates acaban en mate. Se ejecutan también antes de cada publicación.
+Las de motor comprueban el generador de jugadas con *perft* (posición inicial, Kiwipete y las variantes), que el motor encuentra un mate en una, que todas las lecciones, ejercicios y desafíos son legales, que las soluciones están entre las jugadas aceptadas y que los mates acaban en mate.
+
+Las de navegador (`tests/ui/`, con Playwright y Chrome) juegan de verdad con la app: partidas, análisis, desafíos, entrenamientos, modo aventura, copias de seguridad, accesibilidad del tablero, móvil y escritorio. `run.py` sirve la web en `http://127.0.0.1:8805/`, marca como fallo cualquier error de JavaScript, repite una vez las que fallan y deja los registros en `tests/ui/out/`.
 
 ## Publicación
 
-Cada `push` a `main` ejecuta `.github/workflows/pages.yml`: pasa las pruebas, añade Stockfish y publica en GitHub Pages.
+Cada cambio ejecuta `.github/workflows/pages.yml`: las pruebas del motor, que `index.html` y `sw.js` coinciden con lo que sale de `src/`, y las pruebas de navegador repartidas en 4 tandas en paralelo. Solo si todo pasa, y solo en `main`, se publica en GitHub Pages. En las *pull requests* se comprueba sin publicar.
 
 ## Créditos y licencias
 

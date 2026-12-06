@@ -2,3 +2,6 @@ node_modules/
 package/
 *.tgz
 _site/
+tests/ui/out/
+__pycache__/
+.build_check_*.js

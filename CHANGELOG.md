@@ -10,6 +10,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 - **Trampas de apertura**, **meta de Elo**, variantes **Atómico**, **Pierde-gana** y **Horda**.
 - Tablero accesible con teclado y lector de pantalla; letras e imagen para compartir incluidas en la web.
 - Carga más rápida: Stockfish se descarga cuando la página ya se ve.
+- Menos memoria: el motor ya no deja restos cada vez que se cancela un cálculo.
 - Licencia: uso gratuito, todos los derechos reservados.
 - Por dentro: código fuente y 77 pruebas de navegador en el repositorio; cada cambio se prueba en Chrome y en el motor de Safari antes de publicarse; número de versión y esta lista de novedades.
 

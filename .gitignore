@@ -5,3 +5,4 @@ _site/
 tests/ui/out/
 __pycache__/
 .build_check_*.js
+tests/ui/*.png

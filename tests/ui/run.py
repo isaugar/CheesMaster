@@ -27,7 +27,7 @@ def up(port):
 def once(name, timeout, out, env):
     t0 = time.time()
     try:
-        r = subprocess.run([sys.executable, os.path.join(HERE, name + '.py')], cwd=HERE, capture_output=True,
+        r = subprocess.run([sys.executable, os.path.join(HERE, name + '.py')], cwd=out, capture_output=True,
                            text=True, timeout=timeout, env=env)
         log, rc = r.stdout + r.stderr, r.returncode
     except subprocess.TimeoutExpired as e:

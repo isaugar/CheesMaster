@@ -2,7 +2,7 @@
 // - La página (index.html) va primero a la red, para recibir siempre la última versión; si no hay conexión, sale de la caché.
 // - Stockfish, letras, iconos y logo salen de la caché (cambian poco y así arranca al instante).
 // VERSION la actualiza tools/sw_version.js con una huella de los archivos: al cambiar, se borra la caché antigua.
-const VERSION = 'c0423362b4';
+const VERSION = '87c20f1956';
 const CACHE = 'cheesmaster-' + VERSION;
 const CORE = [
   './', './manifest.webmanifest', './logo.svg',

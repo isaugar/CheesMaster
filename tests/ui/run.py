@@ -82,8 +82,9 @@ def main():
             if not ok:
                 bad.append(name)
                 with open(os.path.join(out, name + '.log'), encoding='utf-8') as f:
-                    tail = f.read().strip().splitlines()[-12:]
-                print('\n'.join('      | ' + l[:300] for l in tail), flush=True)
+                    lines = f.read().strip().splitlines()
+                diag = [l for l in lines[:-12] if l.startswith(('[consola]', '[petición fallida]'))][-10:]
+                print('\n'.join('      | ' + l[:300] for l in diag + lines[-12:]), flush=True)
     finally:
         if srv:
             srv.terminate()

@@ -960,13 +960,15 @@ let tab='play',act=null,gameExam=0,examProf=0;
 
 // ---------- motores ----------
 const WK='onmessage=function(e){var o=e.data;B=o.B.slice();T=o.T;CS=o.CS;EP=o.EP;HM=o.HM;ST=[];VR=o.VR||0;CRS=(o.CRS||[63,56,7,0]).slice();CK=(o.CK||[0,0]).slice();postMessage({id:o.id,r:o.h?rootHuman(o):root(o.d,o.ms,o.noise)})};';
+// una sola URL para el código del motor: los workers se recrean a menudo (cada cancelación) y así no se acumulan
+let engURL=null;const engUrl=()=>engURL||(engURL=URL.createObjectURL(new Blob([$('eng').textContent+'\n'+WK],{type:'text/javascript'})));
 function mkWorker(){
-  try{const w=new Worker(URL.createObjectURL(new Blob([$('eng').textContent+'\n'+WK],{type:'text/javascript'})));
+  try{const w=new Worker(engUrl());
     w.onmessage=e=>{if(pending&&e.data.id===pending.id){const p=pending;pending=null;p.cb(e.data.r)}};
     w.onerror=ev=>{if(ev.preventDefault)ev.preventDefault();worker=null;if(pending)runLocal()};
     return w}catch(e){return null}}
 let evW=null,evId=0,evT=null,evSkip=false,evSide='w';
-function evMk(){try{const w=new Worker(URL.createObjectURL(new Blob([$('eng').textContent+'\n'+WK],{type:'text/javascript'})));
+function evMk(){try{const w=new Worker(engUrl());
   w.onmessage=e=>{if(!e.data||e.data.id!==evId)return;const r=e.data.r;if(!r||over||act)return;evalW=evSide==='w'?r.s:-r.s;render()};
   w.onerror=ev=>{if(ev.preventDefault)ev.preventDefault();evW=null};return w}catch(e){return null}}
 function evalBg(){clearTimeout(evT);if(evSkip){evSkip=false;return}

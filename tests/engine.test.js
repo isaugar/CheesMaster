@@ -4,7 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const dir = path.join(__dirname, '..');
+const page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+// la página (con el motor) y la aplicación con sus datos, que va aparte en app.<huella>.js
+const appFile = (page.match(/<script src="(app\.[0-9a-f]+\.js)"/) || [])[1];
+const html = page + (appFile ? '\n' + fs.readFileSync(path.join(dir, appFile), 'utf8') : '');
 const engine = html.match(/<script id="eng">([\s\S]*?)<\/script>/)[1];
 const lessons = html.match(/\/\*LES\*\/([\s\S]*?)\/\*END\*\//)[1].replace('const LES', 'var LES');
 (0, eval)(engine + '\n' + lessons);

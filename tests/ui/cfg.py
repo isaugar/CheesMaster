@@ -32,6 +32,9 @@ async def launch(p):
         if clip:  # WebKit no admite los permisos del portapapeles: se usa uno en memoria
             kw['permissions'] = [x for x in kw['permissions'] if not x.startswith('clipboard')]
         ctx = await nc(**kw)
+        # para diagnosticar en la integración continua: errores de consola y peticiones fallidas
+        ctx.on('page', lambda pg: (pg.on('console', lambda m: m.type == 'error' and print('[consola]', m.text[:300], flush=True)),
+                                   pg.on('requestfailed', lambda r: print('[petición fallida]', r.method, r.url[:120], r.failure, flush=True))))
         if clip:
             await ctx.add_init_script(CLIP)
         return ctx

@@ -1,0 +1,53 @@
+# Novedades
+
+La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**. Aquí está lo más importante de cada una; el detalle, en el historial de cambios del repositorio.
+
+## 2026.12.6
+
+- **Cómo has jugado**: al acabar una partida que cuenta para el Elo, la app la analiza sola y enseña tu precisión, tus errores, tu momento clave con la jugada mejor y qué te conviene practicar.
+- **Tu clon se equivoca como tú**: reparte sus fallos como tú, en las mismas fases de la partida. Al acabar, compara tu precisión con la suya.
+- **Caza de amenazas** (Desafíos): tras la jugada del rival, marca lo que amenaza y defiéndete.
+- **Trampas de apertura**, **meta de Elo**, variantes **Atómico**, **Pierde-gana** y **Horda**.
+- Tablero accesible con teclado y lector de pantalla; letras e imagen para compartir incluidas en la web.
+- Carga más rápida: Stockfish se descarga cuando la página ya se ve.
+- Licencia: uso gratuito, todos los derechos reservados.
+- Por dentro: código fuente y 77 pruebas de navegador en el repositorio; cada cambio se prueba en Chrome y en el motor de Safari antes de publicarse; número de versión y esta lista de novedades.
+
+## 2026.12.5
+
+- **Modo aventura**: experiencia, niveles, misiones, regiones con jefe y equipo.
+- **Mazmorra**, **Grimorio de tácticas**, **Estudios clásicos**, **Segunda oportunidad** y **Torneo en casa**.
+- Al acabar con mate, primero se ve el mate y después el resultado.
+- Más ejercicios en la Ruta, los desafíos y la escuela de finales.
+
+## 2026.12.4
+
+- **Rivales con personalidad**: liga, torneo y **tu clon** (juega tus aperturas, a tu nivel y con tu estilo).
+- **Visión del tablero** (piezas en peligro, jaques y capturas), **Anticipa**, **¿Cuál es mejor?** y **simultáneas**.
+- Análisis con variantes y dibujos; partidas con ventaja; explorador de tus aperturas; **Reescribe la historia**; tu resumen.
+- Variantes, niebla de guerra, valoración de posiciones, estructuras de peones, perfil de jugador y sesión de 10 minutos.
+
+## 2026.12.3
+
+- Revisión de seguridad, compatibilidad, pantallas en móvil y ordenador, modo claro y oscuro, y contenidos.
+- Piezas comidas junto al tablero.
+
+## 2026.12.2
+
+- **App instalable y sin conexión**, con Stockfish incluido.
+- **Tu Elo** con previsión por partida y gráfica; **logros**; **estadísticas**.
+- **Escuela de finales**, **Adivina la jugada** con partidas célebres, **tablero de análisis** libre.
+- Importar partidas de Lichess, Chess.com o PGN; pasar el progreso a otro dispositivo con un enlace o un QR.
+- **Coordenadas** y **A ciegas**.
+
+## 2026.12.1
+
+- Objetivos del día y racha; la partida se guarda sola y sigue donde la dejaste.
+- Análisis: por qué tu jugada es mala.
+- Tus errores vuelven solos (repetición espaciada), contrarreloj de desafíos, jugar con un amigo en el mismo móvil y tu repertorio de aperturas.
+- Copia de seguridad del progreso.
+
+## 2026.11.30
+
+- Partidas con reloj (3+2, 5+0, 10+0 y 15+10) y practicar desde cualquier posición.
+- 379 desafíos; arrastrar piezas; sonido; PGN.

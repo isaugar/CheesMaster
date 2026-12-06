@@ -124,6 +124,7 @@ python3 src/build.py
 | `src/engine.js` | El motor de ajedrez propio (lo usan la página y su *worker*) |
 | `src/app.js` | La aplicación |
 | `src/lessons.js` | Las lecciones de la Ruta |
+| `VERSION` | El número de versión (año.mes.día), que se ve en «Acerca de». Lo nuevo de cada versión va en `CHANGELOG.md` |
 | `tools/*.json`, `tools/puzzles.jsonl` | Datos: desafíos, Ruta, finales, maestros, repertorio y valoraciones (los generan los scripts de `tools/`) |
 
 El montaje mete los datos con `tools/update_data.js`, pone en `sw.js` la huella de los archivos (`tools/sw_version.js`) para que el modo sin conexión se renueve, y comprueba la sintaxis. Se suben `src/` y el `index.html` resultante.

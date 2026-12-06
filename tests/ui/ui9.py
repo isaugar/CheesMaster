@@ -30,8 +30,8 @@ async def main():
         await play(bad[0] if bad else 'h5h6','3.(mala)')
         await pg.screenshot(path='live.png')
         print('lista:',await pg.text_content('#moves'))
-        btn=await pg.query_selector('[data-a="liveundo"]')
-        if btn:
-            await btn.click();await pg.wait_for_timeout(500);print('tras deshacer:',await pg.text_content('#moves'),'| aviso oculto:',await J("document.getElementById('live').hidden"))
+        btn=pg.locator('[data-a="liveundo"]')
+        if await btn.count():
+            await btn.first.click();await pg.wait_for_timeout(500);print('tras deshacer:',await pg.text_content('#moves'),'| aviso oculto:',await J("document.getElementById('live').hidden"))
         await b.close();print('errs',errs)
 asyncio.run(main())

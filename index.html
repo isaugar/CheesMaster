@@ -4348,8 +4348,10 @@ function resumH(){
 
 // ---------- acerca de: privacidad, créditos y licencias ----------
 let aboutUI={open:false,ret:null};
+const APP_VER='2026.12.6';
 function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Cheesmaster</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
   <p>Ajedrez para aprender jugando, en español. Gratis, sin anuncios y sin cuentas.</p>
+  <p class="sub">Versión ${APP_VER} · <a href="https://github.com/isaugar/CheesMaster/blob/main/CHANGELOG.md" target="_blank" rel="noopener">novedades</a></p>
   <h3 class="lab">Privacidad</h3><ul>
   <li>No hay cuentas ni servidor propio: tu progreso se guarda solo en este navegador. Por eso conviene hacer copias de seguridad (en el Entrenador).</li>
   <li>No usa cookies ni herramientas de analítica, y no envía tus datos a nadie.</li>

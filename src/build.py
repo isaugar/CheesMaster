@@ -7,8 +7,9 @@ Piezas:
   src/shell.html  la página (marcado), con los huecos @@CSS@@, @@ENGINE@@ y @@APP@@
   src/styles.css  todos los estilos
   src/engine.js   el motor de ajedrez propio (también lo usa el worker)
-  src/app.js      la aplicación; huecos @@QR@@, @@GM@@, @@FIN@@, @@REP@@, @@LES@@, @@RUTA@@ y @@PUZ@@
+  src/app.js      la aplicación; huecos @@QR@@, @@GM@@, @@FIN@@, @@REP@@, @@LES@@, @@RUTA@@, @@PUZ@@ y @@VERSION@@
   src/lessons.js  las lecciones de la Ruta
+  VERSION         el número de versión (año.mes.día), que se ve en «Acerca de»; los cambios, en CHANGELOG.md
 Después tools/update_data.js mete los desafíos, la Ruta, los maestros, los finales y las valoraciones, y
 tools/sw_version.js pone en sw.js la huella de los archivos (para renovar la caché sin conexión).
 En la integración continua se comprueba que index.html y sw.js coinciden con lo que sale de aquí.
@@ -37,7 +38,8 @@ def main():
     app = fill(rd(SRC, 'app.js'), [
         ('@@QR@@', qr), ('@@GM@@', rd(TOOLS, 'maestros.json')), ('@@FIN@@', rd(TOOLS, 'finales.json')),
         ('@@REP@@', rd(TOOLS, 'rep.json')), ('@@LES@@', rd(SRC, 'lessons.js')),
-        ('@@RUTA@@', '[]'), ('@@PUZ@@', '[]')])  # los rellena tools/update_data.js
+        ('@@RUTA@@', '[]'), ('@@PUZ@@', '[]'),  # los rellena tools/update_data.js
+        ('@@VERSION@@', rd(ROOT, 'VERSION').strip())])
     html = fill(rd(SRC, 'shell.html'), [
         ('@@CSS@@', rd(SRC, 'styles.css')), ('@@ENGINE@@', rd(SRC, 'engine.js')), ('@@APP@@', app)])
     with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:

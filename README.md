@@ -123,3 +123,7 @@ Cada `push` a `main` ejecuta `.github/workflows/pages.yml`: pasa las pruebas, a�
 - [Stockfish](https://stockfishchess.org/) y [Stockfish.js](https://github.com/nmrugg/stockfish.js) se distribuyen bajo **GPL v3**. La página publicada incluye su licencia en `stockfish/COPYING.txt`.
 - Piezas: símbolos Unicode de ajedrez. Logotipo y código: originales de este proyecto.
 - *Cheesmaster* es un proyecto personal, sin relación con el videojuego *Chessmaster* de Ubisoft.
+
+## Licencia
+
+© 2026 isaugar. Todos los derechos reservados. La aplicación se puede usar gratis, pero su código, textos, ejercicios y diseño no se pueden copiar, modificar ni redistribuir sin permiso del autor. Stockfish (GPL v3) y las letras Inter y Archivo (SIL OFL 1.1) mantienen sus propias licencias. Detalles en [LICENSE](LICENSE).

@@ -1,0 +1,26 @@
+Cheesmaster
+Copyright (c) 2026 isaugar. Todos los derechos reservados.
+
+USO GRATUITO
+Cualquiera puede usar la aplicación Cheesmaster gratis, en
+https://isaugar.github.io/CheesMaster/ o instalada desde allí, a título
+personal, en familia, en clubes o en clase.
+
+LO QUE NO ESTÁ PERMITIDO SIN PERMISO POR ESCRITO DEL AUTOR
+Copiar, modificar, publicar, distribuir, sublicenciar o vender el código
+fuente de Cheesmaster, sus textos, sus ejercicios y lecciones propios o su
+diseño, ni crear obras derivadas a partir de ellos. Que el código se pueda
+leer en GitHub no da permiso para reutilizarlo.
+
+COMPONENTES DE TERCEROS (con su propia licencia, que prevalece para ellos)
+- stockfish/: Stockfish, licencia GNU GPL versión 3 (stockfish/COPYING.txt).
+  Código fuente: https://github.com/official-stockfish/Stockfish y
+  https://github.com/nmrugg/stockfish.js
+- fonts/: letras Inter y Archivo, licencia SIL Open Font License 1.1
+  (fonts/OFL-Inter.txt y fonts/OFL-Archivo.txt).
+- Las posiciones de los estudios clásicos y las partidas históricas son de
+  dominio público.
+
+SIN GARANTÍAS
+La aplicación se ofrece «tal cual», sin garantías de ningún tipo. El autor
+no responde de los daños que pueda causar su uso.

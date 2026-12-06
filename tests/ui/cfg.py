@@ -25,6 +25,9 @@ async def launch(p):
     nc = b.new_context
 
     async def new_context(**kw):
+        # Con WebKit, Playwright no intercepta las peticiones de una página controlada por el service worker
+        # (las respuestas simuladas de Lichess y Chess.com): se desactiva. El modo sin conexión lo prueba uipwa en Chrome.
+        kw.setdefault('service_workers', 'block')
         if (kw.get('viewport') or {}).get('width', 1280) < 600:
             kw.setdefault('is_mobile', True)
             kw.setdefault('has_touch', True)

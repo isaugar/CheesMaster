@@ -11,10 +11,10 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 - **Caza de amenazas** (Desafíos): tras la jugada del rival, marca lo que amenaza y defiéndete.
 - **Trampas de apertura**, **meta de Elo**, variantes **Atómico**, **Pierde-gana** y **Horda**.
 - Más contraste en los colores del análisis. Tablero accesible con teclado y lector de pantalla; letras e imagen para compartir incluidas en la web.
-- Carga más rápida: Stockfish se descarga cuando la página ya se ve.
+- **Carga mucho más rápida**: en un móvil con 4G lento, la página se ve en 0,8 s (antes 2 s) y el contenido principal en 1,5 s (antes 2,9 s); Lighthouse de rendimiento, 99 de 100. La aplicación va en su propio archivo y Stockfish se descarga cuando la página ya se ve. Mientras llega, el tablero aparece vacío en vez de en blanco.
 - Menos memoria: el motor ya no deja restos cada vez que se cancela un cálculo.
 - Licencia: uso gratuito, todos los derechos reservados.
-- Por dentro: código fuente y 77 pruebas de navegador en el repositorio; cada cambio se prueba en Chrome y en el motor de Safari antes de publicarse; número de versión y esta lista de novedades.
+- Por dentro: código fuente partido en 67 archivos por funciones y 78 pruebas de navegador en el repositorio; cada cambio se prueba en Chrome y en el motor de Safari antes de publicarse; número de versión y esta lista de novedades.
 
 ## 2026.12.5
 

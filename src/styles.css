@@ -548,3 +548,6 @@ body.wrapon{overflow:hidden}
 .resg .resb:hover{border-color:var(--acc)}.resg .resb small{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:2px}
 .errnav{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.errnav span{flex:1;text-align:center;font-weight:700;font-size:15px}.errnav .btn{flex:0 0 auto;padding-inline:14px}.errnav .btn[disabled]{opacity:.4;cursor:default}
 .arw{font-weight:700;white-space:nowrap}.arw.b{color:#2a56ac;color:color-mix(in srgb,#2f6fed 68%,var(--ink))}.arw.r{color:#9b382f;color:color-mix(in srgb,#d0453a 68%,var(--ink))}
+/* mientras llega la aplicación (app.<huella>.js): tablero vacío con sus casillas y el resto, reservado pero sin valores provisionales */
+.boot .board:empty{background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/25% 25%}
+.boot #status,.boot .evalrow,.boot .actions,.boot .side,.boot #hoyPill{visibility:hidden}

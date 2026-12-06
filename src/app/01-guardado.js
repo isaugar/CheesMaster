@@ -1,0 +1,22 @@
+// ---------- guardado ----------
+const store={get(k,d){try{const v=localStorage.getItem('cm-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cm-'+k,JSON.stringify(v))}catch(e){if(!store.full){store.full=1;setTimeout(()=>{try{toast('No queda espacio en este navegador para guardar tu progreso. Haz una copia de seguridad y borra partidas antiguas.')}catch(e2){}},0)}}}};
+let prog=store.get('prog',{});if(!prog.t)prog.t={};if(!prog.ex)prog.ex={};
+let pst=store.get('puz',{});pst=Object.assign({r:1000,n:0,ok:0,st:0,best:0,seen:{},day:'',hist:[]},pst);
+let doneLines=store.get('lines',{});
+try{const old=JSON.parse(localStorage.getItem('ajedrez-hechas')||'{}');for(const i in old)if(LES[i])doneLines[LES[i].t]=1}catch(e){}
+let retoTh=store.get('retoTh','all');
+let coach=Object.assign({elo:null,n:0,w:0,d:0,l:0,auto:false,deck:[]},store.get('coach',{}));
+let games=store.get('games',[]);if(!Array.isArray(games))games=[];
+const saveCoach=()=>store.set('coach',coach),saveGames=()=>store.set('games',games);
+let game=null,live=store.get('qmode',false),liveMsg=null,livePre=null,qrec=store.get('qrec',{acc:0,pts:0});
+const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveLines=()=>store.set('lines',doneLines);
+
+let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
+const OLD=[600,900,1100,1320,1500,1700,1900,2100,2300,2500,2800,3190];
+const near=e=>PROF.reduce((b,x,i)=>Math.abs(x.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
+try{const e=store.get('profElo',null);if(e!=null)prof=near(+e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=near(OLD[+p])}}catch(e){prof=6}
+let pc='w',moves=[],keys=[],sel=-1,hint=null,busy=false,over=null,evalW=0,promo=null,reqId=0,pending=null,worker=null;
+try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;pc=s.pc==='b'?'b':'w'}}catch(e){}
+function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc}))}catch(e){}}
+let tab='play',act=null,gameExam=0,examProf=0;
+

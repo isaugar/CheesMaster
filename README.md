@@ -74,7 +74,7 @@
 
 ## Cómo está hecho
 
-La web publicada es un único `index.html`, sin dependencias externas, que se monta desde `src/` (ver «Código fuente»):
+La web publicada es `index.html` (marcado, estilos y motor) más `app.<huella>.js` (la aplicación y sus datos), sin dependencias externas. Se monta desde `src/` (ver «Código fuente»):
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -113,7 +113,7 @@ Usará la versión rápida de Stockfish que viene en la carpeta `stockfish/`. En
 
 ## Código fuente
 
-`index.html` no se edita a mano: se monta desde `src/` con
+`index.html`, `app.<huella>.js` y `sw.js` no se editan a mano: se montan desde `src/` con
 
 ```bash
 python3 src/build.py
@@ -124,12 +124,12 @@ python3 src/build.py
 | `src/shell.html` | El marcado de la página, con huecos para estilos, motor y aplicación |
 | `src/styles.css` | Todos los estilos |
 | `src/engine.js` | El motor de ajedrez propio (lo usan la página y su *worker*) |
-| `src/app.js` | La aplicación |
+| `src/app/` | La aplicación, partida en 67 archivos por funciones (`00-inicio.js`, `13-partida-libre.js`, `34-caza-amenazas.js`, `65-pintado.js`, `66-eventos.js`…). Se juntan en orden en un solo script: comparten variables, así que no son módulos independientes |
 | `src/lessons.js` | Las lecciones de la Ruta |
 | `VERSION` | El número de versión (año.mes.día), que se ve en «Acerca de». Lo nuevo de cada versión va en `CHANGELOG.md` |
 | `tools/*.json`, `tools/puzzles.jsonl` | Datos: desafíos, Ruta, finales, maestros, repertorio y valoraciones (los generan los scripts de `tools/`) |
 
-El montaje mete los datos con `tools/update_data.js`, pone en `sw.js` la huella de los archivos (`tools/sw_version.js`) para que el modo sin conexión se renueve, y comprueba la sintaxis. Se suben `src/` y el `index.html` resultante.
+El montaje junta `src/app/`, mete los datos con `tools/update_data.js` y escribe la aplicación en `app.<huella>.js`: la huella cambia con el contenido, así que el navegador nunca mezcla una página nueva con una aplicación vieja. Se conservan la versión actual y la anterior (`app_versions.txt`) para quien tenga la página antigua en caché. Después pone en `sw.js` el archivo de la app y la huella de todo (`tools/sw_version.js`), para que el modo sin conexión se renueve, y comprueba la sintaxis. Se suben `src/` y lo montado.
 
 ## Pruebas
 
@@ -146,7 +146,7 @@ Las de navegador (`tests/ui/`, con Playwright y Chrome) juegan de verdad con la 
 
 ## Publicación
 
-Cada cambio ejecuta `.github/workflows/pages.yml`: las pruebas del motor, que `index.html` y `sw.js` coinciden con lo que sale de `src/`, y las pruebas de navegador repartidas en 4 tandas en paralelo. Solo si todo pasa, y solo en `main`, se publica en GitHub Pages. En las *pull requests* se comprueba sin publicar.
+Cada cambio ejecuta `.github/workflows/pages.yml`: las pruebas del motor, que lo montado coincide con lo que sale de `src/`, y las pruebas de navegador con Chrome y con WebKit (el motor de Safari), en 4 tandas cada uno, en paralelo. Solo si todo pasa, y solo en `main`, se publica en GitHub Pages. En las *pull requests* se comprueba sin publicar.
 
 ## Créditos y licencias
 

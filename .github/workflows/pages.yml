@@ -33,11 +33,12 @@ jobs:
         run: node tests/engine.test.js
       - name: Montar index.html desde src/
         run: python3 src/build.py
-      - name: index.html y sw.js tienen que coincidir con src/
+      - name: index.html, la app y sw.js tienen que coincidir con src/
         run: |
-          if ! git diff --quiet -- index.html sw.js; then
-            echo "::error::index.html o sw.js no coinciden con src/. Ejecuta python3 src/build.py y súbelos."
-            git diff --stat -- index.html sw.js
+          cambios=$(git status --porcelain -- index.html sw.js app_versions.txt 'app.*.js')
+          if [ -n "$cambios" ]; then
+            echo "::error::Lo montado no coincide con src/. Ejecuta python3 src/build.py y súbelo."
+            echo "$cambios"
             exit 1
           fi
 
@@ -80,7 +81,7 @@ jobs:
       - name: Copiar la app instalable (con Stockfish WASM)
         run: |
           mkdir -p _site
-          cp -r index.html logo.svg manifest.webmanifest sw.js og.jpg icons stockfish fonts .nojekyll _site/
+          cp -r index.html app.*.js logo.svg manifest.webmanifest sw.js og.jpg icons stockfish fonts .nojekyll _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

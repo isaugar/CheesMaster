@@ -2,7 +2,7 @@
 // Uso: node update_data.js [más archivos .jsonl]
 const fs = require('fs'), path = require('path');
 const C = require('./chess'); const G = C.G;
-const HTML = path.join(__dirname, '..', 'index.html');
+const HTML = process.env.CM_TARGET || path.join(__dirname, '..', 'index.html');  // el montaje lo usa sobre el archivo de la app
 const files = [path.join(__dirname, 'puzzles.jsonl'), ...process.argv.slice(2)];
 const ruta = JSON.parse(fs.readFileSync(path.join(__dirname, 'ruta.json'), 'utf8'));
 for (const n of ruta) for (const t of n.temas) for (const e of t.ej || []) { delete e.umbral; delete e.alt; }

@@ -579,6 +579,10 @@ body.wrapon{overflow:hidden}
 /* mientras llega la aplicación (app.<huella>.js): tablero vacío con sus casillas y el resto, reservado pero sin valores provisionales */
 .boot .board:empty{background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/25% 25%}
 .boot #status,.boot .evalrow,.boot .actions,.boot .side,.boot #hoyPill{visibility:hidden}
+.bknag,.sesbar{grid-column:1/-1}
+.bknag{margin:0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid #c7891c}
+.bknag p{margin:0 0 8px;font-size:15px;line-height:1.45}.bknag .lact{margin:0}
+.bknag .lact{max-width:440px}
 </style>
 </head>
 <body>
@@ -598,6 +602,7 @@ body.wrapon{overflow:hidden}
     <div class="seg tabs" id="segMode"><button data-m="play">Jugar</button><button data-m="ruta">Ruta</button><button data-m="reto">Desafíos</button><button data-m="coach">Entrenador</button></div>
   </header>
   <div id="sesBar" class="sesbar" hidden role="region" aria-label="Sesión de 10 minutos"></div>
+  <div id="bkNag" class="bknag" hidden role="region" aria-label="Copia de seguridad"></div>
   <section class="play" role="main">
     <div id="rmap" class="rmap" hidden></div>
     <div id="coach" class="rmap" hidden></div>
@@ -867,6 +872,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.39c0b8ef68.js" defer></script>
+<script src="app.aa79b584fa.js" defer></script>
 </body>
 </html>

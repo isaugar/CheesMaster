@@ -38,11 +38,38 @@ async function bkDownload(){
   const dl=await dlP;
   if(dl!==undefined){
     if(!dl){toast('Aquí no se pueden descargar archivos: usa «Copiar código».');return}
-    try{await dl.save({filename:`cheesmaster-copia-${today()}.json`,data:JSON.stringify(bkData(false))});store.set('bkLast',today());toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
+    try{await dl.save({filename:`cheesmaster-copia-${today()}.json`,data:JSON.stringify(bkData(false))});bkMark();toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
     catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Cheesmaster en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
     return}
   const s=JSON.stringify(bkData(false)),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`cheesmaster-copia-${today()}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
-  store.set('bkLast',today());toast('Copia descargada. Guárdala en un sitio seguro: Drive, correo…');render()}
+  bkMark();toast('Copia descargada. Guárdala en un sitio seguro: Drive, correo…');render()}
+// ---------- copias sin pensar ----------
+// Guardar la copia con un toque: el menú de compartir del móvil (Guardar en Archivos / iCloud, Drive, enviártela…);
+// donde no lo hay, o no admite archivos, se descarga. Android solo comparte ciertos tipos: si no acepta .json, va como .txt.
+// Un aviso arriba recuerda guardarla: cada semana si has avanzado (dos si el navegador protege tus datos) y, en iPhone o iPad
+// sin instalar, desde el primer día, porque Safari puede borrar los datos de una web tras 7 días sin abrirla.
+let bkShareFx=!/[?&]test\b/.test(location.search),bkNagFx=bkShareFx;
+const actSig=()=>`${games.length}|${pst.n||0}|${(rpg&&rpg.xp)||0}`;
+function bkMark(){store.set('bkLast',today());store.set('bkSig',actSig());store.set('bkSnooze',0)}
+async function bkShare(){
+  if(bkShareFx&&navigator.share&&navigator.canShare){
+    const s=JSON.stringify(bkData(false)),n=`cheesmaster-copia-${today()}`;let f=null;
+    try{for(const [ext,ty] of [['json','application/json'],['txt','text/plain']]){const x=new File([s],`${n}.${ext}`,{type:ty});if(navigator.canShare({files:[x]})){f=x;break}}}catch(e){}
+    if(f)try{await navigator.share({files:[f],title:'Copia de Cheesmaster'});bkMark();toast('Copia guardada.');render();return}
+      catch(e){if(e&&e.name==='AbortError')return}}
+  return bkDownload()}
+function bkNagH(){
+  if(!bkNagFx||store.get('bkSnooze',0)>dnum(today()))return'';
+  if(tab==='play'&&game&&!over&&moves.length>(game.base||0))return'';  // nunca a mitad de partida
+  const xp=(rpg&&rpg.xp)||0,prog=games.length>=1||(pst.n||0)>=3||xp>=60;if(!prog)return'';
+  const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null,moved=store.get('bkSig','')!==actSig(),ios=iosWeb();
+  if(last&&!moved)return'';
+  if(!(ios&&!last||days!=null&&days>=(persistOK&&!ios?14:7)||days==null&&(games.length>=3||(pst.n||0)>=10||xp>=150)))return'';
+  const t=ios?`<b>Guarda tu progreso.</b> En el iPhone y el iPad, Safari puede borrarlo si pasas 7 días sin abrir Cheesmaster. Guarda una copia${last?' (la última es de hace '+days+' días)':''} o añádela a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.`
+    :last?`<b>Guarda una copia de tu progreso.</b> La última es de hace ${days} días y has avanzado desde entonces.`
+    :`<b>Guarda una copia de tu progreso.</b> Solo vive en este navegador: si borras sus datos o cambias de móvil, se pierde.`;
+  return `<p>${t}</p><div class="lact"><button class="btn pri" data-a="bknow">Guardar copia</button><button class="btn" data-a="bklater">Ahora no</button></div>`}
+function bkNagR(){const el=$('bkNag');if(!el)return;const h=bkNagH();el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}
 const escH=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');

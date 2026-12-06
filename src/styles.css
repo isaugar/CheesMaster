@@ -551,3 +551,7 @@ body.wrapon{overflow:hidden}
 /* mientras llega la aplicación (app.<huella>.js): tablero vacío con sus casillas y el resto, reservado pero sin valores provisionales */
 .boot .board:empty{background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/25% 25%}
 .boot #status,.boot .evalrow,.boot .actions,.boot .side,.boot #hoyPill{visibility:hidden}
+.bknag,.sesbar{grid-column:1/-1}
+.bknag{margin:0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid #c7891c}
+.bknag p{margin:0 0 8px;font-size:15px;line-height:1.45}.bknag .lact{margin:0}
+.bknag .lact{max-width:440px}

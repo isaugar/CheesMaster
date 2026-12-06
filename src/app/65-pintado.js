@@ -200,7 +200,7 @@ function render(){trpGuide();
   if(!drag)clearGhosts();
   document.body.classList.toggle('coachw',tab==='coach'&&!act);
   placePanel();renderBoard();renderCaps();renderPanel();renderMap();renderSide();
-  metaCheck();hoyCheck();logCheck();rpgSync();griSync();persistAsk();hoyPill();lvPill();hoySheet();rpgSheet();casaSheet();aboutSheet();rpgModalTick();renderCoach();renderSes();saveCur();
+  metaCheck();hoyCheck();logCheck();rpgSync();griSync();persistAsk();bkNagR();hoyPill();lvPill();hoySheet();rpgSheet();casaSheet();aboutSheet();rpgModalTick();renderCoach();renderSes();saveCur();
   {const el=$('instBox');if(el){const h=tab==='play'&&!act?instCard():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}}
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;

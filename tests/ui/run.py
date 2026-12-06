@@ -81,6 +81,9 @@ def main():
                   + (' · inestable (pasó a la segunda)' if ok and name in flaky else ''), flush=True)
             if not ok:
                 bad.append(name)
+                with open(os.path.join(out, name + '.log'), encoding='utf-8') as f:
+                    tail = f.read().strip().splitlines()[-12:]
+                print('\n'.join('      | ' + l[:300] for l in tail), flush=True)
     finally:
         if srv:
             srv.terminate()

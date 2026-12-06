@@ -1693,7 +1693,7 @@ function bookMove(){
 function engineMove(){
   if(isDuo())return;
   busy=true;const P=varProf(gameProf()),t0=Date.now();
-  if(P.sf&&sfState==='loading'){sfWait=engineMove;render();return}
+  if(P.sf&&sfState==='loading'){sfBoot();sfWait=engineMove;render();return}
   render();
   // Stockfish calibra UCI_Elo con un reloj de 60 s + 0,6 s por jugada: le damos ese mismo reloj
   if(game&&game.sfc==null)game.sfc=60000;
@@ -2115,7 +2115,7 @@ function finReply(){
     const mm=r&&findMove(r);
     if(b){act.err++;act.st='warn';act.pend=mm||null;act.msg=finWhy(r,mm);render();return}
     finApply(mm)};
-  if(sfState==='loading'){sfWait=()=>{if(act!==me)return;busy=true;ask(300)};return}
+  if(sfState==='loading'){sfBoot();sfWait=()=>{if(act!==me)return;busy=true;ask(300)};return}
   ask(300)}
 function finApply(mm){
   const F=act.F,goal=F.goal;
@@ -2245,7 +2245,7 @@ function analyze(g){
       const ae=document.activeElement,k=ae&&ae.closest&&ae.closest('#board .endb')?ae.dataset.act||ae.dataset.a:null;
       finishAnalysis(g,P);if(k){const b=document.querySelector(`#board [data-act="${k}"],#board [data-a="${k}"]`);if(b)b.focus({preventScroll:true})}
       if(g.an.done)srSay(`Resumen de la partida listo: ${Math.round(g.an.acc[0]||0)} por ciento de precisión.`);return}
-    if(sfState==='loading'){sfWait=run;return}
+    if(sfState==='loading'){sfBoot();sfWait=run;return}
     const st=P[i],term=withSaved(()=>{setPos(st.fen);return legal().length?null:{s:inCheck(T)?-MATE:0}});
     if(term){g.an.ev.push({s:term.s,b:null,pv:[],l:[]});anaR(g);later(run,0);return}
     const mine=st.T===g.pc,o=sfState==='ready'?{sf:true,elo:0,ms:sfVer==='wasm'?220:420,mpv:mine?3:1}:{d:30,ms:350,noise:0};
@@ -2695,7 +2695,7 @@ function simRun(){
   if(bk){later(()=>done(bk),300);return}
   const st=withSaved(()=>{simReplay(b);return snap()});
   const lv=P.sf?(sfState==='ready'?{sf:true,elo:P.elo,clock:60000,cap:P.elo>=2300?1200:700}:FALLBACK):P;
-  if(P.sf&&sfState==='loading'){simBusy=false;simQ.unshift(i);sfWait=()=>simRun();return}
+  if(P.sf&&sfState==='loading'){sfBoot();simBusy=false;simQ.unshift(i);sfWait=()=>simRun();return}
   think(lv,r=>done(r?rUci(r):null),st)}
 function simBar(){if(!act||act.type!=='sim'||act.st==='intro')return'';
   return act.boards.map((b,i)=>{const R=RIVM[b.rid],tx=b.st==='over'?(b.res==='w'?'Ganas':b.res==='l'?'Pierdes':'Tablas'):b.st==='you'?'Te toca':'Piensa…';
@@ -2992,7 +2992,7 @@ function anaRun(){
     if(r){act.lines=r.lines&&r.lines.length?r.lines:[{u:rUci(r),s:r.s,pv:[rUci(r)]}];act.d=r.d||0;act.sf=!!r.sf}
     render();if(r&&r.sf&&si+1<ANA_MS.length)later(()=>{if(act===me&&key()===k)step(si+1)},30)});
   render();
-  if(sfState==='loading'){sfWait=()=>{if(act===me&&key()===k)step(0)};return}
+  if(sfState==='loading'){sfBoot();sfWait=()=>{if(act===me&&key()===k)step(0)};return}
   step(0)}
 function anaEval(sw,long){
   if(Math.abs(sw)>MATE-1000){const n=Math.ceil((MATE-Math.abs(sw))/2),w=sw>0;return long?`Mate en ${n} para las ${w?'blancas':'negras'}`:(w?'':'−')+'#'+n}
@@ -5076,7 +5076,10 @@ else if(H==='#torneo'){loadStart();render();casaShow(true)}
 else if(H==='#sesion'){loadStart();tab='coach';render();sesStart()}
 else if(H==='#resumen'){loadStart();tab='coach';render();wrapOpen()}
 else goPlay();
-sfLoad(0);
+// Stockfish (más de 1 MB) se descarga cuando la página ya se ve y el navegador está libre, o antes si algo lo necesita
+function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
+addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
+if(document.readyState==='complete')setTimeout(sfBoot,300);
 }
 
 </script>

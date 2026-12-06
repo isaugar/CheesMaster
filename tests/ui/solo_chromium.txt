@@ -1,1 +1,3 @@
 # Pruebas que solo tienen sentido en Chromium (se saltan con --browser webkit). Una por línea, con el motivo.
+touchdrag   # arrastra con el dedo mediante el protocolo de depuración de Chrome (CDP), que WebKit no tiene
+uipwa       # instalación como app: evento beforeinstallprompt y CDP, solo existen en Chrome y Android

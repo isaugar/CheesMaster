@@ -12,6 +12,10 @@ FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 PORT = 8805
 
 
+CLIP = ("(()=>{let t='';const c={writeText:async x=>{t=String(x)},readText:async()=>t,"
+        "write:async()=>{},read:async()=>[]};try{Object.defineProperty(navigator,'clipboard',{value:c,configurable:true})}catch(e){}})()")
+
+
 async def launch(p):
     """Abre el navegador elegido. Con WebKit, las ventanas estrechas (móvil) se emulan como un iPhone: pantalla
     táctil y viewport de móvil."""
@@ -24,8 +28,12 @@ async def launch(p):
         if (kw.get('viewport') or {}).get('width', 1280) < 600:
             kw.setdefault('is_mobile', True)
             kw.setdefault('has_touch', True)
-        if kw.get('permissions'):  # WebKit no admite los permisos del portapapeles
+        clip = any(x.startswith('clipboard') for x in kw.get('permissions') or [])
+        if clip:  # WebKit no admite los permisos del portapapeles: se usa uno en memoria
             kw['permissions'] = [x for x in kw['permissions'] if not x.startswith('clipboard')]
-        return await nc(**kw)
+        ctx = await nc(**kw)
+        if clip:
+            await ctx.add_init_script(CLIP)
+        return ctx
     b.new_context = new_context
     return b

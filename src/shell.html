@@ -83,11 +83,13 @@
       <button class="chip on" id="rotBtn" data-a="rot" style="margin-bottom:14px" hidden>Girar el tablero en cada jugada: sí</button><button class="btn wide" id="casaBtn" data-a="casa" hidden>Torneo en casa</button>
       <div id="vsRiv" hidden></div>
       <div id="vsMach"><div id="eloBox"><p class="lab">Nivel de la máquina</p>
+      <button class="chip" id="autoBtn" data-a="auto" style="margin:0 0 10px">Según tu Elo: no</button>
       <div class="elo"><b id="eloN">1500</b><span id="eloL">Jugador de club</span></div>
       <input type="range" class="rng" id="eloR" min="0" max="11" step="1" aria-label="Elo de la máquina">
       <div class="ticks"><span>400 · principiante</span><span>3190 · máximo</span></div>
       <p class="note" id="eloNote" style="margin:-4px 0 12px" hidden></p></div><p class="lab">Juegas con</p>
-      <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button></div></div>
+      <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button><button data-c="r">Al azar</button></div>
+      <p class="note" id="colNote" style="margin:6px 0 0" hidden></p></div>
       <div id="varBox"><p class="lab">Variante</p>
       <div class="seg" id="segVar" style="margin-bottom:6px"><button data-var="">Normal</button><button data-var="960">960</button><button data-var="koth">Colina</button><button data-var="3c">3 jaques</button><button data-var="fog">Niebla</button><button data-var="atom">Atómico</button><button data-var="anti">Pierde-gana</button><button data-var="horde">Horda</button></div>
       <p class="note" id="varNote" style="margin:0 0 14px"></p></div>
@@ -100,7 +102,7 @@
       <div class="chips2"><button class="chip on" id="sndBtn" data-a="snd">Sonido: sí</button><button class="chip on" id="rpgBtn" data-a="rpgon">Modo aventura: sí</button></div>
       <details class="fenbox"><summary>Empezar desde una posición (FEN)</summary><textarea id="fenIn" rows="2" spellcheck="false" placeholder="Pega aquí un FEN, por ejemplo de Lichess o Chess.com"></textarea><div class="lact"><button class="btn" data-a="fenw">Juego con blancas</button><button class="btn" data-a="fenb">Juego con negras</button></div><p class="warn" id="fenErr" hidden></p><p class="note">Las partidas desde una posición no cuentan para tu Elo.</p></details><button class="btn wide" data-a="ana" style="margin-top:10px">Tablero de análisis</button><button class="btn wide" data-a="sim" style="margin-top:8px">Simultáneas · 3 tableros a la vez</button>
       <p class="note warn" id="examNote" hidden></p>
-      <p class="note" id="autoNote" hidden>Nivel automático: la máquina juega con tu Elo estimado. Si mueves el deslizador, se desactiva.</p>
+      <p class="note" id="autoNote" hidden>Según tu Elo: en cada partida nueva, la máquina juega con el nivel más parecido al tuyo. Si mueves el deslizador, se desactiva.</p>
       <p class="note" id="engNote">Cargando Stockfish 19…</p>
       <p class="note" id="helpNote" style="margin-top:8px">Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.</p>
     </div>

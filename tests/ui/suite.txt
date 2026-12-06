@@ -75,3 +75,4 @@ uivar2
 uiresum
 uigemelo
 uiamz
+uicolor

@@ -27,11 +27,35 @@ async def main():
             if await J("!!(games[0].an&&games[0].an.done)"):break
             await pg.wait_for_timeout(400)
         await pg.wait_for_timeout(300);t=await pg.locator('.endb').inner_text();print('resumen:',t.replace('\n',' | ')[:420])
-        assert 'precisión' in t and 'Ver el análisis' in t and 'Momento clave' in t and 'A practicar' in t
+        assert 'precisión' in t and 'Ver mis fallos' in t and 'Momento clave' in t and 'A practicar' in t
         foc=await J("document.activeElement.dataset.act");print('foco:',foc);assert foc=='analyze'
         sr=await J("$('sr').textContent");print('sr:',sr);assert 'precisión' in sr
         r=await J("[rpg.log.some(l=>l.t==='Partida analizada'),rpg.ana.includes(games[0].id),games[0].an.auto]");print('xp/ana/auto:',r);assert r==[False,False,1]
         await pg.locator('.frame').screenshot(path='/tmp/resum.png')
+        # 3b) los fallos se ven en el tablero: «Ver mis fallos» abre el análisis en el primero, con las dos flechas
+        E=await J("errPlies(games[0])");print('fallos:',E);assert len(E)>=1
+        lab=await pg.locator('.endb [data-act="analyze"]').inner_text();assert lab=='Ver mis fallos',lab
+        G=await J("errPlies(games[0],['grave'])");M=await J("errPlies(games[0],['error','impre'])");print('graves/menores:',G,M)
+        assert await pg.locator('.endb [data-act="reserr"][data-k="grave"]').count()==(1 if G else 0)
+        assert await pg.locator('.endb [data-act="reserr"][data-k="menor"]').count()==(1 if M else 0)
+        assert await pg.locator('.endb [data-act="reserr"][data-k="p"]').count()==1
+        await pg.locator('.endb [data-act="analyze"]').click();await pg.wait_for_timeout(400)
+        r=await J("[act.type,act.sel,act.em,act.arrows.map(a=>a.c)]");print('primer fallo:',r);assert r[0]=='review' and r[1]==E[0] and r[2] and r[3]==['#d0453a','#2f6fed']
+        t=await pg.inner_text('#panel') if await pg.locator('#panel').count() else await pg.inner_text('body')
+        assert f'Fallo 1 de {len(E)}' in t and 'Lo mejor era' in t and 'flecha azul' in t
+        ib=t.index('Fallo 1 de');ig=t.find('tu precisión');print('fallo antes que la gráfica:',ib<ig);assert ig<0 or ib<ig
+        await pg.screenshot(path='/tmp/res_err.png')
+        if len(E)>1:
+            await pg.click('[data-a="rverrn"]');await pg.wait_for_timeout(200);r=await J("act.sel");assert r==E[1]
+            await pg.click('[data-a="rverrp"]');await pg.wait_for_timeout(200);r=await J("act.sel");assert r==E[0]
+        assert await pg.locator('[data-a="rverrp"]').is_disabled()
+        # la cifra de errores graves lleva al primero de ellos
+        if G:
+            await J(f"reviewErr(games[0],{G[0]})");await pg.wait_for_timeout(300);r=await J("[act.sel,act.em]");assert r==[G[0],True]
+        # volver a la pantalla del final (sin repetir el análisis)
+        await J(f"act=null;cancel();tab='play';loadStart();for(const u of {MV})applyMove(uciMove(u));over='Has abandonado. Gana la máquina.';autoAna=games[0];render()");await pg.wait_for_timeout(400)
+        await pg.locator('.endb [data-act="reserr"][data-k="p"]').click();await pg.wait_for_timeout(300);r=await J("[act.type,act.em]");print('momento clave:',r);assert r==['review',True]
+        await J(f"act=null;cancel();tab='play';loadStart();for(const u of {MV})applyMove(uciMove(u));over='Has abandonado. Gana la máquina.';autoAna=games[0];render()");await pg.wait_for_timeout(400)
         # 4) «A practicar» abre desafíos del tema
         await pg.locator('.endb [data-act="resreto"]').click();await pg.wait_for_timeout(500)
         r=await J("[tab,act&&act.kind,retoTh,autoAna]");print('practicar:',r);assert r[0]=='reto' and r[1]=='reto' and r[3] is None

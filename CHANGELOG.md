@@ -7,6 +7,8 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 - **Final de partida más claro**: la ventana del final cabe entera (resultado, Elo, experiencia y una línea con tu precisión que te lleva al resumen) y «Cómo has jugado» va completo en su propia tarjeta bajo el tablero, sin cajitas que haya que deslizar. Mientras se ve el final, desaparecen los botones de jugar que ya no sirven.
 - Los avisos que llegan solos (logros, misiones, metas) salen de uno en uno, sin pisarse.
 - **Preparar una partida, más sencillo**: a la vista quedan rival, nivel, color y reloj. Variantes, modos, sonido, posición FEN, tablero de análisis y simultáneas pasan a «Más opciones», que recuerda si la dejaste abierta y enseña en el título lo que tengas activado.
+- **Desafíos ordenados**: los entrenamientos, agrupados en Táctica, Visión del tablero y Criterio, cada uno con una línea de qué es y tu marca al lado.
+- **Entrenador más ligero**: la explicación de cómo se calcula el Elo, plegada en «¿Cómo se calcula?»; «Según tu Elo» se llama igual que en Jugar.
 
 ## 2026.12.6
 

@@ -242,6 +242,9 @@ function pgnOf(start,ucis,res,pcol,opp,date,tc,names,ev,vn){const VV=vn&&VARS[vn
   const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Cheesmaster '+opp;const WN=names?names[0]:pcol==='w'?me:cm,BN=names?names[1]:pcol==='w'?cm:me;
   const H=[['Event',ev?ev[0]:'Partida en Cheesmaster'],['Site',ev?ev[1]:'Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',WN],['Black',BN],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(VV&&VV.pgn?[['Variant',VV.pgn]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
   return H.map(([k,v])=>`[${k} "${String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"]`).join('\n')+'\n\n'+body+R}
+// avisos que llegan solos (logros, misiones, metas…): en cola, de uno en uno, para que no se pisen
+function toastQ(t){const q=toastQ.q||(toastQ.q=[]);if(!t||q.includes(t))return;q.push(t);if(!toastQ.on)toastQn()}
+function toastQn(){const q=toastQ.q||[];if(!q.length){toastQ.on=false;return}toastQ.on=true;toast(q.shift());setTimeout(toastQn,2700)}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function copyText(t,msg,title){
   const fall=()=>{$('pgnTitle').textContent=title||'Tu partida en PGN';$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};
@@ -1375,7 +1378,7 @@ function errTheme(g,P,i){
   const npm=withSaved(()=>{setPos(P[i].fen);let n=0;for(const p of B)if(p&&!'pk'.includes(p.toLowerCase()))n+=V1[p.toLowerCase()];return n});
   return npm<=14?'finales':'estrategia'}
 let autoAna=null,autoFx=!/[?&]test\b/.test(location.search);
-function anaR(g){if(act){render();return}const e=document.querySelector('#board .resum .xpb');if(!e||!g.an)return;const n=g.an.ev.length;e.setAttribute('aria-valuenow',n);e.firstElementChild.style.width=(100*n/(g.moves.length+1)).toFixed(0)+'%'}
+function anaR(g){if(act){render();return}const e=document.querySelector('#endCard .resum .xpb');if(!e||!g.an)return;const n=g.an.ev.length;e.setAttribute('aria-valuenow',n);e.firstElementChild.style.width=(100*n/(g.moves.length+1)).toFixed(0)+'%'}
 const anaOn=g=>(act&&act.type==='review'&&act.g===g)||(autoAna===g&&!act&&!!over);
 function analyze(g){
   if(!g.an)g.an={ev:[],done:false};if(g.an.done)return;
@@ -1383,8 +1386,8 @@ function analyze(g){
   const run=()=>{
     if(!anaOn(g))return;
     const i=g.an.ev.length;if(i>=P.length){if(act){finishAnalysis(g,P);return}
-      const ae=document.activeElement,k=ae&&ae.closest&&ae.closest('#board .endb')?ae.dataset.act||ae.dataset.a:null;
-      finishAnalysis(g,P);if(k){const b=document.querySelector(`#board [data-act="${k}"],#board [data-a="${k}"]`);if(b)b.focus({preventScroll:true})}
+      const ae=document.activeElement,k=ae&&ae.closest&&ae.closest('#board .endb,#endCard')?ae.dataset.act||ae.dataset.a:null;
+      finishAnalysis(g,P);if(k){const b=document.querySelector(`#board [data-act="${k}"],#board [data-a="${k}"],#endCard [data-a="${k}"]`);if(b)b.focus({preventScroll:true})}
       if(g.an.done)srSay(`Resumen de la partida listo: ${Math.round(g.an.acc[0]||0)} por ciento de precisión.`);return}
     if(sfState==='loading'){sfBoot();sfWait=run;return}
     const st=P[i],term=withSaved(()=>{setPos(st.fen);return legal().length?null:{s:inCheck(T)?-MATE:0}});
@@ -1577,8 +1580,9 @@ function renderCoach(){
   const W=weak(),pr=coach.seed==null&&coach.n<5;
   if(coach.elo==null&&!coach.n&&!coach.skip&&eloUI==null)eloUI='set';
   let x=`<article class="card"><h2>Tu Elo</h2>`+(eloUI==='set'?eloChooser():'')+`<div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
-    ${eloChart()}${metaBox()}<p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Para tu Elo solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Es orientativo: usa la escala de la máquina.${eloUI!=='set'?` <button class="linkb" style="color:var(--acc2)" data-a="eloadj">${coach.elo==null?'Elegir mi Elo inicial':'Ajustar mi Elo'}</button>`:''}</p>
-    <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px">Nivel automático: ${coach.auto?'activado':'desactivado'}</button><p class="sub" style="margin-top:6px">Si lo activas, la máquina juega cada partida nueva con el Elo más parecido al tuyo.</p></article>`;
+    ${eloChart()}${metaBox()}<p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Sube o baja con cada partida normal contra la máquina.${eloUI!=='set'?` <button class="linkb" style="color:var(--acc2)" data-a="eloadj">${coach.elo==null?'Elegir mi Elo inicial':'Ajustar mi Elo'}</button>`:''}</p>
+    <details class="how"><summary>¿Cómo se calcula?</summary><p class="sub">Solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Es orientativo: usa la escala de la máquina.</p></details>
+    <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px" aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
   x+=perfCard()+wrapCard()+statsCard()+expCard()+logCard();
@@ -2343,8 +2347,8 @@ function logCheck(force){
   for(const L of LOGROS)if(!logP[L[0]]&&logCur(L)>=L[5]){logP[L[0]]=today();nw.push(L)}
   if(!nw.length&&!first)return;store.set('logros',logP);
   // la primera vez se apuntan en silencio los que ya tenías
-  if(first){if(nw.length)toast(`Ya tienes ${nw.length} ${nw.length===1?'logro':'logros'}: míralos en el Entrenador.`);return}
-  toast(`${LOG_CAT[nw[0][1]]} Logro: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
+  if(first){if(nw.length)toastQ(`Ya tienes ${nw.length} ${nw.length===1?'logro':'logros'}: míralos en el Entrenador.`);return}
+  toastQ(`${LOG_CAT[nw[0][1]]} Logro: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
 function logItem(L){
   const d=logP&&logP[L[0]],c=Math.min(logCur(L),L[5]),pc=Math.round(100*c/L[5]),num=L[5]>1&&L[1]!=='Elo'&&!/^ze/.test(L[0]);
   return `<div class="lo-it${d?' on':''}"><span class="lo-ic" aria-hidden="true">${LOG_CAT[L[1]]}</span><span class="lo-tx"><b>${L[2]}</b><small>${L[3]}</small>`+
@@ -2962,7 +2966,7 @@ function hoyCheck(){
     if(g.k==='game'&&s.played>=g.n&&!s.ana&&!hoy.ann.g1){hoy.ann.g1=1;msg=g.n>1?'Partidas hechas. Ahora analiza una para tu objetivo de hoy.':'Partida hecha. Ahora analízala para cumplir tu objetivo de hoy.'}
     if(s.ok&&!hoy.ann[g.k]){hoy.ann[g.k]=1;const x=rpgMis(g.k);msg='Misión de hoy cumplida: '+GNAME[g.k]+' ✓'+(x&&rpgOn?` · +${x} XP`:'')}}
   if(!hoy.done&&hoy.goals.every(g=>goalSt(g).ok)){hoy.done=true;rachaDone();const x=rpgMis('all');msg=`¡Misiones de hoy cumplidas!${x&&rpgOn?` +${x} XP más.`:''} Racha: ${racha.cur} ${racha.cur===1?'día':'días'}.`}
-  if(msg){saveHoy();toast(msg)}}
+  if(msg){saveHoy();toastQ(msg)}}
 function goalText(g){
   const s=goalSt(g);
   if(g.k==='puz')return{t:`Haz ${g.n} desafíos${g.th!=='all'?' de '+thName(g.th):''}`,d:(g.weak?`Tu punto débil ahora mismo (${g.weak.toLowerCase()}).`:`Cerca de tu Elo de problemas (${pst.r}).`)+' Cuenta hacerlos con calma, no acertarlos todos.',s};
@@ -3075,7 +3079,7 @@ function rpgGain(n,t,grind,k){
   n=Math.round(n);const L0=rpgLv().lv;rpg.xp+=n;const L1=rpgLv().lv;
   const h=rpg.log[0];if(h&&h.t===t&&h.d===d){h.n+=n;h.k=(h.k||1)+(k||1)}else{rpg.log.unshift({d,t,n,k:k||1});rpg.log=rpg.log.slice(0,24)}
   if(L1>L0){const q=rpg.q.find(x=>x.k==='lv');if(q)q.to=L1;else rpg.q.push({k:'lv',from:L0,to:L1})}
-  if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toast('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
+  if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toastQ('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
   rpgSave();rpgFx(n);return n}
 const rpgEv=(k,d)=>{if(rpg){rpg.ev[k]=(rpg.ev[k]||0)+(d||1);rpgSave()}};
 // «+12 XP» que sube desde tu nivel (o desde la esquina si la cabecera no se ve)
@@ -3135,7 +3139,7 @@ function rpgWeek(){
   if(!rpg.wk||rpg.wk.n!==n){const i=n%WKM.length;let M=WKM[i];for(let j=1;j<WKM.length&&!wkOk(M);j++)M=WKM[(i+j)%WKM.length];
     rpg.wk={n,id:M.id,base:Object.assign({},rpg.ev),done:''};rpgSave()}
   const M=WKM.find(m=>m.id===rpg.wk.id)||WKM[0],v=Math.max(0,Math.min(M.n,(rpg.ev[M.id]||0)-(rpg.wk.base[M.id]||0)));
-  if(v>=M.n&&!rpg.wk.done){rpg.wk.done=today();rpgSave();const x=rpgGain(RPG_WK,'Misión de la semana');if(rpgOn)toast(`¡Misión de la semana cumplida! +${x} XP`)}
+  if(v>=M.n&&!rpg.wk.done){rpg.wk.done=today();rpgSave();const x=rpgGain(RPG_WK,'Misión de la semana');if(rpgOn)toastQ(`¡Misión de la semana cumplida! +${x} XP`)}
   return{M,v,done:!!rpg.wk.done,left:7-((dnum(today())+3)%7)}}
 function rpgWeekRow(){
   const W=rpgOn&&rpgWeek();if(!W)return'';const{M,v,done,left}=W;
@@ -3486,7 +3490,7 @@ function metaSt(){
   if(!meta||coach.elo==null)return null;const t=dnum(today()),left=Math.max(0,dnum(meta.f)-t),need=meta.e-coach.elo,r=metaRate(),wk=left/7;
   const proj=r==null?null:Math.round(coach.elo+r*wk),onTrack=need<=0||(proj!=null&&proj>=meta.e);
   return{left,need,r,proj,onTrack,done:need<=0,late:left<=0&&need>0,pct:Math.max(0,Math.min(100,100*(coach.elo-meta.e0)/Math.max(1,meta.e-meta.e0))),perWk:wk>0?need/wk:need}}
-function metaCheck(){if(!meta||meta.ok||coach.elo==null||coach.elo<meta.e)return;meta.ok=today();metaSave();const x=rpgGain(200,'Meta de Elo cumplida');toast(`¡Meta cumplida: ${meta.e} de Elo!${x&&rpgOn?` +${x} XP`:''}`)}
+function metaCheck(){if(!meta||meta.ok||coach.elo==null||coach.elo<meta.e)return;meta.ok=today();metaSave();const x=rpgGain(200,'Meta de Elo cumplida');toastQ(`¡Meta cumplida: ${meta.e} de Elo!${x&&rpgOn?` +${x} XP`:''}`)}
 function metaBox(){
   if(coach.elo==null)return'';const S=metaSt();
   if(metaUI||!meta){
@@ -3509,6 +3513,11 @@ function metaBox(){
   return x+'</div>'}
 const metaBehind=()=>{const S=metaSt();return!!S&&!S.done&&!S.late&&S.r!=null&&!S.onTrack};
 
+// en la ventana del final, una línea que lleva a la tarjeta del resumen (bajo el tablero)
+function resumTz(){const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
+  if(!g.an||!g.an.done)return `<button class="restz" data-act="resgo">Analizando cómo has jugado… <span aria-hidden="true">↓</span></button>`;
+  const me=g.an.cls.filter(c=>c&&c.side===g.pc),G=me.filter(c=>c.c==='grave').length,M=me.filter(c=>c.c==='error'||c.c==='impre').length;
+  return `<button class="restz" data-act="resgo">Precisión ${Math.round(g.an.acc[0]||0)}\u00a0% · ${G} ${G===1?'error grave':'errores graves'} · ${M} ${M===1?'fallo menor':'fallos menores'} <span aria-hidden="true">↓</span><span class="vh">: ver el resumen</span></button>`}
 function resumH(){
   const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
   if(!g.an||!g.an.done){const n=g.an?g.an.ev.length:0,N=g.moves.length+1;
@@ -3516,19 +3525,19 @@ function resumH(){
   const cls=g.an.cls,ev=g.an.ev,me=cls.map((c,i)=>[c,i]).filter(([c])=>c.side===g.pc),cnt=k=>me.filter(([c])=>c.c===k).length;
   const G=cnt('grave'),E=cnt('error'),I=cnt('impre'),Bm=cnt('mejor'),acc=Math.round(g.an.acc[0]||0),accM=Math.round(g.an.acc[1]||0);
   const v=acc>=90?'¡Partidón!':acc>=80?'Muy bien jugada.':acc>=70?'Bien jugada, con algún despiste.':acc>=55?'Partida irregular.':'Partida difícil: mira tus errores con calma.';
-  let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-act="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-act="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub">${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
+  let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-a="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-a="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub">${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
   const W=me.find(([c])=>c.c==='grave')||me.find(([c])=>c.c==='error');
   if(W){const i=W[1];let P;try{P=gamePos(g)}catch(e){P=null}
     if(P&&P[i]&&ev[i]&&ev[i].b){const f=P[i].fen.split(' '),n=+f[5]||1,bs=withSaved(()=>{setPos(P[i].fen);const m=uciMove(ev[i].b);return m?san(m,legal()):ev[i].b});
-      x+=`<p class="sub">Momento clave: jugada ${n}${g.pc==='b'?'…':''}, <b>${g.sans[i]}</b>; era mejor <b>${bs}</b>. <button class="linkb" data-act="reserr" data-k="p" data-p="${i+1}">Verlo en el tablero</button></p>`}}
+      x+=`<p class="sub">Momento clave: jugada ${n}${g.pc==='b'?'…':''}, <b>${g.sans[i]}</b>; era mejor <b>${bs}</b>. <button class="linkb" data-a="reserr" data-k="p" data-p="${i+1}">Verlo en el tablero</button></p>`}}
   const T={};for(const[c]of me)if(c.th&&WTH[c.th])T[c.th]=(T[c.th]||0)+1;const th=Object.keys(T).sort((a,b)=>T[b]-T[a])[0];
-  if(th)x+=`<p class="sub">A practicar: ${WTH[th].reto?`<button class="linkb" data-act="resreto" data-v="${WTH[th].reto}">${WTH[th].t.toLowerCase()}</button>`:`<b>${WTH[th].t.toLowerCase()}</b>`} (${WTH[th].d}).</p>`;
+  if(th)x+=`<p class="sub">A practicar: ${WTH[th].reto?`<button class="linkb" data-a="resreto" data-v="${WTH[th].reto}">${WTH[th].t.toLowerCase()}</button>`:`<b>${WTH[th].t.toLowerCase()}</b>`} (${WTH[th].d}).</p>`;
   else if(!G&&!E)x+=`<p class="sub">Sin errores de verdad: ¡así se juega!</p>`;
   return x+'</div>'}
 
 // ---------- acerca de: privacidad, créditos y licencias ----------
 let aboutUI={open:false,ret:null};
-const APP_VER='2026.12.6';
+const APP_VER='2026.12.7';
 function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Cheesmaster</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
   <p>Ajedrez para aprender jugando, en español. Gratis, sin anuncios y sin cuentas.</p>
   <p class="sub">Versión ${APP_VER} · <a href="https://github.com/isaugar/CheesMaster/blob/main/CHANGELOG.md" target="_blank" rel="noopener">novedades</a></p>
@@ -3605,7 +3614,7 @@ function renderBoard(){
   const jefeEndH=JE&&JEJ?`<p class="rnew">${JE.won?(JE.first?`¡Has conquistado ${JEJ.a} ${JEJ.nm}!`:'¡Vuelves a vencer al jefe de la región!'):JE.res==='w'?'Has ganado, pero con ayudas: para conquistar la región, gana sin deshacer ni pedir pistas.':`${RIVM[JEJ.jefe].n} sigue invict${RIV_F[JEJ.jefe]?'a':'o'}. Repasa la región y vuelve a intentarlo.`}</p>`:'';
   const rivEndH=RE?`<div class="rend">${rivAv(RE,'')}<p><b>${RE.n}:</b> «${game.rivEnd.t}»</p></div>${TE||JE?'':REN?(REN.odds?`<p class="rnew">Siguiente reto: <b>${REN.tag.toLowerCase()}</b>.</p>`:`<p class="rnew">¡Has desbloqueado a <b>${REN.n}</b>!</p>`):game.rivEnd.last?'<p class="rnew">¡Has ganado la liga de rivales!</p>':game.rivEnd.lastT?`<p class="rnew">${game.rivEnd.lastT}</p>`:''}`:'';
   const ES=over&&!act?endShow():'';
-  if(ES==='full')h+=`<div class="endb${RE?' riv':''}"><button class="endtog" data-act="endmin">Ver el tablero</button><strong>${rivOver(over)}</strong>${xpL}${resumH()}${rivEndH}${jefeEndH}${over&&!act&&game&&game.casaEnd&&casa?`<p class="rnew">Apuntado en el torneo: ${casa.P[game.casa.w]} ${game.casaEnd.res.replace('½','½–½')} ${casa.P[game.casa.b]}.</p>`:''}${over&&!act&&game&&game.sopEnd?`<p class="rnew">${game.sopEnd.won?(game.sopEnd.first?'¡Partida recuperada! Esta vez sí la has ganado.':'¡La vuelves a ganar!'):game.sopEnd.res==='w'?'Has ganado, pero con ayudas: para recuperarla, gana sin deshacer ni pistas.':'Se te ha vuelto a escapar. Prueba otra vez.'}</p>`:''}${tourEndH}${histEndH}<div class="lact">${over&&!act&&game&&game.casa&&casa?'<button class="btn pri" data-act="casa">Volver al torneo</button>':''}${over&&!act&&game&&game.sopEnd&&!game.sopEnd.won?`<button class="btn pri" data-act="sop" data-v="${game.sop}">Otra vez</button>`:''}${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">'+(autoAna&&autoAna===games[0]&&autoAna.an&&autoAna.an.done?(errPlies(autoAna).length?'Ver mis fallos':'Ver el análisis'):'Analizar')+'</button>':''}<button class="btn" data-act="pgn">PGN</button>${JE?(JE.won?'<button class="btn pri" data-act="rpgmap">Ver el mapa</button>':`<button class="btn" data-act="rpgmap">Ver el mapa</button><button class="btn pri" data-act="jefe" data-v="${JE.n}">Revancha</button>`):TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
+  if(ES==='full')h+=`<div class="endb${RE?' riv':''}"><button class="endtog" data-act="endmin">Ver el tablero</button><strong>${rivOver(over)}</strong>${xpL}${resumTz()}${rivEndH}${jefeEndH}${over&&!act&&game&&game.casaEnd&&casa?`<p class="rnew">Apuntado en el torneo: ${casa.P[game.casa.w]} ${game.casaEnd.res.replace('½','½–½')} ${casa.P[game.casa.b]}.</p>`:''}${over&&!act&&game&&game.sopEnd?`<p class="rnew">${game.sopEnd.won?(game.sopEnd.first?'¡Partida recuperada! Esta vez sí la has ganado.':'¡La vuelves a ganar!'):game.sopEnd.res==='w'?'Has ganado, pero con ayudas: para recuperarla, gana sin deshacer ni pistas.':'Se te ha vuelto a escapar. Prueba otra vez.'}</p>`:''}${tourEndH}${histEndH}<div class="lact">${over&&!act&&game&&game.casa&&casa?'<button class="btn pri" data-act="casa">Volver al torneo</button>':''}${over&&!act&&game&&game.sopEnd&&!game.sopEnd.won?`<button class="btn pri" data-act="sop" data-v="${game.sop}">Otra vez</button>`:''}${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">'+(autoAna&&autoAna===games[0]&&autoAna.an&&autoAna.an.done?(errPlies(autoAna).length?'Ver mis fallos':'Ver el análisis'):'Analizar')+'</button>':''}<button class="btn" data-act="pgn">PGN</button>${JE?(JE.won?'<button class="btn pri" data-act="rpgmap">Ver el mapa</button>':`<button class="btn" data-act="rpgmap">Ver el mapa</button><button class="btn pri" data-act="jefe" data-v="${JE.n}">Revancha</button>`):TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
   $('board').innerHTML=h;if(bHad){const f=$('board').querySelector(`[data-sq="${bTab}"]`);if(f)f.focus({preventScroll:true})}}
 const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-a="${a}">${t}</button>`;
 function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${act.res[j]===true?'y':act.res[j]===false?'n':act.res[j]?'y':''}${j===act.i?' cur':''}"></span>`).join('')}</div>`}
@@ -3706,6 +3715,28 @@ function renderMap(){
     else x+=`<p class="sub">Examen: próximamente.</p>`;
     x+='</article>'}
   M.innerHTML=x}
+// Desafíos: los entrenamientos agrupados por tipo, con una línea de qué es cada uno y tu marca a la derecha
+function retoGroups(){
+  const it=(a,t,d,r,cls)=>`<button class="rli${cls?' '+cls:''}" data-a="${a}"><span class="tt">${t}<small>${d}</small></span>${r?`<span class="rr">${r}</span>`:''}</button>`;
+  const vbB=Math.max(0,...VB_M.map(([k])=>vbRec[k]&&vbRec[k].n?vbRec[k].best:0)),hN=Object.values(histB).filter(r=>r!=='l').length,griN=(()=>{const D=griData();return GRI.filter(c=>D[c.id].lv).length})();
+  const G=[
+    ['Táctica','Encuentra la jugada que gana',[
+      it('rush','Contrarreloj','Todos los desafíos que puedas en 3 minutos',rushRec.best?`récord ${rushRec.best}`:''),
+      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`piso ${mazRec.best}`:''),
+      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length}`),
+      it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
+      it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
+    ['Visión del tablero','Ver lo que pasa antes de calcular',[
+      it('amz','Caza de amenazas','Tras su jugada, ¿qué amenaza el rival?',amzRec.n?`récord ${amzRec.best} de 10`:''),
+      it('vb','Visión del tablero','Jaques, capturas y piezas en peligro',vbB?`récord ${vbB} %`:''),
+      it('vis','A ciegas','Imagina las jugadas sin verlas en el tablero',''),
+      it('coord','Coordenadas','Encuentra casillas en 30 segundos',coBest()?`récord ${coBest()}`:'')]],
+    ['Criterio','Pensar como un maestro',[
+      it('gmlist','Adivina la jugada','Juega en el lugar de un maestro',''),
+      it('cmb','¿Cuál es mejor?','Elige entre dos jugadas en 60 segundos',cmbRec.best?`récord ${cmbRec.best}`:''),
+      it('val','Adivina la valoración','¿Quién está mejor, y por cuánto?',valRec.best?`récord ${valRec.best} de 20`:''),
+      it('hist','Reescribe la historia','Corrige el error que decidió una partida famosa',hN?`${hN} de ${GM.filter(g=>g.hp!=null).length}`:'')]]];
+  return G.map(([h,d,L])=>`<div class="rgrp"><p class="lab">${h}</p><p class="rgd">${d}</p>${L.join('')}</div>`).join('')}
 function renderSide(){
   const anaOn=!!(act&&act.type==='ana'),simOn=!!(act&&act.type==='sim');$('cardPlay').hidden=tab!=='play'||anaOn||simOn;$('cardMoves').hidden=tab!=='play'||anaOn;$('cardReto').hidden=tab!=='reto';$('cardRuta').hidden=tab!=='ruta';$('cardCoach').hidden=tab!=='coach';
   if(tab==='reto'){
@@ -3713,20 +3744,8 @@ function renderSide(){
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
       <div class="stats"><div><b>${pst.st}</b><span>racha</span></div><div><b>${pst.best}</b><span>mejor racha</span></div><div><b>${pst.ok}/${pst.n}</b><span>resueltos</span></div></div>
       <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
-      <button class="btn wide" data-a="rush" style="margin-top:8px">Contrarreloj · 3 minutos${rushRec.best?` · récord ${rushRec.best}`:''}</button>
-      <button class="btn wide mzbtn" data-a="maz" style="margin-top:8px">Mazmorra · torre de 10 pisos${mazRec.wins?` · ${pl2(mazRec.wins,'conquista','conquistas')}`:mazRec.best?` · récord: piso ${mazRec.best}`:''}</button>
-      <button class="btn wide" data-a="gri" style="margin-top:8px">Grimorio de tácticas · ${(()=>{const D=griData();return GRI.filter(c=>D[c.id].lv).length})()} de ${GRI.length} cartas</button>
-      <button class="btn wide" data-a="trpl" style="margin-top:8px">Trampas de apertura · ${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}</button>
-      <button class="btn wide" data-a="estl" style="margin-top:8px">Estudios clásicos · ${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}</button>
-      <button class="btn wide" data-a="gmlist" style="margin-top:8px">Adivina la jugada · partidas de maestros</button>
-      <button class="btn wide" data-a="vis" style="margin-top:8px">A ciegas · visualización</button>
-      <button class="btn wide" data-a="cmb" style="margin-top:8px">¿Cuál es mejor?${cmbRec.best?` · récord ${cmbRec.best}`:' · 60 segundos'}</button>
-      <button class="btn wide" data-a="val" style="margin-top:8px">Adivina la valoración${valRec.best?` · récord ${valRec.best} de 20`:' · ojo posicional'}</button>
-      <button class="btn wide" data-a="hist" style="margin-top:8px">Reescribe la historia${(()=>{const n=Object.values(histB).filter(r=>r!=='l').length;return n?` · ${n} de ${GM.filter(g=>g.hp!=null).length}`:' · partidas famosas'})()}</button>
-      <button class="btn wide" data-a="vb" style="margin-top:8px">Visión del tablero${(()=>{const b=Math.max(0,...VB_M.map(([k])=>vbRec[k]&&vbRec[k].n?vbRec[k].best:0));return b?` · récord ${b} %`:' · jaques y peligros'})()}</button>
-      <button class="btn wide" data-a="amz" style="margin-top:8px">Caza de amenazas${amzRec.n?` · récord ${amzRec.best} de 10`:' · ¿qué amenaza?'}</button>
-      <button class="btn wide" data-a="coord" style="margin-top:8px">Coordenadas · 30 segundos${coBest()?` · récord ${coBest()}`:''}</button>
-      <p class="lab" style="margin-top:16px">Temas</p><div class="chips">`;
+      ${retoGroups()}
+      <p class="lab" style="margin-top:18px">Desafíos por tema</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
     const PH=(pst.hist||[]).filter(h=>h&&typeof h.d==='number').slice(0,12);
@@ -3753,7 +3772,9 @@ try{wideMQ.addEventListener('change',()=>render())}catch(e){}
 function render(){trpGuide();
   if(!drag)clearGhosts();
   document.body.classList.toggle('coachw',tab==='coach'&&!act);
-  placePanel();renderBoard();renderCaps();renderPanel();renderMap();renderSide();
+  placePanel();renderBoard();renderCaps();
+  // final de partida: el resumen, entero, en su tarjeta bajo el tablero; los botones de jugar sobran mientras se ve la ventana del final
+  {const full=tab==='play'&&over&&!act&&endShow()==='full',el=$('endCard'),h=full?resumH():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}$('actPlay').classList.toggle('endoff',full)}renderPanel();renderMap();renderSide();
   metaCheck();hoyCheck();logCheck();rpgSync();griSync();persistAsk();bkNagR();hoyPill();lvPill();hoySheet();rpgSheet();casaSheet();aboutSheet();rpgModalTick();renderCoach();renderSes();saveCur();
   {const el=$('instBox');if(el){const h=tab==='play'&&!act?instCard():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}}
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
@@ -3842,6 +3863,7 @@ function render(){trpGuide();
       else if(P&&P.prov)t=`Tu Elo: <b>${coach.elo}</b> (provisional: ${P.prov===1?'falta 1 partida':'faltan '+P.prov+' partidas'}).`;
       else if(P)t=`Tu Elo: <b>${coach.elo}</b> · contra ${PROF[prof].elo}: si ganas <b class="up">+${P.w}</b>, tablas <b class="${P.d>=0?'up':'down'}">${P.d>=0?'+':''}${P.d}</b>, si pierdes <b class="down">−${P.l}</b>${live?'. Con el Catador no cuenta':''}.`}
     el.hidden=!t;if(el.dataset.t!==t){el.innerHTML=t;el.dataset.t=t}}
+  {const p=[];if(vari&&!(rivOn&&!duo))p.push(VARS[vari]?VARS[vari].n:vari);if(!(rivOn&&!duo)&&(live||ant))p.push(live?'Catador':'Anticipa');if(!snd)p.push('sin sonido');$('moreSum').textContent=p.length?' · '+p.join(' · '):''}
   $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const c=$('casaBtn');if(c){c.hidden=!duo;c.textContent=casa&&!casa.done?'Torneo en casa · en curso':'Torneo en casa'}}{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
   {const vb=$('varBox'),vOn=!!vari&&!(rivOn&&!duo);if(vb){vb.hidden=rivOn&&!duo;document.querySelectorAll('#segVar button').forEach(b=>{b.classList.toggle('on',b.dataset.var===vari);b.disabled=b.dataset.var==='fog'&&duo});
     $('varNote').textContent=duo&&vari==='fog'?'La niebla es para jugar contra la máquina: con un amigo, en el mismo móvil, los dos lo veríais todo.':varCard()}
@@ -3896,7 +3918,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDr
 $('board').addEventListener('click',e=>{
   if(Date.now()<noClickUntil||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a){if(a.dataset.act==='resgo'){const c=$('endCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth',block:'start'});c.focus({preventScroll:true})}return}
+    if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
     if(a.dataset.act==='endmin'){endV.min=true;render();const b=document.querySelector('[data-a="endmax"]');if(b)b.focus();return}
   if(a.dataset.act==='casa'){casaShow(true);return}if(a.dataset.act==='sop'){sopGo(a.dataset.v);return}if(a.dataset.act==='jefe'){jefeGo(+a.dataset.v);return}if(a.dataset.act==='rpgmap'){rpgShow(false);cancel();clk=null;act=null;tab='ruta';rutaV='niv';store.set('rutaV',rutaV);setHash('ruta');render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a.dataset.act==='analyze'&&games[0]){const g=games[0],E=autoAna===g?errPlies(g):[];if(E.length)reviewErr(g,E[0]);else openReview(g);return}
@@ -4114,6 +4137,8 @@ document.addEventListener('click',e=>{
   if(a==='repnext'&&act&&act.type==='rep'){repLoad(act.i+1);return}
   if(a==='rephint'&&act&&act.type==='rep'&&act.st==='ask'){act.bad++;const em=uciMove(act.mv[act.k]);hint=em?{m:em}:null;act.msg=`Se juega <b>${em?san(em,legal()):''}</b>: la de la flecha.`;render();return}
   if(a==='bkfile'||a==='bknow'){bkShare();return}
+  if(a==='resreto'){retoTh=t.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='reserr'&&games[0]){const g=games[0],k=t.dataset.k,E=errPlies(g,k==='grave'?['grave']:k==='menor'?['error','impre']:null);reviewErr(g,k==='p'?+t.dataset.p:E[0]);return}
   if(a==='bklater'){store.set('bkSnooze',dnum(today())+3);toast('Te lo recuerdo dentro de unos días.');render();return}
   if(a==='vb'||a==='vbint'){vbIntro();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='amz'){amzIntro();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -4268,6 +4293,7 @@ else if(H==='#resumen'){loadStart();tab='coach';render();wrapOpen()}
 else goPlay();
 // Stockfish (más de 1 MB) se descarga cuando la página ya se ve y el navegador está libre, o antes si algo lo necesita
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
+{const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);

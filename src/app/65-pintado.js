@@ -152,6 +152,28 @@ function renderMap(){
     else x+=`<p class="sub">Examen: próximamente.</p>`;
     x+='</article>'}
   M.innerHTML=x}
+// Desafíos: los entrenamientos agrupados por tipo, con una línea de qué es cada uno y tu marca a la derecha
+function retoGroups(){
+  const it=(a,t,d,r,cls)=>`<button class="rli${cls?' '+cls:''}" data-a="${a}"><span class="tt">${t}<small>${d}</small></span>${r?`<span class="rr">${r}</span>`:''}</button>`;
+  const vbB=Math.max(0,...VB_M.map(([k])=>vbRec[k]&&vbRec[k].n?vbRec[k].best:0)),hN=Object.values(histB).filter(r=>r!=='l').length,griN=(()=>{const D=griData();return GRI.filter(c=>D[c.id].lv).length})();
+  const G=[
+    ['Táctica','Encuentra la jugada que gana',[
+      it('rush','Contrarreloj','Todos los desafíos que puedas en 3 minutos',rushRec.best?`récord ${rushRec.best}`:''),
+      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`piso ${mazRec.best}`:''),
+      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length}`),
+      it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
+      it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
+    ['Visión del tablero','Ver lo que pasa antes de calcular',[
+      it('amz','Caza de amenazas','Tras su jugada, ¿qué amenaza el rival?',amzRec.n?`récord ${amzRec.best} de 10`:''),
+      it('vb','Visión del tablero','Jaques, capturas y piezas en peligro',vbB?`récord ${vbB} %`:''),
+      it('vis','A ciegas','Imagina las jugadas sin verlas en el tablero',''),
+      it('coord','Coordenadas','Encuentra casillas en 30 segundos',coBest()?`récord ${coBest()}`:'')]],
+    ['Criterio','Pensar como un maestro',[
+      it('gmlist','Adivina la jugada','Juega en el lugar de un maestro',''),
+      it('cmb','¿Cuál es mejor?','Elige entre dos jugadas en 60 segundos',cmbRec.best?`récord ${cmbRec.best}`:''),
+      it('val','Adivina la valoración','¿Quién está mejor, y por cuánto?',valRec.best?`récord ${valRec.best} de 20`:''),
+      it('hist','Reescribe la historia','Corrige el error que decidió una partida famosa',hN?`${hN} de ${GM.filter(g=>g.hp!=null).length}`:'')]]];
+  return G.map(([h,d,L])=>`<div class="rgrp"><p class="lab">${h}</p><p class="rgd">${d}</p>${L.join('')}</div>`).join('')}
 function renderSide(){
   const anaOn=!!(act&&act.type==='ana'),simOn=!!(act&&act.type==='sim');$('cardPlay').hidden=tab!=='play'||anaOn||simOn;$('cardMoves').hidden=tab!=='play'||anaOn;$('cardReto').hidden=tab!=='reto';$('cardRuta').hidden=tab!=='ruta';$('cardCoach').hidden=tab!=='coach';
   if(tab==='reto'){
@@ -159,20 +181,8 @@ function renderSide(){
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
       <div class="stats"><div><b>${pst.st}</b><span>racha</span></div><div><b>${pst.best}</b><span>mejor racha</span></div><div><b>${pst.ok}/${pst.n}</b><span>resueltos</span></div></div>
       <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
-      <button class="btn wide" data-a="rush" style="margin-top:8px">Contrarreloj · 3 minutos${rushRec.best?` · récord ${rushRec.best}`:''}</button>
-      <button class="btn wide mzbtn" data-a="maz" style="margin-top:8px">Mazmorra · torre de 10 pisos${mazRec.wins?` · ${pl2(mazRec.wins,'conquista','conquistas')}`:mazRec.best?` · récord: piso ${mazRec.best}`:''}</button>
-      <button class="btn wide" data-a="gri" style="margin-top:8px">Grimorio de tácticas · ${(()=>{const D=griData();return GRI.filter(c=>D[c.id].lv).length})()} de ${GRI.length} cartas</button>
-      <button class="btn wide" data-a="trpl" style="margin-top:8px">Trampas de apertura · ${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}</button>
-      <button class="btn wide" data-a="estl" style="margin-top:8px">Estudios clásicos · ${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}</button>
-      <button class="btn wide" data-a="gmlist" style="margin-top:8px">Adivina la jugada · partidas de maestros</button>
-      <button class="btn wide" data-a="vis" style="margin-top:8px">A ciegas · visualización</button>
-      <button class="btn wide" data-a="cmb" style="margin-top:8px">¿Cuál es mejor?${cmbRec.best?` · récord ${cmbRec.best}`:' · 60 segundos'}</button>
-      <button class="btn wide" data-a="val" style="margin-top:8px">Adivina la valoración${valRec.best?` · récord ${valRec.best} de 20`:' · ojo posicional'}</button>
-      <button class="btn wide" data-a="hist" style="margin-top:8px">Reescribe la historia${(()=>{const n=Object.values(histB).filter(r=>r!=='l').length;return n?` · ${n} de ${GM.filter(g=>g.hp!=null).length}`:' · partidas famosas'})()}</button>
-      <button class="btn wide" data-a="vb" style="margin-top:8px">Visión del tablero${(()=>{const b=Math.max(0,...VB_M.map(([k])=>vbRec[k]&&vbRec[k].n?vbRec[k].best:0));return b?` · récord ${b} %`:' · jaques y peligros'})()}</button>
-      <button class="btn wide" data-a="amz" style="margin-top:8px">Caza de amenazas${amzRec.n?` · récord ${amzRec.best} de 10`:' · ¿qué amenaza?'}</button>
-      <button class="btn wide" data-a="coord" style="margin-top:8px">Coordenadas · 30 segundos${coBest()?` · récord ${coBest()}`:''}</button>
-      <p class="lab" style="margin-top:16px">Temas</p><div class="chips">`;
+      ${retoGroups()}
+      <p class="lab" style="margin-top:18px">Desafíos por tema</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
     const PH=(pst.hist||[]).filter(h=>h&&typeof h.d==='number').slice(0,12);

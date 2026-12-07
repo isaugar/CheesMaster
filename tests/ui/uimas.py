@@ -21,6 +21,17 @@ async def main():
         await pg.reload();await pg.wait_for_timeout(1200);assert await J("$('moreBox').open")
         await pg.click('#moreBox > summary');await pg.wait_for_timeout(200);await pg.reload();await pg.wait_for_timeout(1200);assert not await J("$('moreBox').open")
         await pg.locator('#cardPlay').screenshot(path='mas.png')
+        # Desafíos agrupados por tipo, con descripción y marca
+        await J("startReto()");await pg.wait_for_timeout(300)
+        r=await J("[...document.querySelectorAll('#cardReto .rgrp')].map(g=>[g.querySelector('.lab').textContent,g.querySelectorAll('.rli').length])");print('grupos:',r)
+        assert r==[['Táctica',5],['Visión del tablero',4],['Criterio',4]]
+        for a in ['rush','maz','gri','trpl','estl','amz','vb','vis','coord','gmlist','cmb','val','hist']:assert await pg.locator(f'#cardReto .rli[data-a="{a}"] small').count()==1,a
+        await pg.click('#cardReto .rli[data-a="amz"]');await pg.wait_for_timeout(300);assert await J("act&&act.type")=='amz'
+        # Entrenador: la explicación del Elo, plegada
+        await J("act=null;tab='coach';render()");await pg.wait_for_timeout(300)
+        d=pg.locator('details.how');assert await d.count()==1 and not await J("document.querySelector('details.how').open")
+        assert not await pg.locator('details.how p').is_visible()
+        await pg.click('details.how > summary');await pg.wait_for_timeout(200);assert 'Solo cuentan las partidas normales' in await pg.locator('details.how p').inner_text()
         print('errores JS:',errs);assert not errs
         await b.close()
 asyncio.run(main())

@@ -15,7 +15,12 @@ function helloShow(){
     <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
     <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;
   el.hidden=false;document.body.classList.add('noscroll');el.querySelector('[data-hello]').focus()}
-function helloClose(v){store.set('hello',1);const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(+v)eloSet(+v);else render()}
+function helloClose(v){
+  if(v==='pp'||v==='go'){const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(v==='pp')ppStart(0,0);else render();return}
+  store.set('hello',1);if(+v)eloSet(+v);
+  // quien nunca ha jugado: antes de la primera partida, ¿aprender a mover las piezas?
+  if(+v===400&&typeof ppDone==='function'&&!ppDone()){$('helloIn').innerHTML=`<h2 id="helloT">¿Empezamos por lo básico?</h2><p class="sub" style="margin:4px 0 14px">En ${PP.length} lecciones cortas aprendes cómo se mueve cada pieza, cómo se come y las jugadas especiales. Son unos minutos.</p><div class="lact"><button class="btn pri" data-hello="pp">Sí, enséñame</button><button class="btn" data-hello="go">Prefiero jugar ya</button></div><p class="note" style="margin-top:12px">Las tienes siempre en la Ruta: «Primeros pasos».</p>`;$('helloIn').querySelector('[data-hello]').focus();return}
+  const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');render()}
 document.addEventListener('click',e=>{const el=$('helloDlg');if(!el||el.hidden)return;const b=e.target.closest('#helloDlg [data-hello]');if(b){helloClose(b.dataset.hello);return}if(e.target===el)helloClose(0)});
 document.addEventListener('keydown',e=>{const el=$('helloDlg');if(!el||el.hidden)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helloClose(0);return}

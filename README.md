@@ -12,6 +12,7 @@
 ## Qué tiene
 
 - **Bienvenida**: la primera vez, una sola pregunta (¿cuánto sabes de ajedrez?) fija tu Elo inicial y pone a la máquina a tu nivel, y explica cómo se mueven las piezas. Si la saltas, la máquina empieza en 800.
+- **Primeros pasos** (en la Ruta, y en la bienvenida si eliges «Nunca he jugado»): 8 lecciones cortas con el tablero para quien no sabe jugar: cómo se mueve cada pieza (recoger estrellas), cómo se come, coronar, el enroque y la captura al paso.
 - **Partidas contra la máquina** con todas las reglas: enroque, captura al paso, coronación, jaque mate, rey ahogado, triple repetición, regla de los 50 movimientos y material insuficiente.
 - **Niveles por Elo**, de 400 a 3190:
   - Desde **1320** juega **Stockfish 19** con su limitador oficial de fuerza (`UCI_LimitStrength` / `UCI_Elo`).
@@ -44,6 +45,9 @@
 - **Meta de Elo** (en el Entrenador): eliges un Elo y un plazo; te dice el ritmo que necesitas, si vas en camino según tu progreso de las últimas semanas, y si vas por detrás añade una partida a tus misiones.
 - **Accesible**: el tablero se maneja con el teclado (flechas e Intro, una sola parada de tabulación) y un lector de pantalla anuncia cada jugada. La barra de ventaja tiene su propia valoración, así que también se mueve contra los niveles más bajos.
 - **Privacidad**: sin cuentas, sin cookies ni analítica; las letras se sirven desde la propia web. «Acerca de Cheesmaster», al pie de la página, explica qué se guarda y los créditos y licencias (Stockfish GPL v3, letras SIL OFL).
+- **Rendirse y ofrecer tablas**: rendirse pregunta antes y dice cuánto bajaría tu Elo. Las tablas se pueden ofrecer desde la jugada 10: la máquina las acepta si no va mejor (lo mira Stockfish); si las rechaza, hay que esperar 5 jugadas para volver a ofrecerlas.
+- **Dibujar flechas y círculos** en tus partidas y revisiones para pensar: «✎ Dibujar» y tocar (círculo) o arrastrar (flecha); en el ordenador, también con el botón derecho (Mayús: roja, Alt: azul). Se borran al mover.
+- **Las jugadas del rival se deslizan** desde su casilla (y al avanzar en una revisión), salvo que el sistema pida menos movimiento. Durante una partida o un ejercicio, la pantalla del móvil no se apaga.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque. Usarla (o deshacer) saca la partida del Elo, y la app te lo dice la primera vez en esa partida.
 - **Barra de evaluación**: quién va ganando y por cuánto.
 - **Ruta**: qué aprender y en qué orden para subir de Elo, en un mapa de cinco regiones (Pradera de los Peones, Bosque de las Tácticas, Desfiladero del Cálculo, Fortaleza de la Estrategia y Cumbre de los Maestros). Cada región tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina), un **examen** en dos partes (resolver problemas a la primera y ganar una partida a la máquina con el Elo de la región) y un **jefe**: un rival de la liga más fuerte que el examen (Lucía, Nora, Sofía, Elena y Víctor). Si le ganas sin deshacer ni pistas, conquistas la región y te llevas un título, un tablero, un marco o unas piezas exclusivas.

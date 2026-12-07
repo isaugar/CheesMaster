@@ -1,7 +1,7 @@
 // ---------- pintado ----------
 const xy=sq=>{let r=sq>>3,c=sq&7;if(boardBottom()==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
 const glyph=p=>`<svg class="pc ${p<'a'?'w':'b'}" viewBox="3.5 2 38 38" aria-hidden="true"><use href="#pc-${p.toLowerCase()}"/></svg>`;
-function canMove(){if(act&&(act.type==='cmb'||act.type==='hist'||act.type==='val'||act.type==='estr'))return false;
+function canMove(){if(act&&act.type==='pp')return act.st==='run'&&!promo&&T==='w';if(act&&(act.type==='cmb'||act.type==='hist'||act.type==='val'||act.type==='estr'))return false;
   if(act&&act.type==='exp')return!busy&&!over&&!promo;
   if(act&&act.type==='sim')return act.st==='run'&&act.boards[act.cur].st==='you'&&!over&&!promo&&T===pc;
   if(act&&act.type==='ana')return!busy&&!over&&!promo&&!act.draw;// en el análisis se mueven los dos bandos
@@ -34,7 +34,7 @@ function renderBoard(){
     const sq=flip?63-di:di,r=sq>>3,c=sq&7,fh=fog&&!fog.has(sq),p=fh&&B[sq]&&cOf(B[sq])!==pc?'':B[sq],t=tg.find(m=>m.t===sq);
     const cl='sq'+((r+c)&1?' d':'')+(fh?' fog':'')+(VR===2&&tab==='play'&&!act&&HILL.includes(sq)?' hill':'')+(last&&(last.f===sq||last.t===sq)&&!fh?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(boom&&boom.sq.includes(sq)&&Date.now()-boom.t<700?' boom':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'')+(act&&act.type==='vb'?vbClass(sq):'')+(act&&act.type==='coord'?(act.flash&&act.flash.sq===sq&&Date.now()<act.flash.until?(act.flash.ok?' cok':' cbad'):'')+(act.st==='run'&&act.mode==='name'&&sq===act.target?' ctg':''):'');
     let co='';if(act&&act.type==='coord'){}else if((di>>3)===7)co+=`<span class="co f" aria-hidden="true">${'abcdefgh'[c]}</span>`;if((di&7)===0&&!(act&&act.type==='coord'))co+=`<span class="co r" aria-hidden="true">${8-r}</span>`;cg+=`<i class="${(r+c)&1?'d':''}${fh?' fog':''}">${co}</i>`;
-    h+=`<button class="${cl}" data-sq="${sq}" tabindex="${sq===bTab?0:-1}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
+    h+=`<button class="${cl}" data-sq="${sq}" tabindex="${sq===bTab?0:-1}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${p?glyph(p):''}${act&&act.type==='pp'&&act.stars.includes(sq)?'<span class="ppstar" aria-label="estrella">★</span>':''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
   h+=`<div class="cog" aria-hidden="true">${cg}</div>`;
   udSync();const US=udOk()?uDr.sh:[];
   const AR=act&&act.type==='cmb'?cmbArrows():act&&act.type==='val'?valArrows():act&&act.type==='estr'?estrArrows():act&&act.type==='vb'?vbArrows():act&&act.type==='amz'?amzArrows():hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:act&&act.type==='fin'&&act.st==='warn'&&act.pend?[{m:act.pend,c:'#d0453a'}]:act&&act.type==='gm'&&act.fb&&act.fb.gm?[{m:act.fb.gm,c:'#8a8f98'}]:act&&act.type==='ana'?(anaEng&&act.lines&&act.lines[0]&&!over?[uciMove(act.lines[0].u)].filter(Boolean).map(m=>({m,c:'#2f6fed'})):[]).concat(((anaNode(act.path)||{}).sh||[]).filter(x=>x.f!==x.t).map(x=>({m:{f:x.f,t:x.t},c:x.c}))):act&&act.type==='vis'&&act.shown?[uciMove(act.ans)].filter(Boolean).map(m=>({m,c:act.pick===act.ans?'#2f9e44':'#2f6fed'})):[];
@@ -71,6 +71,7 @@ function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${
 function renderPanel(){
   const P=$('panel');if(!act){P.hidden=true;return}P.hidden=false;let x='';
   if(act.type==='review'){P.innerHTML=reviewPanel();return}
+  if(act.type==='pp'){P.innerHTML=ppPanel();return}
   const back=act.kind==='reto'?'':act.kind==='repaso'?`<button class="back" data-a="coach">← Volver al entrenador</button>`:`<button class="back" data-a="ruta">← Volver a la ruta</button>`;
   if(act.type==='line'){
     const L=LES[act.li],N=L.mv.length,done=act.step>=N,ex=!done&&T===pc&&!busy?lineExpected():null;
@@ -151,7 +152,7 @@ function renderMap(){
   let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Regiones</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
   if(rutaV==='fin'){M.innerHTML=x0+finMap();return}
   if(rutaV==='estr'){M.innerHTML=x0+estrMap();return}
-  const rec=recLevel();let x=x0+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
+  const rec=recLevel();let x=x0+ppCard()+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
     x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
@@ -237,7 +238,8 @@ function render(){trpGuide();
     const uc=P.querySelector('[data-a=udclr]');uc.hidden=!uDr.sh.length}
   wakeSync();
   let st;const chk=inCheck(T);
-  if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
+  if(act&&act.type==='pp'){const S=PP[act.i].S[act.s];st=`Primeros pasos · <b>${PP[act.i].t}</b>`+(act.st==='done'?' · ¡bien!':'')}
+  else if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
   else if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
   else if(act&&act.type==='ej'&&!act.list[act.i])st='<b>Mazmorra</b> · elige puerta';
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';

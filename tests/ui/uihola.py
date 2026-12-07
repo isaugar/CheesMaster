@@ -17,6 +17,8 @@ async def main():
         c,pg=await fresh();assert await vis(pg)
         t=await pg.locator('#helloIn').inner_text();assert 'Cuánto sabes' in t and 'toca una pieza' in t,t
         await pg.click('#helloDlg [data-hello="400"]');await pg.wait_for_timeout(400)
+        assert await vis(pg) and 'lo básico' in await pg.locator('#helloIn').inner_text()   # quien nunca ha jugado: ¿Primeros pasos?
+        await pg.click('#helloDlg [data-hello="go"]');await pg.wait_for_timeout(300)
         assert not await vis(pg);co=await st(pg,'coach');r=await lv(pg);print('400:',co.get('elo'),co.get('auto'),r)
         assert co['elo']==400 and co['auto'] is True and r==['400','true',True]
         assert 'La máquina juega a tu nivel' in await pg.locator('#toast').text_content()

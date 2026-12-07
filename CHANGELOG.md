@@ -4,6 +4,13 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.7
 
+- **Primeros pasos**: 8 lecciones con el tablero para quien nunca ha jugado (cada pieza, comer, coronar, enroque y captura al paso). En la Ruta y, si en la bienvenida eliges «Nunca he jugado», te las ofrece antes de la primera partida.
+- **Rendirse y ofrecer tablas** en las partidas contra la máquina o un rival.
+- **Flechas y círculos** para pensar en tus partidas y revisiones («✎ Dibujar» o clic derecho).
+- **La jugada del rival se desliza** desde su casilla, para que se vea qué ha movido.
+- **La pantalla no se apaga** durante una partida o un ejercicio.
+- **Tus partidas**: las 10 últimas con «Ver todas» y filtros (resultado, color, sin analizar).
+- **Modos explicados**: La máquina / Rivales / Un amigo y Normal / Catador / Anticipa llevan una línea que dice qué son.
 - **Más fácil de entender a la primera** (revisión de usabilidad):
   - Bienvenida la primera vez: «¿Cuánto sabes de ajedrez?» fija tu Elo y pone a la máquina a tu nivel (antes, alguien nuevo empezaba contra 1500), y dice cómo se mueven las piezas. Si la saltas, la máquina empieza en 800.
   - Elegir tu Elo inicial en el Entrenador también activa «Según tu Elo».

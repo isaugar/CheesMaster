@@ -61,6 +61,7 @@ function userMove(m){
     const next=()=>{if(!over&&T!==pc){if(antOn()){antWait=true;antMsg=null;render()}else engineMove()}};
     if(liveOn()&&!over)liveJudge(before,k,played,next);else{liveMsg=null;next()}
     return}
+  if(act.type==='pp')return ppMove(m);
   if(act.type==='line'){const ex=lineExpected();if(ex&&ex.f===m.f&&ex.t===m.t)lineDone(ex);else{act.wrong=true;sel=-1;render()}return}
   if(act.type==='ej')return exMove(m);
   if(act.type==='rep')return repMove(m);
@@ -348,6 +349,10 @@ document.addEventListener('click',e=>{
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
   if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
   if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
+  if(a==='ppgo'){ppStart(+t.dataset.v||0,0);return}
+  if(a==='ppnext'&&act&&act.type==='pp'){const L=PP[act.i];if(act.s<L.S.length-1)ppStart(act.i,act.s+1);else ppStart(act.i+1,0);return}
+  if(a==='ppretry'&&act&&act.type==='pp'){ppStart(act.i,act.s);return}
+  if(a==='ppplay'){cancel();act=null;goPlay();return}
   if(a==='udraw'){uDr.on=!uDr.on;sel=-1;render();return}
   if(a==='udclr'){uDr.sh=[];render();return}
   if(a==='resign'){resignAsk(t);return}
@@ -411,6 +416,7 @@ else if(H==='#cualesmejor')cmbIntro();
 else if(H==='#valoracion')valIntro();
 else if(H==='#desafios'){loadStart();startReto()}
 else if(H==='#entrenador'){loadStart();tab='coach';render()}
+else if(H==='#primeros'){const i=PP.findIndex(l=>!ppP[l.id]);ppStart(i<0?0:i,0)}
 else if(H==='#personaje'){loadStart();render();rpgShow(true)}
 else if(H==='#mazmorra'){loadStart();startMaz()}
 else if(H==='#trampas'){loadStart();tab='reto';trpUI=true;render()}

@@ -523,7 +523,12 @@ function helloShow(){
     <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
     <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;
   el.hidden=false;document.body.classList.add('noscroll');el.querySelector('[data-hello]').focus()}
-function helloClose(v){store.set('hello',1);const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(+v)eloSet(+v);else render()}
+function helloClose(v){
+  if(v==='pp'||v==='go'){const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(v==='pp')ppStart(0,0);else render();return}
+  store.set('hello',1);if(+v)eloSet(+v);
+  // quien nunca ha jugado: antes de la primera partida, ¿aprender a mover las piezas?
+  if(+v===400&&typeof ppDone==='function'&&!ppDone()){$('helloIn').innerHTML=`<h2 id="helloT">¿Empezamos por lo básico?</h2><p class="sub" style="margin:4px 0 14px">En ${PP.length} lecciones cortas aprendes cómo se mueve cada pieza, cómo se come y las jugadas especiales. Son unos minutos.</p><div class="lact"><button class="btn pri" data-hello="pp">Sí, enséñame</button><button class="btn" data-hello="go">Prefiero jugar ya</button></div><p class="note" style="margin-top:12px">Las tienes siempre en la Ruta: «Primeros pasos».</p>`;$('helloIn').querySelector('[data-hello]').focus();return}
+  const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');render()}
 document.addEventListener('click',e=>{const el=$('helloDlg');if(!el||el.hidden)return;const b=e.target.closest('#helloDlg [data-hello]');if(b){helloClose(b.dataset.hello);return}if(e.target===el)helloClose(0)});
 document.addEventListener('keydown',e=>{const el=$('helloDlg');if(!el||el.hidden)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helloClose(0);return}
@@ -990,6 +995,76 @@ function lineDone(m){
   render();lineAuto()}
 const lineExpected=()=>{const L=LES[act.li];return act.step<L.mv.length?uciMove(L.mv[act.step][0]):null};
 
+// ---------- primeros pasos: cómo se mueve cada pieza ----------
+// Para quien nunca ha jugado. Cada lección tiene una o varias pruebas cortas:
+//  - stars: lleva la pieza por todas las estrellas (las piezas negras no se mueven: siempre te toca a ti)
+//  - cap:   come todas las piezas negras
+//  - move:  haz una jugada concreta (enroque, captura al paso, coronar)
+const PP=[
+  {id:'torre',t:'La torre',d:'La torre va en línea recta: hacia arriba, hacia abajo o hacia los lados, tantas casillas como quiera. No puede saltar por encima de otras piezas.',
+   S:[{fen:'8/8/8/8/8/8/8/R7 w - - 0 1',g:'stars',s:['a6','f6','f2'],q:'Recoge las estrellas con la torre.'},
+      {fen:'8/8/8/8/3R4/8/8/8 w - - 0 1',g:'stars',s:['d8','h8','h1','a1'],q:'Ahora desde el centro: recoge todas las estrellas.'}]},
+  {id:'alfil',t:'El alfil',d:'El alfil va en diagonal, tantas casillas como quiera. Siempre se queda en casillas del mismo color.',
+   S:[{fen:'8/8/8/8/8/8/8/2B5 w - - 0 1',g:'stars',s:['e3','g5','d8'],q:'Recoge las estrellas con el alfil.'},
+      {fen:'8/8/8/8/8/8/8/5B2 w - - 0 1',g:'stars',s:['b5','e8','h5'],q:'Otra vez, con el otro alfil.'}]},
+  {id:'dama',t:'La dama',d:'La dama es la pieza más fuerte: se mueve como la torre y como el alfil a la vez, en línea recta o en diagonal.',
+   S:[{fen:'8/8/8/8/8/8/8/3Q4 w - - 0 1',g:'stars',s:['d5','h5','e8','a4'],q:'Recoge las estrellas con la dama.'}]},
+  {id:'rey',t:'El rey',d:'El rey va a cualquier casilla de al lado: una sola, en línea recta o en diagonal. Es la pieza que hay que proteger: si le dan jaque mate, se pierde la partida.',
+   S:[{fen:'8/8/8/8/8/8/8/4K3 w - - 0 1',g:'stars',s:['d2','c3','c4','d5'],q:'Recoge las estrellas con el rey, casilla a casilla.'}]},
+  {id:'caballo',t:'El caballo',d:'El caballo salta en forma de L: dos casillas en una dirección y una hacia el lado. Es la única pieza que salta por encima de las demás.',
+   S:[{fen:'8/8/8/8/8/8/8/1N6 w - - 0 1',g:'stars',s:['c3','e4','f6','h7'],q:'Recoge las estrellas con el caballo.'},
+      {fen:'8/8/8/8/8/8/PPPPPPPP/6N1 w - - 0 1',g:'stars',s:['f3','g5','e6','d8'],q:'Salta por encima de los peones y recoge las estrellas.',only:'n'}]},
+  {id:'peon',t:'El peón',d:'El peón avanza una casilla hacia delante (dos, si aún no se ha movido) y nunca va hacia atrás. Para comer va en diagonal, una casilla hacia delante.',
+   S:[{fen:'8/8/8/8/8/8/4P3/8 w - - 0 1',g:'stars',s:['e4','e5','e7'],q:'Lleva el peón por las estrellas. Desde su casilla puede avanzar dos.'},
+      {fen:'8/8/8/8/2p5/3p4/4P3/8 w - - 0 1',g:'cap',q:'El peón come en diagonal: come los dos peones negros.'},
+      {fen:'8/P7/8/8/8/8/8/8 w - - 0 1',g:'move',k:'promo',q:'Si un peón llega al final del tablero, se convierte en otra pieza (casi siempre en dama). Llévalo hasta arriba.'}]},
+  {id:'comer',t:'Comer piezas',d:'Para comer, mueve tu pieza a la casilla de una pieza rival: la quitas del tablero. Cada pieza come como se mueve (el peón, en diagonal).',
+   S:[{fen:'8/8/p4p2/8/8/8/5p2/R7 w - - 0 1',g:'cap',q:'Come los tres peones negros con la torre.'},
+      {fen:'8/8/8/3p4/8/2p1p3/8/1N6 w - - 0 1',g:'cap',q:'Ahora con el caballo: come las tres piezas.'}]},
+  {id:'especial',t:'Jugadas especiales',d:'Tres jugadas que hay que conocer: el enroque (el rey se pone a salvo y la torre sale), la captura al paso y la coronación.',
+   S:[{fen:'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',g:'move',k:'oo',q:'Enroque corto: mueve el rey dos casillas hacia la torre de la derecha. La torre salta al otro lado del rey.'},
+      {fen:'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',g:'move',k:'ooo',q:'Enroque largo: mueve el rey dos casillas hacia la torre de la izquierda.'},
+      {fen:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',g:'move',k:'ep',q:'El peón negro acaba de avanzar dos casillas y se ha puesto al lado del tuyo. Solo en esta jugada puedes comerlo «al paso»: mueve tu peón en diagonal, detrás de él.'}]}];
+let ppP=store.get('pp',{});   // {torre:1,…}: lecciones terminadas
+const ppDone=()=>PP.filter(l=>ppP[l.id]).length;
+const ppSq=n=>(8-(+n[1]))*8+'abcdefgh'.indexOf(n[0]);
+function ppStart(i,s){i=Math.max(0,Math.min(PP.length-1,i|0));s=s|0;const L=PP[i],S=L.S[s];
+  cancel();clk=null;over=null;hint=null;sel=-1;promo=null;tab='ruta';setHash('primeros');
+  loadStart(S.fen);pc='w';moves=[];keys=[];
+  act={type:'pp',i,s,st:'run',n:0,stars:(S.s||[]).map(ppSq),msg:null};render();window.scrollTo({top:0,behavior:'smooth'})}
+// ¿esta jugada se puede hacer en la prueba? (en la del caballo con peones, solo se mueve el caballo)
+const ppAllow=m=>{const S=PP[act.i].S[act.s];return!S.only||m.p.toLowerCase()===S.only};
+function ppMove(m){const L=PP[act.i],S=L.S[act.s];
+  if(!ppAllow(m)){act.msg='En esta prueba solo se mueve el caballo.';sel=-1;render();return}
+  if(S.g==='move'){const ok=S.k==='promo'?!!m.pr:S.k==='ep'?m.fl===1:S.k==='oo'?m.fl===3||(m.rf!=null&&m.rf>m.f):S.k==='ooo'?m.fl===4||(m.rf!=null&&m.rf<m.f):false;   // fl 3/4: enroque corto/largo (en 960, rf: la torre)
+    make(m);moves=[m];act.n++;sel=-1;
+    if(ok){act.st='done';ppStage();sfx('end')}else{act.st='bad';act.msg=S.k==='promo'?'Llévalo hasta la última fila.':S.k==='ep'?'Esa no es: come el peón negro en diagonal, pasando detrás de él.':'Esa no es: mueve el rey dos casillas hacia la torre.';sfx('move')}
+    render();return}
+  make(m);T='w';EP=-1;moves=[m];act.n++;sel=-1;act.msg=null;
+  if(S.g==='stars'){const k=act.stars.indexOf(m.t);if(k>=0){act.stars.splice(k,1);sfx(act.stars.length?'check':'end')}else sfx('move');if(!act.stars.length){act.st='done';ppStage()}}
+  else if(S.g==='cap'){const left=B.some(p=>p&&cOf(p)==='b');sfx(!left?'end':m.c?'capture':'move');if(!left){act.st='done';ppStage()}
+    else if(!legal().some(x=>x.c)&&!B.some((p,q)=>p&&cOf(p)==='w'&&p.toLowerCase()!=='p')){act.st='bad';act.msg='Así ya no puedes comer el que queda: inténtalo otra vez.'}}
+  render()}
+// al terminar una prueba: si era la última de la lección, se apunta
+function ppStage(){const L=PP[act.i];if(act.s<L.S.length-1)return;if(!ppP[L.id]){ppP[L.id]=1;store.set('pp',ppP);const x=typeof rpgGain==='function'?rpgGain(20,'Primeros pasos: '+L.t.toLowerCase()):0;act.xp=x;
+  if(ppDone()===PP.length)toast('¡Ya sabes mover todas las piezas! Ahora, a jugar: la máquina juega a tu nivel.')}}
+function ppPanel(){const L=PP[act.i],S=L.S[act.s],N=L.S.length,last=act.s>=N-1,lastL=act.i>=PP.length-1;
+  let x=`<button class="back" data-a="ruta">← Volver a la ruta</button><p class="lg">Primeros pasos · ${act.i+1} de ${PP.length}${N>1?` · prueba ${act.s+1} de ${N}`:''}</p><h2>${L.t}</h2>`;
+  x+=`<p class="ln">${L.d}</p>`;
+  x+=`<p class="ln"><b>${S.q}</b></p>`;
+  if(S.g==='stars'&&act.st==='run')x+=`<p class="sub">${act.stars.length===1?'Queda 1 estrella':`Quedan ${act.stars.length} estrellas`} · ${pl2(act.n,'jugada','jugadas')}</p>`;
+  if(act.msg)x+=`<p class="warn">${act.msg}</p>`;
+  if(act.st==='done'){x+=`<p class="okm">${last?'¡Lección terminada!':'¡Bien!'}</p>${last&&act.xp&&rpgOn?`<p class="sub">+${act.xp} XP</p>`:''}<div class="lact">`;
+    x+=!last?btn('ppnext','Siguiente prueba',1):!lastL?btn('ppnext',`Siguiente: ${PP[act.i+1].t.toLowerCase()}`,1):btn('ppplay','¡A jugar!',1);
+    x+=btn('ppretry','Repetir')+'</div>'}
+  else x+=`<div class="lact">${btn('ppretry',act.st==='bad'?'Intentarlo otra vez':'Empezar de nuevo',act.st==='bad')}</div>`;
+  x+=`<div class="ppdots" aria-label="Lecciones">${PP.map((l,i)=>`<button class="ppd${ppP[l.id]?' ok':''}${i===act.i?' cur':''}" data-a="ppgo" data-v="${i}" aria-label="${l.t}${ppP[l.id]?': hecha':''}">${i+1}</button>`).join('')}</div>`;
+  return x}
+// en la Ruta: la tarjeta de Primeros pasos (grande si aún no los has hecho)
+function ppCard(){const d=ppDone(),all=d===PP.length,nx=PP.findIndex(l=>!ppP[l.id]);
+  if(!all&&!d&&coach.elo!=null&&coach.elo>800)return`<p class="ppmini">¿Nunca has jugado? <button class="linkb" data-a="ppgo" data-v="0">Primeros pasos: cómo se mueve cada pieza</button></p>`;
+  if(all)return`<p class="ppmini">Primeros pasos ✓ · <button class="linkb" data-a="ppgo" data-v="0">repasar cómo se mueven las piezas</button></p>`;
+  return`<article class="card ppcard"><p class="lg">¿Nunca has jugado?</p><h2>Primeros pasos</h2><p class="ln">Cómo se mueve cada pieza, cómo se come y las jugadas especiales, en ${PP.length} lecciones cortas con el tablero.</p>${d?`<div class="prog"><i style="width:${Math.round(d/PP.length*100)}%"></i></div><p class="sub">${d} de ${PP.length} lecciones</p>`:''}<div class="lact">${btn('ppgo',d?`Seguir: ${PP[nx].t.toLowerCase()}`:'Empezar',1).replace('data-a="ppgo"',`data-a="ppgo" data-v="${nx}"`)}</div></article>`}
 // ---------- ejercicios, exámenes y desafíos ----------
 function startEx(o){cancel();clk=null;act=Object.assign({type:'ej',i:0,res:[]},o);exLoad(0)}
 function exLoad(i){
@@ -1650,7 +1725,7 @@ function reviewPanel(){
         y+='</div>';if(w&&!stickyBoard())whyTop=y;else x+=y}}}
   if(act.em){const bk=x0.startsWith('<button class="back"')?x0.slice(0,x0.indexOf('</button>')+9):'';x=bk+x+x0.slice(bk.length)+xs}else x=x0+xs+x;
   x+=`<div class="nav">${btn('rv0','«')}${btn('rvp','‹ Anterior')}${btn('rvn','Siguiente ›',1)}${btn('rvN','»')}</div>`;
-  x+=`<div class="lact">${legal().length?btn('rvplay',act.arrows&&act.arrows.length?'Jugar desde aquí (antes de tu jugada)':'Jugar desde esta posición'):''}${btn('rvana','Analizar en el tablero')}</div>`;
+  x+=`<div class="lact">${legal().length?btn('rvplay',act.arrows&&act.arrows.length?'Jugar desde aquí (antes de tu jugada)':'Jugar desde esta posición'):''}${btn('rvana','Analizar en el tablero')}<button class="chip${uDr.on?' on':''}" data-a="udraw" aria-pressed="${uDr.on}" title="Flechas y círculos para pensar. En el ordenador, también con el botón derecho.">${uDr.on?'✎ Dibujar: sí':'✎ Dibujar'}</button>${uDr.sh.length?'<button class="chip" data-a="udclr">Borrar</button>':''}</div>`;
   let ml='';const off=(g.start||START_FEN).split(' ')[1]==='b'?1:0;
   for(let i=0;i<N;i++){const c=done?an.cls[i].c:'';if((i+off)%2===0||i===0)ml+=`${i?'</span>':''}<span class="mrow"><i>${Math.floor((i+off)/2)+1}.</i>${i===0&&off?'<b class="mv">…</b>':''}`;
     ml+=`<button class="mv${p===i+1?' on':''}${c?' c-'+c:''}" data-ply="${i+1}">${g.sans[i]}${CL[c]?CL[c][1]:''}</button>`}
@@ -2249,6 +2324,14 @@ function anaPgnTree(){return withSaved(()=>{setPos(act.fen||START_FEN);
 // dibujar flechas y círculos: con el lápiz encendido (o con el botón derecho del ratón)
 const ANA_COL=[['#2f9e44','verde'],['#d0453a','rojo'],['#2f6fed','azul'],['#e8a40c','amarillo']];
 let anaDraw=null;
+// ---------- flechas y círculos en tus partidas y revisiones ----------
+// En el ordenador, clic derecho (arrastra para flecha; Mayús: roja, Alt: azul); en el móvil, «✎ Dibujar» y luego tocar o arrastrar.
+// Son tuyas y de esa posición: al mover o pasar de jugada se borran.
+const uDr={on:false,sh:[],k:''};
+const udOk=()=>!!((tab==='play'&&!act&&game)||(act&&act.type==='review'));
+const udKey=()=>act&&act.type==='review'?'r'+act.g.id+':'+act.sel:'p'+(game?game.id:0)+':'+moves.length;
+function udShape(f,t,c){const i=uDr.sh.findIndex(s=>s.f===f&&s.t===t);if(i>=0)uDr.sh.splice(i,1);else uDr.sh.push({f,t,c});render()}
+function udSync(){const k=udOk()?udKey():'';if(k!==uDr.k){uDr.k=k;uDr.sh=[];if(!k)uDr.on=false}}
 function anaShape(f,t){const n=anaNode(act.path);if(!n)return;n.sh=n.sh||[];const c=ANA_COL[act.col][0],i=n.sh.findIndex(x=>x.f===f&&x.t===t);
   if(i>=0){if(n.sh[i].c===c)n.sh.splice(i,1);else n.sh[i].c=c}else n.sh.push({f,t,c});render()}
 function anaGo(i){
@@ -3687,7 +3770,7 @@ const iosWeb=()=>/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalo
 // ---------- pintado ----------
 const xy=sq=>{let r=sq>>3,c=sq&7;if(boardBottom()==='b'){r=7-r;c=7-c}return[c+.5,r+.5]};
 const glyph=p=>`<svg class="pc ${p<'a'?'w':'b'}" viewBox="3.5 2 38 38" aria-hidden="true"><use href="#pc-${p.toLowerCase()}"/></svg>`;
-function canMove(){if(act&&(act.type==='cmb'||act.type==='hist'||act.type==='val'||act.type==='estr'))return false;
+function canMove(){if(act&&act.type==='pp')return act.st==='run'&&!promo&&T==='w';if(act&&(act.type==='cmb'||act.type==='hist'||act.type==='val'||act.type==='estr'))return false;
   if(act&&act.type==='exp')return!busy&&!over&&!promo;
   if(act&&act.type==='sim')return act.st==='run'&&act.boards[act.cur].st==='you'&&!over&&!promo&&T===pc;
   if(act&&act.type==='ana')return!busy&&!over&&!promo&&!act.draw;// en el análisis se mueven los dos bandos
@@ -3720,11 +3803,13 @@ function renderBoard(){
     const sq=flip?63-di:di,r=sq>>3,c=sq&7,fh=fog&&!fog.has(sq),p=fh&&B[sq]&&cOf(B[sq])!==pc?'':B[sq],t=tg.find(m=>m.t===sq);
     const cl='sq'+((r+c)&1?' d':'')+(fh?' fog':'')+(VR===2&&tab==='play'&&!act&&HILL.includes(sq)?' hill':'')+(last&&(last.f===sq||last.t===sq)&&!fh?' last':'')+(hint&&(hint.m.f===sq||(!hint.only&&hint.m.t===sq))?' hl':'')+(sq===sel?' sel':'')+(boom&&boom.sq.includes(sq)&&Date.now()-boom.t<700?' boom':'')+(sq===chk?' chk':'')+(t?' tg'+(p||t.fl===1?' cap':''):'')+(act&&act.type==='vb'?vbClass(sq):'')+(act&&act.type==='coord'?(act.flash&&act.flash.sq===sq&&Date.now()<act.flash.until?(act.flash.ok?' cok':' cbad'):'')+(act.st==='run'&&act.mode==='name'&&sq===act.target?' ctg':''):'');
     let co='';if(act&&act.type==='coord'){}else if((di>>3)===7)co+=`<span class="co f" aria-hidden="true">${'abcdefgh'[c]}</span>`;if((di&7)===0&&!(act&&act.type==='coord'))co+=`<span class="co r" aria-hidden="true">${8-r}</span>`;cg+=`<i class="${(r+c)&1?'d':''}${fh?' fog':''}">${co}</i>`;
-    h+=`<button class="${cl}" data-sq="${sq}" tabindex="${sq===bTab?0:-1}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
+    h+=`<button class="${cl}" data-sq="${sq}" tabindex="${sq===bTab?0:-1}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${p?glyph(p):''}${act&&act.type==='pp'&&act.stars.includes(sq)?'<span class="ppstar" aria-label="estrella">★</span>':''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
   h+=`<div class="cog" aria-hidden="true">${cg}</div>`;
+  udSync();const US=udOk()?uDr.sh:[];
   const AR=act&&act.type==='cmb'?cmbArrows():act&&act.type==='val'?valArrows():act&&act.type==='estr'?estrArrows():act&&act.type==='vb'?vbArrows():act&&act.type==='amz'?amzArrows():hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:act&&act.type==='fin'&&act.st==='warn'&&act.pend?[{m:act.pend,c:'#d0453a'}]:act&&act.type==='gm'&&act.fb&&act.fb.gm?[{m:act.fb.gm,c:'#8a8f98'}]:act&&act.type==='ana'?(anaEng&&act.lines&&act.lines[0]&&!over?[uciMove(act.lines[0].u)].filter(Boolean).map(m=>({m,c:'#2f6fed'})):[]).concat(((anaNode(act.path)||{}).sh||[]).filter(x=>x.f!==x.t).map(x=>({m:{f:x.f,t:x.t},c:x.c}))):act&&act.type==='vis'&&act.shown?[uciMove(act.ans)].filter(Boolean).map(m=>({m,c:act.pick===act.ans?'#2f9e44':'#2f6fed'})):[];
-  const CI=act&&act.type==='ana'?((anaNode(act.path)||{}).sh||[]).filter(x=>x.f===x.t):[];
-  if(AR.length||CI.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const c of CI){const[cx,cy]=xy(c.f);h+=`<circle cx="${cx}" cy="${cy}" r=".43" fill="none" stroke="${c.c}" stroke-opacity=".9" stroke-width=".08"/>`}for(const a of AR){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
+  const AR2=AR.concat(US.filter(x=>x.f!==x.t).map(x=>({m:{f:x.f,t:x.t},c:x.c})));
+  const CI=(act&&act.type==='ana'?((anaNode(act.path)||{}).sh||[]).filter(x=>x.f===x.t):[]).concat(US.filter(x=>x.f===x.t));
+  if(AR2.length||CI.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const c of CI){const[cx,cy]=xy(c.f);h+=`<circle cx="${cx}" cy="${cy}" r=".43" fill="none" stroke="${c.c}" stroke-opacity=".9" stroke-width=".08"/>`}for(const a of AR2){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
     const ex=x2-ux*.18,ey=y2-uy*.18,bx=ex-ux*.42,by=ey-uy*.42,px=-uy*.27,py=ux*.27;
     h+=`<line x1="${x1+ux*.15}" y1="${y1+uy*.15}" x2="${bx}" y2="${by}" stroke="${a.c}" stroke-opacity=".88" stroke-width=".2" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${a.c}" fill-opacity=".88"/>`}h+='</svg>'}
   if(act&&act.type==='coord'&&act.st==='run'&&act.mode==='find')h+=`<div class="coordov" aria-live="polite">${sqn(act.target)}</div>`;
@@ -3738,12 +3823,24 @@ function renderBoard(){
   const rivEndH=RE?`<div class="rend">${rivAv(RE,'')}<p><b>${RE.n}:</b> «${game.rivEnd.t}»</p></div>${TE||JE?'':REN?(REN.odds?`<p class="rnew">Siguiente reto: <b>${REN.tag.toLowerCase()}</b>.</p>`:`<p class="rnew">¡Has desbloqueado a <b>${REN.n}</b>!</p>`):game.rivEnd.last?'<p class="rnew">¡Has ganado la liga de rivales!</p>':game.rivEnd.lastT?`<p class="rnew">${game.rivEnd.lastT}</p>`:''}`:'';
   const ES=over&&!act?endShow():'';
   if(ES==='full')h+=`<div class="endb${RE?' riv':''}"><button class="endtog" data-act="endmin">Ver el tablero</button><strong>${rivOver(over)}</strong>${xpL}${resumTz()}${rivEndH}${jefeEndH}${over&&!act&&game&&game.casaEnd&&casa?`<p class="rnew">Apuntado en el torneo: ${casa.P[game.casa.w]} ${game.casaEnd.res.replace('½','½–½')} ${casa.P[game.casa.b]}.</p>`:''}${over&&!act&&game&&game.sopEnd?`<p class="rnew">${game.sopEnd.won?(game.sopEnd.first?'¡Partida recuperada! Esta vez sí la has ganado.':'¡La vuelves a ganar!'):game.sopEnd.res==='w'?'Has ganado, pero con ayudas: para recuperarla, gana sin deshacer ni pistas.':'Se te ha vuelto a escapar. Prueba otra vez.'}</p>`:''}${tourEndH}${histEndH}<div class="lact">${over&&!act&&game&&game.casa&&casa?'<button class="btn pri" data-act="casa">Volver al torneo</button>':''}${over&&!act&&game&&game.sopEnd&&!game.sopEnd.won?`<button class="btn pri" data-act="sop" data-v="${game.sop}">Otra vez</button>`:''}${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">'+(autoAna&&autoAna===games[0]&&autoAna.an&&autoAna.an.done?(errPlies(autoAna).length?'Ver mis fallos':'Ver el análisis'):'Analizar')+'</button>':''}<button class="btn" data-act="pgn">PGN</button>${JE?(JE.won?'<button class="btn pri" data-act="rpgmap">Ver el mapa</button>':`<button class="btn" data-act="rpgmap">Ver el mapa</button><button class="btn pri" data-act="jefe" data-v="${JE.n}">Revancha</button>`):TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
-  $('board').innerHTML=h;if(bHad){const f=$('board').querySelector(`[data-sq="${bTab}"]`);if(f)f.focus({preventScroll:true})}}
+  $('board').innerHTML=h;if(bHad){const f=$('board').querySelector(`[data-sq="${bTab}"]`);if(f)f.focus({preventScroll:true})}boardSlide(last)}
+// La jugada del rival (la máquina, un rival o el de un ejercicio) se desliza desde su casilla, para que se vea qué ha movido;
+// también al avanzar jugada a jugada en una revisión. Las tuyas no (ya las has hecho tú). Sin animación si se pide menos movimiento.
+function boardSlide(last){
+  const n=moves.length,k=last?n+':'+last.f+'-'+last.t:'',pk=boardSlide.k,pn=boardSlide.n;boardSlide.k=k;boardSlide.n=n;
+  if(!last||k===pk||n!==pn+1||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rev=!!(act&&act.type==='review');if(!rev&&(isDuo()||cOf(B[last.t]||'')===pc))return;
+  const bd=$('board'),a=bd.querySelector(`[data-sq="${last.f}"]`),b=bd.querySelector(`[data-sq="${last.t}"]`),p=b&&b.querySelector('.pc');if(!a||!p||!p.animate)return;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();if(!rb.width)return;
+  b.style.zIndex='5';b.style.overflow='visible';boardSlide.on=(boardSlide.on||0)+1;
+  const an=p.animate([{transform:`translate(${ra.left-rb.left}px,${ra.top-rb.top}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  an.onfinish=an.oncancel=()=>{b.style.zIndex='';b.style.overflow=''}}
 const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-a="${a}">${t}</button>`;
 function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${act.res[j]===true?'y':act.res[j]===false?'n':act.res[j]?'y':''}${j===act.i?' cur':''}"></span>`).join('')}</div>`}
 function renderPanel(){
   const P=$('panel');if(!act){P.hidden=true;return}P.hidden=false;let x='';
   if(act.type==='review'){P.innerHTML=reviewPanel();return}
+  if(act.type==='pp'){P.innerHTML=ppPanel();return}
   const back=act.kind==='reto'?'':act.kind==='repaso'?`<button class="back" data-a="coach">← Volver al entrenador</button>`:`<button class="back" data-a="ruta">← Volver a la ruta</button>`;
   if(act.type==='line'){
     const L=LES[act.li],N=L.mv.length,done=act.step>=N,ex=!done&&T===pc&&!busy?lineExpected():null;
@@ -3824,7 +3921,7 @@ function renderMap(){
   let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Regiones</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
   if(rutaV==='fin'){M.innerHTML=x0+finMap();return}
   if(rutaV==='estr'){M.innerHTML=x0+estrMap();return}
-  const rec=recLevel();let x=x0+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
+  const rec=recLevel();let x=x0+ppCard()+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
     x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
@@ -3904,10 +4001,14 @@ function render(){trpGuide();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
-  {const ok=play&&rsOk()&&moves.length>(game.base||0);$('actPlay2').hidden=!ok;if(ok)$('actPlay2').querySelector('[data-a=draw]').disabled=busy||T!==pc}
+  {const P=$('actPlay2'),rs=play&&rsOk()&&moves.length>(game.base||0),ud=play&&!!game;P.hidden=!(rs||ud);
+    P.querySelector('[data-a=resign]').hidden=!rs;const dr=P.querySelector('[data-a=draw]');dr.hidden=!rs;dr.disabled=busy||T!==pc;
+    const u=P.querySelector('[data-a=udraw]');u.classList.toggle('on',uDr.on);u.setAttribute('aria-pressed',uDr.on);u.textContent=uDr.on?'✎ Dibujar: sí':'✎ Dibujar';
+    const uc=P.querySelector('[data-a=udclr]');uc.hidden=!uDr.sh.length}
   wakeSync();
   let st;const chk=inCheck(T);
-  if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
+  if(act&&act.type==='pp'){const S=PP[act.i].S[act.s];st=`Primeros pasos · <b>${PP[act.i].t}</b>`+(act.st==='done'?' · ¡bien!':'')}
+  else if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
   else if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
   else if(act&&act.type==='ej'&&!act.list[act.i])st='<b>Mazmorra</b> · elige puerta';
   else if(act&&act.type==='ej'){const e=act.list[act.i],N=mateOf(e),side=pc==='w'?'Juegan las blancas':'Juegan las negras';
@@ -4011,6 +4112,7 @@ const clearGhosts=()=>document.querySelectorAll('.ghost').forEach(g=>g.remove())
 // a la casilla donde empezó) y limpiando cualquier figura flotante que pudiera quedar suelta
 $('board').addEventListener('pointerdown',e=>{
   if(act&&act.type==='ana'&&(act.draw||e.button===2)&&e.isPrimary!==false){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();anaDraw={from:+b.dataset.sq,id:e.pointerId}}return}
+  if(udOk()&&(uDr.on||e.button===2)&&e.isPrimary!==false){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();anaDraw={from:+b.dataset.sq,id:e.pointerId,u:1,c:e.shiftKey?'#d0453a':e.altKey?'#2f6fed':'#2f9e44'}}return}
   if(e.button>0||e.isPrimary===false)return;
   if(act&&act.type==='coord'){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();coordTap(+b.dataset.sq)}return}
   if(act&&act.type==='vb'&&act.mode==='peligro'){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();vbTap(+b.dataset.sq)}return}
@@ -4028,9 +4130,9 @@ document.addEventListener('pointermove',e=>{
     for(const m of legal().filter(m=>m.f===drag.from)){const t=bd.querySelector(`[data-sq="${m.t}"]`);if(t){t.classList.add('tg');if(B[m.t]||m.fl===1)t.classList.add('cap')}}}
   drag.g.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.w*.62}px) scale(1.12)`;e.preventDefault()},{passive:false});
 document.addEventListener('pointerup',e=>{if(!anaDraw||e.pointerId!==anaDraw.id)return;const d=anaDraw;anaDraw=null;noClickUntil=Date.now()+200;
-  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#board [data-sq]');if(act&&act.type==='ana')anaShape(d.from,t?+t.dataset.sq:d.from)});
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#board [data-sq]');if(d.u){if(udOk())udShape(d.from,t?+t.dataset.sq:d.from,d.c)}else if(act&&act.type==='ana')anaShape(d.from,t?+t.dataset.sq:d.from)});
 document.addEventListener('pointercancel',()=>{anaDraw=null});
-$('board').addEventListener('contextmenu',e=>{if(act&&act.type==='ana')e.preventDefault()});
+$('board').addEventListener('contextmenu',e=>{if(act&&act.type==='ana'||udOk()&&e.target.closest&&e.target.closest('#board'))e.preventDefault()});
 const endDrag=e=>{
   if(!drag||(e&&e.pointerId!=null&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearGhosts();
   if(!d.on)return;noClickUntil=Date.now()+150;
@@ -4041,7 +4143,7 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 window.addEventListener('blur',()=>{if(drag)endDrag({type:'cancel'})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDrag({type:'cancel'})});
 $('board').addEventListener('click',e=>{
-  if(Date.now()<noClickUntil||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
+  if(Date.now()<noClickUntil||uDr.on&&udOk()||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='resgo'){const c=$('endCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth',block:'start'});c.focus({preventScroll:true})}return}
     if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -4066,6 +4168,7 @@ function userMove(m){
     const next=()=>{if(!over&&T!==pc){if(antOn()){antWait=true;antMsg=null;render()}else engineMove()}};
     if(liveOn()&&!over)liveJudge(before,k,played,next);else{liveMsg=null;next()}
     return}
+  if(act.type==='pp')return ppMove(m);
   if(act.type==='line'){const ex=lineExpected();if(ex&&ex.f===m.f&&ex.t===m.t)lineDone(ex);else{act.wrong=true;sel=-1;render()}return}
   if(act.type==='ej')return exMove(m);
   if(act.type==='rep')return repMove(m);
@@ -4353,6 +4456,12 @@ document.addEventListener('click',e=>{
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
   if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
   if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
+  if(a==='ppgo'){ppStart(+t.dataset.v||0,0);return}
+  if(a==='ppnext'&&act&&act.type==='pp'){const L=PP[act.i];if(act.s<L.S.length-1)ppStart(act.i,act.s+1);else ppStart(act.i+1,0);return}
+  if(a==='ppretry'&&act&&act.type==='pp'){ppStart(act.i,act.s);return}
+  if(a==='ppplay'){cancel();act=null;goPlay();return}
+  if(a==='udraw'){uDr.on=!uDr.on;sel=-1;render();return}
+  if(a==='udclr'){uDr.sh=[];render();return}
   if(a==='resign'){resignAsk(t);return}
   if(a==='draw'){drawOffer();return}
   if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
@@ -4414,6 +4523,7 @@ else if(H==='#cualesmejor')cmbIntro();
 else if(H==='#valoracion')valIntro();
 else if(H==='#desafios'){loadStart();startReto()}
 else if(H==='#entrenador'){loadStart();tab='coach';render()}
+else if(H==='#primeros'){const i=PP.findIndex(l=>!ppP[l.id]);ppStart(i<0?0:i,0)}
 else if(H==='#personaje'){loadStart();render();rpgShow(true)}
 else if(H==='#mazmorra'){loadStart();startMaz()}
 else if(H==='#trampas'){loadStart();tab='reto';trpUI=true;render()}

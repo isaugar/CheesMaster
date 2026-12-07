@@ -65,6 +65,9 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--acc2)}
 .gfilt{margin:6px 0 4px}.gfilt+.gfilt{margin-top:0}
+.ppstar{position:absolute;inset:0;display:grid;place-items:center;font-size:min(7vw,34px);color:#e8a40c;text-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none;z-index:1}
+.ppcard .lg{margin:0}.ppmini{margin:0;color:var(--mut);font-size:14px}
+.ppdots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.ppd{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px Inter,sans-serif;cursor:pointer}.ppd.ok{background:#3d9a50;border-color:#3d9a50;color:#fff}.ppd.cur{outline:3px solid var(--acc2);outline-offset:1px}
 .acts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:-4px}.acts2 .chip{white-space:nowrap}.acts2[hidden]{display:none}.acts2 .chip{min-height:36px}
 .seg.sub2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;line-height:1.15}.seg.sub2 small{font:500 11.5px/1.2 Inter,sans-serif;color:var(--mut)}.seg.sub2 button.on small{color:inherit;opacity:.8}
 .note{font-size:13px;color:var(--mut);margin:0}

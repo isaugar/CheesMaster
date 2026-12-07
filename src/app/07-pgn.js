@@ -8,8 +8,9 @@ function pgnOf(start,ucis,res,pcol,opp,date,tc,names,ev,vn){const VV=vn&&VARS[vn
   return H.map(([k,v])=>`[${k} "${String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"]`).join('\n')+'\n\n'+body+R}
 // avisos que llegan solos (logros, misiones, metas…): en cola, de uno en uno, para que no se pisen
 function toastQ(t){const q=toastQ.q||(toastQ.q=[]);if(!t||q.includes(t))return;q.push(t);if(!toastQ.on)toastQn()}
-function toastQn(){const q=toastQ.q||[];if(!q.length){toastQ.on=false;return}toastQ.on=true;toast(q.shift());setTimeout(toastQn,2700)}
-function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+// los avisos directos (respuesta a lo que acabas de hacer) mandan: los de la cola esperan a que se vean enteros
+function toastQn(){const q=toastQ.q||[];if(!q.length){toastQ.on=false;return}toastQ.on=true;const w=(toast.until||0)-Date.now();if(w>0){setTimeout(toastQn,w+150);return}toast(q.shift(),1);setTimeout(toastQn,2700)}
+function toast(t,fromQ){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600);if(!fromQ)toast.until=Date.now()+2600}
 function copyText(t,msg,title){
   const fall=()=>{$('pgnTitle').textContent=title||'Tu partida en PGN';$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};
   try{navigator.clipboard.writeText(t).then(()=>toast(msg||'Partida copiada en PGN. Pégala en Lichess o Chess.com para analizarla.'),fall)}catch(e){fall()}}

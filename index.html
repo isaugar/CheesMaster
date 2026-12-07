@@ -595,6 +595,7 @@ details.more>summary::before{content:'';width:8px;height:8px;border-right:2px so
 details.more[open]>summary::before{transform:rotate(45deg)}
 details.more>summary #moreSum{font-weight:500;color:var(--mut);font-size:14px}
 details.more[open]>summary{margin-bottom:6px}
+details.more:not([open])>:not(summary){display:none}
 </style>
 </head>
 <body>

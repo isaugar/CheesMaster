@@ -9,6 +9,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 - **Preparar una partida, más sencillo**: a la vista quedan rival, nivel, color y reloj. Variantes, modos, sonido, posición FEN, tablero de análisis y simultáneas pasan a «Más opciones», que recuerda si la dejaste abierta y enseña en el título lo que tengas activado.
 - **Desafíos ordenados**: los entrenamientos, agrupados en Táctica, Visión del tablero y Criterio, cada uno con una línea de qué es y tu marca al lado.
 - **Entrenador más ligero**: la explicación de cómo se calcula el Elo, plegada en «¿Cómo se calcula?»; «Según tu Elo» se llama igual que en Jugar.
+- Repaso de las mejoras: el resumen sigue bajo el tablero aunque pliegues la ventana del final; «Según tu Elo» aparece desactivado mientras no tengas Elo; el aviso de copia no sale a mitad de un ejercicio; marcas más claras en Desafíos («récord: piso 5», «3 de 12 cartas»).
 
 ## 2026.12.6
 

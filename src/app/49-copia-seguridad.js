@@ -63,6 +63,7 @@ async function bkShare(){
 function bkNagH(){
   if(!bkNagFx||store.get('bkSnooze',0)>dnum(today()))return'';
   if(tab==='play'&&game&&!over&&moves.length>(game.base||0))return'';  // nunca a mitad de partida
+  if(act&&act.type!=='review')return'';  // ni a mitad de un ejercicio
   const xp=(rpg&&rpg.xp)||0,prog=games.length>=1||(pst.n||0)>=3||xp>=60;if(!prog)return'';
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null,moved=store.get('bkSig','')!==actSig(),ios=iosWeb();
   if(last&&!moved)return'';

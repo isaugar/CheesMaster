@@ -16,6 +16,9 @@ async def main():
         # a mitad de partida no aparece
         await J("cancel();applyMove(legal().find(m=>uci(m)==='e2e4'));render()");assert not await vis()
         await J("newGame();render()");assert await vis()
+        # ni a mitad de un ejercicio
+        await J("amzIntro()");assert not await vis()
+        await J("cancel();act=null;tab='play';newGame();render()");assert await vis()
         # «Ahora no»: se aplaza unos días
         await pg.click('#bkNag [data-a="bklater"]');await pg.wait_for_timeout(200);assert not await vis()
         r=await J("store.get('bkSnooze',0)-dnum(today())");assert r==3,r

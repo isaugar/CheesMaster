@@ -159,8 +159,8 @@ function retoGroups(){
   const G=[
     ['Táctica','Encuentra la jugada que gana',[
       it('rush','Contrarreloj','Todos los desafíos que puedas en 3 minutos',rushRec.best?`récord ${rushRec.best}`:''),
-      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`piso ${mazRec.best}`:''),
-      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length}`),
+      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`récord: piso ${mazRec.best}`:''),
+      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length} cartas`),
       it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
       it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
     ['Visión del tablero','Ver lo que pasa antes de calcular',[
@@ -211,7 +211,7 @@ function render(){trpGuide();
   document.body.classList.toggle('coachw',tab==='coach'&&!act);
   placePanel();renderBoard();renderCaps();
   // final de partida: el resumen, entero, en su tarjeta bajo el tablero; los botones de jugar sobran mientras se ve la ventana del final
-  {const full=tab==='play'&&over&&!act&&endShow()==='full',el=$('endCard'),h=full?resumH():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}$('actPlay').classList.toggle('endoff',full)}renderPanel();renderMap();renderSide();
+  {const es=tab==='play'&&over&&!act?endShow():'',full=es==='full',el=$('endCard'),h=full||es==='min'?resumH():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}$('actPlay').classList.toggle('endoff',full)}renderPanel();renderMap();renderSide();
   metaCheck();hoyCheck();logCheck();rpgSync();griSync();persistAsk();bkNagR();hoyPill();lvPill();hoySheet();rpgSheet();casaSheet();aboutSheet();rpgModalTick();renderCoach();renderSes();saveCur();
   {const el=$('instBox');if(el){const h=tab==='play'&&!act?instCard():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}}
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));

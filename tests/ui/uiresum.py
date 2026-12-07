@@ -36,6 +36,10 @@ async def main():
         sr=await J("$('sr').textContent");print('sr:',sr);assert 'precisión' in sr
         r=await J("[rpg.log.some(l=>l.t==='Partida analizada'),rpg.ana.includes(games[0].id),games[0].an.auto]");print('xp/ana/auto:',r);assert r==[False,False,1]
         await pg.locator('.frame').screenshot(path='/tmp/resum.png')
+        # «Ver el tablero»: la ventana se pliega, vuelven los botones y el resumen sigue debajo
+        await pg.click('#board [data-act="endmin"]');await pg.wait_for_timeout(300)
+        r=await J("[!$('endCard').hidden,$('actPlay').classList.contains('endoff')]");print('plegado:',r);assert r==[True,False]
+        await pg.click('[data-a="endmax"]');await pg.wait_for_timeout(300);assert await J("$('actPlay').classList.contains('endoff')")
         # 3b) los fallos se ven en el tablero: «Ver mis fallos» abre el análisis en el primero, con las dos flechas
         E=await J("errPlies(games[0])");print('fallos:',E);assert len(E)>=1
         lab=await pg.locator('.endb [data-act="analyze"]').inner_text();assert lab=='Ver mis fallos',lab

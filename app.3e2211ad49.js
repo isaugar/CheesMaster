@@ -291,6 +291,7 @@ function fenError(f,end){
     return null})}
 function playFrom(fen,side,label){
   if(!tourLeave())return false;
+  abandon();
   cancel();clk=null;tab='play';act=null;gameExam=0;setHash('');
   loadStart(fen);pc=side;liveMsg=null;livePre=null;
   if(!(B[60]==='K'&&B[63]==='R'))CS&=~1;if(!(B[60]==='K'&&B[56]==='R'))CS&=~2;if(!(B[4]==='k'&&B[7]==='r'))CS&=~4;if(!(B[4]==='k'&&B[0]==='r'))CS&=~8;
@@ -376,6 +377,7 @@ function varCard(){const V=VARS[vari],R=vari&&varRec[vari];
 // ---------- partida libre ----------
 function newGame(exam){
   if(!tourLeave()){render();return}
+  abandon();
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':duo?'w':cfgPc==='r'?(Math.random()<.5?'w':'b'):cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
   clearTimeout(rivMsgT);rivMsg=null;const TP=exam?null:tourPend;tourPend=null;if(TP)pc=TP.col;const JP=exam||TP?null:jefePend;jefePend=null;const CP=exam||TP||JP?null:casaPend;casaPend=null;
@@ -391,6 +393,49 @@ function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),
 const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const gameProf=()=>gameExam?PROF[examProf]:rivOf()?rivProf(rivOf()):PROF[prof];
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
+// ---------- abandonar: empezar otra con una partida a medias que cuenta para el Elo ----------
+// Desde la 5.ª jugada (10 medias jugadas), dejar a medias una partida que cuenta para tu Elo y empezar otra cuenta como
+// derrota por abandono, como en cualquier web de ajedrez. Antes se anula sin más: tampoco contaría si terminara tan pronto.
+// Vale también para la que dejaste a medias al irte a otra pantalla (guardada en «cur»). Desde Jugar y desde los botones que
+// llevan a otra partida se pregunta antes; por cualquier otro camino se apunta igual y se avisa.
+const ABN=10;
+const abnOk=(g,n,ex)=>!!(g&&!g.saved&&!g.duo&&!g.var&&!g.aids&&!g.from&&!g.odds&&!g.casa&&!g.tour&&!ex&&n>=ABN);
+const abnLive=()=>!!(game&&!over&&!act&&abnOk(game,moves.length-(game.base||0),gameExam));
+function abnCur(){if(game&&!act&&tab==='play'&&!over)return null;const c=store.get('cur',null);return c&&c.g&&Array.isArray(c.mv)&&abnOk(c.g,c.mv.length,c.gameExam)?c:null}
+function abnDelta(opp){const old=coach.elo,n=coach.n+1;if(old==null||(coach.seed==null&&n<=5))return null;const E=1/(1+Math.pow(10,(opp-old)/400));return Math.round((n<15?40:20)*(0-E))}
+function abandon(){let G=null;
+  if(abnLive()){over='Has abandonado. Gana la máquina.';recordGame();G=game;store.set('cur',null)}
+  else{const c=abnCur();if(!c)return false;const sv={game,over,clk,pc,gameExam,examProf,sel,hint,promo,evalW};
+    try{withSaved(()=>{loadStart(c.g.start);for(const u of c.mv){const m=uciMove(u);if(!m)return;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}
+      game=G=Object.assign({},c.g,{base:0,saved:false});pc=c.pc==='b'?'b':'w';gameExam=0;clk=null;over='Has abandonado. Gana la máquina.';recordGame()})}
+    finally{({game,over,clk,pc,gameExam,examProf,sel,hint,promo,evalW}=sv)}
+    store.set('cur',null)}
+  const r=G&&G.eloRes;toast(r&&r.delta!=null?`Partida abandonada: cuenta como derrota (Elo ${r.old} → ${r.now}).`:'Partida abandonada: cuenta como derrota.');return true}
+// la pregunta, antes de que el botón haga nada
+let abnPend=null;
+const ABN_SEL='#bNew,#segCol [data-c],#segTc [data-tc],#segQ [data-q],#segVar [data-var],#segVs [data-vs],'+
+  ['anaplay','casaplay','examagain','examgame','fromhere','histgo','rivgo','rvplay','tourgo','free','jefe','estrplay','fenw','fenb','sop'].map(a=>`[data-a="${a}"]`).join(',');
+function abnSel(t){if(t.id)return'#'+t.id;const p=t.parentElement&&t.parentElement.closest('[id]');return(p?'#'+p.id+' ':'')+t.tagName.toLowerCase()+[...t.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('')}
+function abnAsk(t){const live=abnLive(),c=live?null:abnCur(),G=live?game:c.g,n=live?moves.length-(game.base||0):c.mv.length,d=abnDelta(G.opp),R=G.riv&&rivGet(G.riv),who=R?R.n:'la máquina';
+  abnPend={sel:abnSel(t),ret:t,live};
+  let el=$('abDlg');if(!el){el=document.createElement('div');el.id='abDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="abIn" role="alertdialog" aria-modal="true" aria-labelledby="abT" aria-describedby="abD"></div>';document.body.appendChild(el)}
+  $('abIn').innerHTML=`<h2 id="abT">¿Abandonar la partida?</h2><p id="abD" class="ln">${live?`Tu partida contra ${escH(who)} lleva`:`Tienes a medias una partida contra ${escH(who)}: lleva`} ${pl2(Math.floor(n/2),'jugada','jugadas')} y cuenta para tu Elo. Si empiezas otra, cuenta como derrota${d!=null?`: tu Elo bajaría ${pl2(-d,'punto','puntos')} (${coach.elo} → ${coach.elo+d})`:''}.</p>
+    <div class="lact"><button class="btn pri" data-ab="no">${live?'Seguir jugando':'Volver a mi partida'}</button><button class="btn" data-ab="yes">Abandonar y empezar otra</button></div>`;
+  el.hidden=false;el.querySelector('[data-ab="no"]').focus()}
+function abnClose(go){const p=abnPend;abnPend=null;const el=$('abDlg');if(el)el.hidden=true;if(!p)return;
+  if(go==='yes'){abandon();const t=document.querySelector(p.sel);if(t)t.click();else render();return}
+  if(go==='no'&&!p.live&&abnCur()){goPlay();return}
+  if(p.ret&&p.ret.isConnected)p.ret.focus()}
+document.addEventListener('click',e=>{
+  const ab=e.target.closest('#abDlg [data-ab]');if(ab){e.preventDefault();abnClose(ab.dataset.ab);return}
+  if(e.target.id==='abDlg'){abnClose('');return}
+  if(abnPend)return;
+  const t=e.target.closest(ABN_SEL);if(!t||t.disabled||t.classList.contains('on')||t.getAttribute('aria-disabled')==='true')return;
+  if(!abnLive()&&!abnCur())return;
+  e.preventDefault();e.stopImmediatePropagation();abnAsk(t)},true);
+document.addEventListener('keydown',e=>{if(!abnPend)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();abnClose('');return}
+  if(e.key==='Tab'){const B=[...document.querySelectorAll('#abDlg [data-ab]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 function recordGame(){
   if(!game||game.saved)return;game.saved=true;if(game.ant)antFinish();if(game.duo){if(game.casa)casaFromGame();return}const repInfo=game.rep&&game.rep.st==='dev'?{ply:game.rep.ply,exp:game.rep.exp}:null;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
@@ -1581,8 +1626,8 @@ function renderCoach(){
   if(coach.elo==null&&!coach.n&&!coach.skip&&eloUI==null)eloUI='set';
   let x=`<article class="card"><h2>Tu Elo</h2>`+(eloUI==='set'?eloChooser():'')+`<div class="two"><div><b>${coach.elo!=null?coach.elo:'—'}</b><span>Elo en partidas${coach.elo!=null&&pr?' (provisional)':''}</span></div><div><b>${pst.r}</b><span>Elo de problemas${pst.n<10?' (provisional)':''}</span></div></div>
     ${eloChart()}${metaBox()}<p class="sub">${coach.w} ${coach.w===1?'victoria':'victorias'} · ${coach.d} tablas · ${coach.l} ${coach.l===1?'derrota':'derrotas'}. Sube o baja con cada partida normal contra la máquina.${eloUI!=='set'?` <button class="linkb" style="color:var(--acc2)" data-a="eloadj">${coach.elo==null?'Elegir mi Elo inicial':'Ajustar mi Elo'}</button>`:''}</p>
-    <details class="how"><summary>¿Cómo se calcula?</summary><p class="sub">Solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Es orientativo: usa la escala de la máquina.</p></details>
-    <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px" aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
+    <details class="how"><summary>¿Cómo se calcula?</summary><p class="sub">Solo cuentan las partidas normales terminadas, de al menos 5 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Si dejas a medias una partida que cuenta, desde la 5.ª jugada, y empiezas otra, cuenta como derrota por abandono; antes se anula. Es orientativo: usa la escala de la máquina.</p></details>
+    <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
   x+=perfCard()+wrapCard()+statsCard()+expCard()+logCard();
@@ -2744,6 +2789,7 @@ async function bkShare(){
 function bkNagH(){
   if(!bkNagFx||store.get('bkSnooze',0)>dnum(today()))return'';
   if(tab==='play'&&game&&!over&&moves.length>(game.base||0))return'';  // nunca a mitad de partida
+  if(act&&act.type!=='review')return'';  // ni a mitad de un ejercicio
   const xp=(rpg&&rpg.xp)||0,prog=games.length>=1||(pst.n||0)>=3||xp>=60;if(!prog)return'';
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null,moved=store.get('bkSig','')!==actSig(),ios=iosWeb();
   if(last&&!moved)return'';
@@ -3722,8 +3768,8 @@ function retoGroups(){
   const G=[
     ['Táctica','Encuentra la jugada que gana',[
       it('rush','Contrarreloj','Todos los desafíos que puedas en 3 minutos',rushRec.best?`récord ${rushRec.best}`:''),
-      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`piso ${mazRec.best}`:''),
-      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length}`),
+      it('maz','Mazmorra','Una torre de 10 pisos de desafíos',mazRec.wins?pl2(mazRec.wins,'conquista','conquistas'):mazRec.best?`récord: piso ${mazRec.best}`:''),
+      it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length} cartas`),
       it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
       it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
     ['Visión del tablero','Ver lo que pasa antes de calcular',[
@@ -3774,7 +3820,7 @@ function render(){trpGuide();
   document.body.classList.toggle('coachw',tab==='coach'&&!act);
   placePanel();renderBoard();renderCaps();
   // final de partida: el resumen, entero, en su tarjeta bajo el tablero; los botones de jugar sobran mientras se ve la ventana del final
-  {const full=tab==='play'&&over&&!act&&endShow()==='full',el=$('endCard'),h=full?resumH():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}$('actPlay').classList.toggle('endoff',full)}renderPanel();renderMap();renderSide();
+  {const es=tab==='play'&&over&&!act?endShow():'',full=es==='full',el=$('endCard'),h=full||es==='min'?resumH():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}$('actPlay').classList.toggle('endoff',full)}renderPanel();renderMap();renderSide();
   metaCheck();hoyCheck();logCheck();rpgSync();griSync();persistAsk();bkNagR();hoyPill();lvPill();hoySheet();rpgSheet();casaSheet();aboutSheet();rpgModalTick();renderCoach();renderSes();saveCur();
   {const el=$('instBox');if(el){const h=tab==='play'&&!act?instCard():'';el.hidden=!h;if(h!==el.dataset.h){el.innerHTML=h;el.dataset.h=h}}}
   document.body.classList.toggle('rev',!!(act&&act.type==='review'));
@@ -4246,7 +4292,7 @@ document.addEventListener('click',e=>{
     if(a==='again')startLine(act.li,act.back);
     if(a==='nextline'){const tp=topicOf(act.back[0],act.back[1]);const nx=tp.les.find(t=>!doneLines[t]);if(nx)startLine(lineIdx(nx),act.back)}
     if(a==='totopic'){startTopic(act.back[0],act.back[1]);return}
-    if(a==='free'){act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
+    if(a==='free'){abandon();act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
     return}
   if(act.type==='ej'){const ex=act.list[act.i];
     if(a==='hint'&&act.st==='ask'){act.hinted=true;const m=act.alt?null:uciMove(ex.sol[act.k*2]);if(m)hint={m,only:act.kind==='reto'||act.kind==='est'||act.kind==='trp'};render()}

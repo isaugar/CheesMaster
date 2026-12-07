@@ -1,6 +1,7 @@
 // ---------- partida libre ----------
 function newGame(exam){
   if(!tourLeave()){render();return}
+  abandon();
   cancel();tab='play';act=null;gameExam=exam||0;pc=exam?'w':duo?'w':cfgPc==='r'?(Math.random()<.5?'w':'b'):cfgPc;examProf=exam?eloIdx(LEVELS.find(l=>l.n===exam).examen.elo):0;setHash('');
   if(!exam&&coach.auto&&coach.elo!=null)prof=nearestProf(coach.elo);
   clearTimeout(rivMsgT);rivMsg=null;const TP=exam?null:tourPend;tourPend=null;if(TP)pc=TP.col;const JP=exam||TP?null:jefePend;jefePend=null;const CP=exam||TP||JP?null:casaPend;casaPend=null;
@@ -16,6 +17,49 @@ function newRecord(opp,start,base){const q=live&&!gameExam;return{id:Date.now(),
 const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const gameProf=()=>gameExam?PROF[examProf]:rivOf()?rivProf(rivOf()):PROF[prof];
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
+// ---------- abandonar: empezar otra con una partida a medias que cuenta para el Elo ----------
+// Desde la 5.ª jugada (10 medias jugadas), dejar a medias una partida que cuenta para tu Elo y empezar otra cuenta como
+// derrota por abandono, como en cualquier web de ajedrez. Antes se anula sin más: tampoco contaría si terminara tan pronto.
+// Vale también para la que dejaste a medias al irte a otra pantalla (guardada en «cur»). Desde Jugar y desde los botones que
+// llevan a otra partida se pregunta antes; por cualquier otro camino se apunta igual y se avisa.
+const ABN=10;
+const abnOk=(g,n,ex)=>!!(g&&!g.saved&&!g.duo&&!g.var&&!g.aids&&!g.from&&!g.odds&&!g.casa&&!g.tour&&!ex&&n>=ABN);
+const abnLive=()=>!!(game&&!over&&!act&&abnOk(game,moves.length-(game.base||0),gameExam));
+function abnCur(){if(game&&!act&&tab==='play'&&!over)return null;const c=store.get('cur',null);return c&&c.g&&Array.isArray(c.mv)&&abnOk(c.g,c.mv.length,c.gameExam)?c:null}
+function abnDelta(opp){const old=coach.elo,n=coach.n+1;if(old==null||(coach.seed==null&&n<=5))return null;const E=1/(1+Math.pow(10,(opp-old)/400));return Math.round((n<15?40:20)*(0-E))}
+function abandon(){let G=null;
+  if(abnLive()){over='Has abandonado. Gana la máquina.';recordGame();G=game;store.set('cur',null)}
+  else{const c=abnCur();if(!c)return false;const sv={game,over,clk,pc,gameExam,examProf,sel,hint,promo,evalW};
+    try{withSaved(()=>{loadStart(c.g.start);for(const u of c.mv){const m=uciMove(u);if(!m)return;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}
+      game=G=Object.assign({},c.g,{base:0,saved:false});pc=c.pc==='b'?'b':'w';gameExam=0;clk=null;over='Has abandonado. Gana la máquina.';recordGame()})}
+    finally{({game,over,clk,pc,gameExam,examProf,sel,hint,promo,evalW}=sv)}
+    store.set('cur',null)}
+  const r=G&&G.eloRes;toast(r&&r.delta!=null?`Partida abandonada: cuenta como derrota (Elo ${r.old} → ${r.now}).`:'Partida abandonada: cuenta como derrota.');return true}
+// la pregunta, antes de que el botón haga nada
+let abnPend=null;
+const ABN_SEL='#bNew,#segCol [data-c],#segTc [data-tc],#segQ [data-q],#segVar [data-var],#segVs [data-vs],'+
+  ['anaplay','casaplay','examagain','examgame','fromhere','histgo','rivgo','rvplay','tourgo','free','jefe','estrplay','fenw','fenb','sop'].map(a=>`[data-a="${a}"]`).join(',');
+function abnSel(t){if(t.id)return'#'+t.id;const p=t.parentElement&&t.parentElement.closest('[id]');return(p?'#'+p.id+' ':'')+t.tagName.toLowerCase()+[...t.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('')}
+function abnAsk(t){const live=abnLive(),c=live?null:abnCur(),G=live?game:c.g,n=live?moves.length-(game.base||0):c.mv.length,d=abnDelta(G.opp),R=G.riv&&rivGet(G.riv),who=R?R.n:'la máquina';
+  abnPend={sel:abnSel(t),ret:t,live};
+  let el=$('abDlg');if(!el){el=document.createElement('div');el.id='abDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="abIn" role="alertdialog" aria-modal="true" aria-labelledby="abT" aria-describedby="abD"></div>';document.body.appendChild(el)}
+  $('abIn').innerHTML=`<h2 id="abT">¿Abandonar la partida?</h2><p id="abD" class="ln">${live?`Tu partida contra ${escH(who)} lleva`:`Tienes a medias una partida contra ${escH(who)}: lleva`} ${pl2(Math.floor(n/2),'jugada','jugadas')} y cuenta para tu Elo. Si empiezas otra, cuenta como derrota${d!=null?`: tu Elo bajaría ${pl2(-d,'punto','puntos')} (${coach.elo} → ${coach.elo+d})`:''}.</p>
+    <div class="lact"><button class="btn pri" data-ab="no">${live?'Seguir jugando':'Volver a mi partida'}</button><button class="btn" data-ab="yes">Abandonar y empezar otra</button></div>`;
+  el.hidden=false;el.querySelector('[data-ab="no"]').focus()}
+function abnClose(go){const p=abnPend;abnPend=null;const el=$('abDlg');if(el)el.hidden=true;if(!p)return;
+  if(go==='yes'){abandon();const t=document.querySelector(p.sel);if(t)t.click();else render();return}
+  if(go==='no'&&!p.live&&abnCur()){goPlay();return}
+  if(p.ret&&p.ret.isConnected)p.ret.focus()}
+document.addEventListener('click',e=>{
+  const ab=e.target.closest('#abDlg [data-ab]');if(ab){e.preventDefault();abnClose(ab.dataset.ab);return}
+  if(e.target.id==='abDlg'){abnClose('');return}
+  if(abnPend)return;
+  const t=e.target.closest(ABN_SEL);if(!t||t.disabled||t.classList.contains('on')||t.getAttribute('aria-disabled')==='true')return;
+  if(!abnLive()&&!abnCur())return;
+  e.preventDefault();e.stopImmediatePropagation();abnAsk(t)},true);
+document.addEventListener('keydown',e=>{if(!abnPend)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();abnClose('');return}
+  if(e.key==='Tab'){const B=[...document.querySelectorAll('#abDlg [data-ab]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 function recordGame(){
   if(!game||game.saved)return;game.saved=true;if(game.ant)antFinish();if(game.duo){if(game.casa)casaFromGame();return}const repInfo=game.rep&&game.rep.st==='dev'?{ply:game.rep.ply,exp:game.rep.exp}:null;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;

@@ -13,6 +13,7 @@ function fenError(f,end){
     return null})}
 function playFrom(fen,side,label){
   if(!tourLeave())return false;
+  abandon();
   cancel();clk=null;tab='play';act=null;gameExam=0;setHash('');
   loadStart(fen);pc=side;liveMsg=null;livePre=null;
   if(!(B[60]==='K'&&B[63]==='R'))CS&=~1;if(!(B[60]==='K'&&B[56]==='R'))CS&=~2;if(!(B[4]==='k'&&B[7]==='r'))CS&=~4;if(!(B[4]==='k'&&B[0]==='r'))CS&=~8;

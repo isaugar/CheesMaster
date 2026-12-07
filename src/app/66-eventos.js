@@ -365,7 +365,7 @@ document.addEventListener('click',e=>{
     if(a==='again')startLine(act.li,act.back);
     if(a==='nextline'){const tp=topicOf(act.back[0],act.back[1]);const nx=tp.les.find(t=>!doneLines[t]);if(nx)startLine(lineIdx(nx),act.back)}
     if(a==='totopic'){startTopic(act.back[0],act.back[1]);return}
-    if(a==='free'){act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
+    if(a==='free'){abandon();act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
     return}
   if(act.type==='ej'){const ex=act.list[act.i];
     if(a==='hint'&&act.st==='ask'){act.hinted=true;const m=act.alt?null:uciMove(ex.sol[act.k*2]);if(m)hint={m,only:act.kind==='reto'||act.kind==='est'||act.kind==='trp'};render()}

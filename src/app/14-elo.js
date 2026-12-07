@@ -2,8 +2,24 @@
 const ELO0=[[400,'Nunca he jugado'],[800,'Sé mover las piezas'],[1000,'Juego de vez en cuando'],[1200,'Juego a menudo (online)'],[1500,'Juego en un club']];
 let eloUI=null;
 const eloK=()=>coach.n<15?40:20;
-function eloSet(v){v=Math.max(100,Math.min(2800,Math.round(v)));coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;saveCoach();
-  toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.`);render()}
+function eloSet(v){v=Math.max(100,Math.min(2800,Math.round(v)));const first=coach.elo==null&&!coach.n;coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;
+  // la primera vez, la máquina pasa a jugar a tu nivel («Según tu Elo»): elegir «Nunca he jugado» y seguir contra 1500 no tendría sentido
+  let now=false;if(first){coach.auto=true;if(!game||over||act||moves.length-(game.base||0)<2){prof=nearestProf(v);saveCfg();now=true}}
+  saveCoach();toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.${first?` La máquina juega a tu nivel${now?'':' desde la próxima partida'}.`:''}`);render()}
+// Bienvenida: la primera vez, una sola pregunta que ajusta tu Elo y el nivel de la máquina, y cómo se mueven las piezas
+const helloNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('hello',0)&&coach.elo==null&&!coach.n&&!coach.skip&&!games.length;
+function helloShow(){
+  let el=$('helloDlg');if(!el){el=document.createElement('div');el.id='helloDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="helloIn" role="dialog" aria-modal="true" aria-labelledby="helloT"></div>';document.body.appendChild(el)}
+  $('helloIn').innerHTML=`<h2 id="helloT">¡Hola! ¿Cuánto sabes de ajedrez?</h2><p class="sub" style="margin:4px 0 12px">Así la máquina juega a tu nivel desde la primera partida. Después tu Elo sube o baja solo con cada partida.</p>
+    <div class="topics elo0">${ELO0.map(([v,t])=>`<button class="topic" data-hello="${v}"><span class="tick">${v}</span><span class="tt">${t}</span></button>`).join('')}</div>
+    <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
+    <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;
+  el.hidden=false;document.body.classList.add('noscroll');el.querySelector('[data-hello]').focus()}
+function helloClose(v){store.set('hello',1);const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(+v)eloSet(+v);else render()}
+document.addEventListener('click',e=>{const el=$('helloDlg');if(!el||el.hidden)return;const b=e.target.closest('#helloDlg [data-hello]');if(b){helloClose(b.dataset.hello);return}if(e.target===el)helloClose(0)});
+document.addEventListener('keydown',e=>{const el=$('helloDlg');if(!el||el.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helloClose(0);return}
+  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-hello]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 function eloPreview(opp){
   if(coach.elo==null)return null;if(coach.seed==null&&coach.n<5)return{prov:5-coach.n};
   const E=1/(1+Math.pow(10,(opp-coach.elo)/400)),K=eloK();return{w:Math.round(K*(1-E)),d:Math.round(K*(.5-E)),l:Math.round(K*E)}}

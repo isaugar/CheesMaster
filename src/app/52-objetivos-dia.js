@@ -87,7 +87,7 @@ function hoyShow(v){if(v===hoyOpen)return;hoyOpen=v;if(v)hoyFocus=document.activ
   if(v){const x=document.querySelector('#hoyIn .xbtn');if(x)x.focus()}else if(hoyFocus&&hoyFocus.focus)hoyFocus.focus()}
 function hoyPill(){
   const e=$('hoyPill');if(!e)return;hoyGet();const st=hoy.goals.map(goalSt),ok=st.filter(x=>x.ok).length,f=hoyFrac(),R=rachaNow(),C=2*Math.PI*15;
-  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}</svg><b class="pn">${hoy.done?'✓':ok+'/'+st.length}</b> <span>${R.cur?'racha '+R.cur:'hoy'}</span><span class="vh">: misiones de hoy, ${ok} de ${st.length} cumplidas${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}</span>`;e.removeAttribute('aria-label')}
+  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}</svg><b class="pn">${hoy.done?'✓':ok+'/'+st.length}</b> <span>${R.cur?'racha '+R.cur:'misiones'}</span><span class="vh">: misiones de hoy, ${ok} de ${st.length} cumplidas${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}</span>`;e.removeAttribute('aria-label')}
 function hoyLine(){
   if(!act||act.type!=='ej')return'';const k=act.kind==='reto'?'puz':['repaso','tema','examen'].includes(act.kind)?'learn':null;if(!k||!hoy)return'';
   const g=hoy.goals.find(g=>g.k===k);if(!g)return'';if(k==='puz'&&act.puz&&!matchTh(act.puz,g.th))return'';const s=goalSt(g);

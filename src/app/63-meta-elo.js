@@ -36,7 +36,7 @@ const metaBehind=()=>{const S=metaSt();return!!S&&!S.done&&!S.late&&S.r!=null&&!
 function resumTz(){const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
   if(!g.an||!g.an.done)return `<button class="restz" data-act="resgo">Analizando cómo has jugado… <span aria-hidden="true">↓</span></button>`;
   const me=g.an.cls.filter(c=>c&&c.side===g.pc),G=me.filter(c=>c.c==='grave').length,M=me.filter(c=>c.c==='error'||c.c==='impre').length;
-  return `<button class="restz" data-act="resgo">Precisión ${Math.round(g.an.acc[0]||0)}\u00a0% · ${G} ${G===1?'error grave':'errores graves'} · ${M} ${M===1?'fallo menor':'fallos menores'} <span aria-hidden="true">↓</span><span class="vh">: ver el resumen</span></button>`}
+  return `<button class="restz" data-act="resgo">Precisión ${Math.round(g.an.acc[0]||0)}\u00a0% · ${G} ${G===1?'error grave':'errores graves'} · ${M} ${M===1?'fallo menor':'fallos menores'} · <u>Ver detalle</u> <span aria-hidden="true">↓</span></button>`}
 function resumH(){
   const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
   if(!g.an||!g.an.done){const n=g.an?g.an.ev.length:0,N=g.moves.length+1;

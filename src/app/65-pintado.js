@@ -163,7 +163,7 @@ function retoGroups(){
       it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length} cartas`),
       it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
       it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
-    ['Visión del tablero','Ver lo que pasa antes de calcular',[
+    ['Visión','Ver lo que pasa antes de calcular',[
       it('amz','Caza de amenazas','Tras su jugada, ¿qué amenaza el rival?',amzRec.n?`récord ${amzRec.best} de 10`:''),
       it('vb','Visión del tablero','Jaques, capturas y piezas en peligro',vbB?`récord ${vbB} %`:''),
       it('vis','A ciegas','Imagina las jugadas sin verlas en el tablero',''),
@@ -180,13 +180,13 @@ function renderSide(){
     const pr=pst.n<10;
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
       <div class="stats"><div><b>${pst.st}</b><span>racha</span></div><div><b>${pst.best}</b><span>mejor racha</span></div><div><b>${pst.ok}/${pst.n}</b><span>resueltos</span></div></div>
-      <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
-      ${retoGroups()}
-      <p class="lab" style="margin-top:18px">Desafíos por tema</p><div class="chips">`;
+      <p class="lab" style="margin-top:4px">Desafíos del tablero: elige un tema</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
     const PH=(pst.hist||[]).filter(h=>h&&typeof h.d==='number').slice(0,12);
     if(PH.length)x+=`<p class="lab" style="margin-top:16px">Últimos desafíos</p><div class="hist">${PH.map(h=>`<span class="${h.w?'y':'n'}" title="${h.r}">${h.d>=0?'+':''}${h.d}</span>`).join('')}</div>`;
+    x+=`<button class="btn${pst.day===today()?'':' pri'} wide" style="margin-top:16px" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
+      <p class="lab" style="margin-top:20px">Más entrenamientos</p>${retoGroups()}`;
     $('cardReto').innerHTML=trpUI&&!act?trpList():estUI&&!act?estList():x}
   if(tab==='ruta'&&(rutaV==='fin'||act&&act.type==='fin'))$('cardRuta').innerHTML=finSide();
   else if(tab==='ruta'&&(rutaV==='estr'&&!act||act&&act.type==='estr'))$('cardRuta').innerHTML=estrSide();

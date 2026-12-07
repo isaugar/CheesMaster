@@ -40,6 +40,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px) 48px;display:grid;gap:20px 36px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start}.hd{grid-column:1/-1}}
+@media(min-width:900px) and (max-height:940px){.wrap{grid-template-columns:minmax(0,max(400px,calc(100vh - 330px))) minmax(0,1fr)}}
 h1{font:800 clamp(28px,5vw,44px)/1.05 Archivo,Inter,sans-serif;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
 h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .status{margin:0;font-size:17px;color:var(--mut);min-height:1.6em}
@@ -450,7 +451,7 @@ body.wrapon{overflow:hidden}
 .chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 @media(max-width:420px){.rnode{font-size:11px}.rnode .rn{width:34px;height:34px;font-size:15px}.rnode .rl{padding:1px 5px}}
 .rpga .pfrow{grid-template-columns:118px 1fr 30px}
-@media(max-width:440px){.brand{gap:8px}.brand>div{min-width:0}.brand h1{font-size:clamp(23px,6.5vw,28px)}.brand .logo{width:54px}.lvpill,.hoypill{min-width:40px;padding:3px 1px}.lvpill svg,.hoypill svg{width:34px;height:34px}}
+@media(max-width:440px){.brand{gap:8px}.brand>div{min-width:0}.brand h1{font-size:clamp(23px,6.5vw,28px)}.brand .logo{width:54px}.lvpill,.hoypill{min-width:40px;padding:3px 1px}.lvpill svg,.hoypill svg{width:34px;height:34px}.hoypill>span:not(.vh){font-size:10px;letter-spacing:-.2px}}
 .lvl header>div{min-width:0;flex:1}.lvl header .badge{flex:none}
 @media(prefers-color-scheme:dark){.lvin>.lvray{opacity:.5}}
 .toast{z-index:90}
@@ -671,7 +672,7 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
       <p class="note" id="autoNote" style="margin:-4px 0 12px" hidden>Según tu Elo: en cada partida nueva, la máquina juega con el nivel más parecido al tuyo. Para elegirlo tú, desactiva «Según tu Elo».</p>
       </div><p class="lab">Juegas con</p>
       <div class="seg" id="segCol"><button data-c="r">Al azar</button><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
-      <p class="note" id="colNote" style="margin:6px 0 0" hidden></p></div>
+      <p class="note" id="colNote" style="margin:6px 0 12px" hidden></p></div>
       <p class="lab">Reloj</p>
       <div class="seg" id="segTc" style="margin-bottom:6px"><button data-tc="0">Sin reloj</button><button data-tc="1">3+2</button><button data-tc="2">5+0</button><button data-tc="3">10+0</button><button data-tc="4">15+10</button></div>
       <p class="note" id="tcNote" style="margin:0 0 14px"></p>
@@ -897,6 +898,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.69b5b0d365.js" defer></script>
+<script src="app.61f2d21e82.js" defer></script>
 </body>
 </html>

@@ -36,6 +36,7 @@ async def main():
         await ctx.set_offline(False);print('errs',errs);await ctx.close()
         # iPhone
         ctx2=await b.new_context(viewport={'width':390,'height':844},user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+        await ctx2.add_init_script("localStorage.setItem('cm-hello','1')")   # sin la bienvenida de la primera vez
         p2=await ctx2.new_page();await p2.goto('http://127.0.0.1:8805/');await p2.wait_for_timeout(1500)
         print('iPhone:',await p2.evaluate("document.getElementById('instBox').hidden?'(oculto)':document.getElementById('instBox').innerText.replace(/\\n/g,' | ')"))
         await p2.click('#instBox [data-a="instno"]');await p2.wait_for_timeout(200);print('  «Entendido» lo oculta:',await p2.evaluate("document.getElementById('instBox').hidden"))

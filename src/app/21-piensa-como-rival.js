@@ -88,15 +88,17 @@ function engineMove(){
     if(lv.sf&&P.err&&Math.random()<P.err)r=errPick(r);
     const go=()=>{busy=false;if(!r){render();return}if(!r.h&&!r.tw){evalW=T==='w'?r.s:-r.s;evSkip=true}const m=findMove(r);if(m){antJudge(m);applyMove(m)}render();livePreStart()};
     const wait=clk?0:Math.max(0,350-(Date.now()-t0));wait?later(go,wait):go()})}
+// pedir ayuda (mejor jugada o deshacer) saca la partida del Elo: se dice la primera vez, para que no pase sin enterarte
+function aidOn(){if(!game||game.aids)return;if(!game.duo&&!game.var&&!game.from&&!game.odds&&!game.casa&&!game.tour&&!gameExam)toast('Has usado una ayuda: esta partida ya no cuenta para tu Elo.');game.aids=true}
 function askHint(){
-  if(busy||over||T!==pc||act)return;busy=true;sel=-1;if(game)game.aids=true;render();
+  if(busy||over||T!==pc||act)return;busy=true;sel=-1;aidOn();render();
   think(sfState==='ready'&&VR<2?{sf:true,elo:0,ms:1500}:{d:40,ms:2200,noise:0},r=>{busy=false;if(r){const m=findMove(r);if(m){hint={m,san:san(m,legal()),s:r.s,d:r.d,sf:r.sf};evalW=T==='w'?r.s:-r.s}}render()})}
 function undo(){undo0();if(!act&&game&&!over)evalBg()}
 function undo0(){
   if(clk)return;
   if(isDuo()){cancel();const m=moves.pop();if(!m){render();return}keys.pop();unmake(m);pc=T;over=null;hint=null;sel=-1;promo=null;render();return}
   cancel();antWait=false;antMsg=null;if(game)game.antG=undefined;if(!moves.length){render();return}
-  if(game)game.aids=true;
+  aidOn();
   do{const m=moves.pop();keys.pop();unmake(m)}while(moves.length&&T!==pc);
   over=null;hint=null;sel=-1;promo=null;liveMsg=null;livePre=null;qRecalc();if(game&&game.q)game.q.last=0;render();if(T!==pc)engineMove();else livePreStart()}
 

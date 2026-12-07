@@ -24,7 +24,7 @@ async def main():
         # Desafíos agrupados por tipo, con descripción y marca
         await J("startReto()");await pg.wait_for_timeout(300)
         r=await J("[...document.querySelectorAll('#cardReto .rgrp')].map(g=>[g.querySelector('.lab').textContent,g.querySelectorAll('.rli').length])");print('grupos:',r)
-        assert r==[['Táctica',5],['Visión del tablero',4],['Criterio',4]]
+        assert r==[['Táctica',5],['Visión',4],['Criterio',4]]
         for a in ['rush','maz','gri','trpl','estl','amz','vb','vis','coord','gmlist','cmb','val','hist']:assert await pg.locator(f'#cardReto .rli[data-a="{a}"] small').count()==1,a
         await pg.click('#cardReto .rli[data-a="amz"]');await pg.wait_for_timeout(300);assert await J("act&&act.type")=='amz'
         # Entrenador: la explicación del Elo, plegada

@@ -4,6 +4,14 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.7
 
+- **Más fácil de entender a la primera** (revisión de usabilidad):
+  - Bienvenida la primera vez: «¿Cuánto sabes de ajedrez?» fija tu Elo y pone a la máquina a tu nivel (antes, alguien nuevo empezaba contra 1500), y dice cómo se mueven las piezas. Si la saltas, la máquina empieza en 800.
+  - Elegir tu Elo inicial en el Entrenador también activa «Según tu Elo».
+  - Al usar «Mejor jugada» o «Deshacer» en una partida que cuenta, un aviso dice que ya no cuenta para tu Elo (antes pasaba sin decir nada).
+  - En Desafíos, los temas van junto al tablero de desafíos, antes del desafío del día y de «Más entrenamientos»; el grupo «Visión del tablero» se llama «Visión» (ya no se llama igual que uno de sus entrenamientos).
+  - La píldora de arriba dice «misiones» en vez de «hoy»; el resumen al acabar dice «Ver detalle».
+  - En el ordenador, el tablero y «Mejor jugada» caben en la pantalla de un portátil sin desplazarse.
+  - Textos: «te han tocado las negras» ya no va pegado a «Reloj»; la copia de seguridad no repite dos veces que todo se guarda en este dispositivo.
 - **Color al azar por defecto**: «Al azar» va primero y es lo predeterminado; luego, Blancas y Negras. Si tenías «Blancas» porque era lo que venía puesto, pasa a «Al azar»; si eliges Blancas o Negras, se respeta.
 - **Según tu Elo bloquea el nivel**: con la opción activada, el deslizador del nivel queda gris y no se mueve; para elegir tú el nivel, desactívala.
 - **Abandonar cuenta**: si dejas a medias una partida que cuenta para tu Elo (desde la 3.ª jugada) y empiezas otra, cuenta como derrota por abandono, como en cualquier web de ajedrez; antes de la 3.ª jugada se anula. Por coherencia, las partidas cuentan para el Elo desde la 3.ª jugada (antes, desde la 5.ª), así que un mate rápido también cuenta. «Nueva partida», cambiar color, reloj, modo, variante o rival, y los botones que llevan a otra partida preguntan antes y dicen cuánto bajaría tu Elo; si la dejaste a medias en otra pantalla, puedes volver a ella.

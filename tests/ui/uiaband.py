@@ -29,9 +29,13 @@ async def main():
         # Escape también cierra sin hacer nada
         await pg.click('#bNew');await pg.wait_for_timeout(200);await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);assert not await dlg() and await J("moves.length")==10
         # 3) «Abandonar y empezar otra»: derrota apuntada, Elo baja y empieza otra
-        e0=await J("coach.elo");await pg.click('#bNew');await pg.click('#abDlg [data-ab="yes"]');await pg.wait_for_timeout(400)
-        r=await J("[games.length,games[0].res,games[0].why,games[0].rated,coach.elo,moves.length,!!over,$('toast').textContent]");print('abandonada:',r)
-        assert r[0]==n0+1 and r[1]=='l' and 'abandonado' in r[2] and r[3] and r[4]<e0 and r[5]==0 and not r[6] and 'Partida abandonada' in r[7]
+        e0=await J("coach.elo");await pg.click('#bNew');await pg.wait_for_timeout(200);assert await dlg();await pg.click('#abDlg [data-ab="yes"]')
+        for _ in range(20):   # Safari puede tardar algo más en apuntarla y sacar el aviso
+            await pg.wait_for_timeout(200)
+            r=await J("[games.length,games[0]&&games[0].res,games[0]&&games[0].why,games[0]&&games[0].rated,coach.elo,moves.length,!!over,$('toast').textContent,!!$('abDlg')&&!$('abDlg').hidden]")
+            if r[0]==n0+1 and 'Partida abandonada' in r[7]:break
+        print('abandonada:',r)
+        assert r[0]==n0+1 and r[1]=='l' and 'abandonado' in r[2] and r[3] and r[4]<e0 and r[5]==0 and not r[6] and 'Partida abandonada' in r[7],r
         # 4) cambiar el color a mitad: pregunta y, si aceptas, la nueva va con ese color
         await play(MV10);await pg.click('#segCol [data-c="b"]');await pg.wait_for_timeout(300);assert await dlg()
         await pg.click('#abDlg [data-ab="yes"]');await pg.wait_for_timeout(400)

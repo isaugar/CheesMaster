@@ -4,6 +4,8 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.7
 
+- **Color al azar por defecto**: «Al azar» va primero y es lo predeterminado; luego, Blancas y Negras. Si tenías «Blancas» porque era lo que venía puesto, pasa a «Al azar»; si eliges Blancas o Negras, se respeta.
+- **Según tu Elo bloquea el nivel**: con la opción activada, el deslizador del nivel queda gris y no se mueve; para elegir tú el nivel, desactívala.
 - **Abandonar cuenta**: si dejas a medias una partida que cuenta para tu Elo (desde la 3.ª jugada) y empiezas otra, cuenta como derrota por abandono, como en cualquier web de ajedrez; antes de la 3.ª jugada se anula. Por coherencia, las partidas cuentan para el Elo desde la 3.ª jugada (antes, desde la 5.ª), así que un mate rápido también cuenta. «Nueva partida», cambiar color, reloj, modo, variante o rival, y los botones que llevan a otra partida preguntan antes y dicen cuánto bajaría tu Elo; si la dejaste a medias en otra pantalla, puedes volver a ella.
 - **Final de partida más claro**: la ventana del final cabe entera (resultado, Elo, experiencia y una línea con tu precisión que te lleva al resumen) y «Cómo has jugado» va completo en su propia tarjeta bajo el tablero, sin cajitas que haya que deslizar. Mientras se ve el final, desaparecen los botones de jugar que ya no sirven.
 - Los avisos que llegan solos (logros, misiones, metas) salen de uno en uno, sin pisarse.

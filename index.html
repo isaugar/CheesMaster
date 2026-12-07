@@ -554,6 +554,7 @@ body.wrapon{overflow:hidden}
 .tag{margin:2px 0 0;font:500 16px/1.3 Archivo,Inter,sans-serif;color:var(--mut)}
 .elo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.elo b{font:800 30px/1 Archivo,Inter,sans-serif;color:var(--acc2)}.elo span{font-weight:600}
 .rng{width:100%;height:44px;accent-color:var(--acc);margin:2px 0 6px;cursor:pointer}
+.rng:disabled{opacity:.4;cursor:not-allowed}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:-6px 0 14px}
 .lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px}
 .lesson h2{margin:0;font-size:22px}.lesson p{margin:0}
@@ -667,9 +668,9 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
       <input type="range" class="rng" id="eloR" min="0" max="11" step="1" aria-label="Elo de la máquina">
       <div class="ticks"><span>400 · principiante</span><span>3190 · máximo</span></div>
       <p class="note" id="eloNote" style="margin:-4px 0 12px" hidden></p>
-      <p class="note" id="autoNote" style="margin:-4px 0 12px" hidden>Según tu Elo: en cada partida nueva, la máquina juega con el nivel más parecido al tuyo. Si mueves el deslizador, se desactiva.</p>
+      <p class="note" id="autoNote" style="margin:-4px 0 12px" hidden>Según tu Elo: en cada partida nueva, la máquina juega con el nivel más parecido al tuyo. Para elegirlo tú, desactiva «Según tu Elo».</p>
       </div><p class="lab">Juegas con</p>
-      <div class="seg" id="segCol"><button data-c="w">Blancas</button><button data-c="b">Negras</button><button data-c="r">Al azar</button></div>
+      <div class="seg" id="segCol"><button data-c="r">Al azar</button><button data-c="w">Blancas</button><button data-c="b">Negras</button></div>
       <p class="note" id="colNote" style="margin:6px 0 0" hidden></p></div>
       <p class="lab">Reloj</p>
       <div class="seg" id="segTc" style="margin-bottom:6px"><button data-tc="0">Sin reloj</button><button data-tc="1">3+2</button><button data-tc="2">5+0</button><button data-tc="3">10+0</button><button data-tc="4">15+10</button></div>
@@ -896,6 +897,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.1e873eb73f.js" defer></script>
+<script src="app.f25318f218.js" defer></script>
 </body>
 </html>

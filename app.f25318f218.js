@@ -88,13 +88,15 @@ const saveCoach=()=>store.set('coach',coach),saveGames=()=>store.set('games',gam
 let game=null,live=store.get('qmode',false),liveMsg=null,livePre=null,qrec=store.get('qrec',{acc:0,pts:0});
 const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveLines=()=>store.set('lines',doneLines);
 
-let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
+let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc=/[?&]test\b/.test(location.search)?'w':'r';// color: al azar si no eliges (las pruebas, blancas)
 const OLD=[600,900,1100,1320,1500,1700,1900,2100,2300,2500,2800,3190];
 const near=e=>PROF.reduce((b,x,i)=>Math.abs(x.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 try{const e=store.get('profElo',null);if(e!=null)prof=near(+e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=near(OLD[+p])}}catch(e){prof=6}
 let pc='w',moves=[],keys=[],sel=-1,hint=null,busy=false,over=null,evalW=0,promo=null,reqId=0,pending=null,worker=null;
-try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;pc=s.pc==='b'?'b':'w'}}catch(e){}
-function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;
+  // antes de la v2, «blancas» era lo predeterminado: pasa a «al azar» (si de verdad eliges blancas, se guarda con v2 y se respeta)
+  if(!s.v&&s.pc==='w'&&!/[?&]test\b/.test(location.search))cfgPc='r';pc=cfgPc==='b'?'b':'w'}}catch(e){}
+function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc,v:2}))}catch(e){}}
 let tab='play',act=null,gameExam=0,examProf=0;
 
 // ---------- motores ----------
@@ -3923,7 +3925,7 @@ function render(){trpGuide();
   document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===tab));
   document.querySelectorAll('#segCol button').forEach(b=>b.classList.toggle('on',b.dataset.c===(cfgPc==='r'?'r':pc)));
   {const cn=$('colNote'),t=cfgPc==='r'&&game&&!gameExam?`En esta partida te han tocado las ${pc==='w'?'blancas':'negras'}.`:'';cn.hidden=!t;cn.textContent=t}
-  {const ab=$('autoBtn'),on=coach.auto&&coach.elo!=null;ab.classList.toggle('on',on);ab.disabled=coach.elo==null;ab.setAttribute('aria-pressed',on?'true':'false');
+  {const ab=$('autoBtn'),on=coach.auto&&coach.elo!=null;ab.classList.toggle('on',on);ab.disabled=coach.elo==null;ab.setAttribute('aria-pressed',on?'true':'false');$('eloR').disabled=on;
    ab.textContent=coach.elo==null?'Según tu Elo: aún no lo tienes':`Según tu Elo (${coach.elo}): ${on?'sí':'no'}`}}
 
 // ---------- eventos ----------
@@ -4006,7 +4008,8 @@ $('bNew').addEventListener('click',()=>newGame());
 document.addEventListener('input',e=>{if(e.target.id==='bkIn')bk.text=e.target.value;if(e.target.id==='impUser')imp.user=e.target.value;if(e.target.id==='impText')impUI.text=e.target.value;if(e.target.id==='clUser')clUI.user=e.target.value;if(e.target.id==='expUser')expUI.user=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='impUser'){e.preventDefault();impRun()}if(e.key==='Enter'&&e.target.id==='clUser'){e.preventDefault();cloneMake()}if(e.key==='Enter'&&e.target.id==='expUser'){e.preventDefault();expFetch()}});
 $('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>8e6){bk.err='Ese archivo es demasiado grande para ser una copia.';render();return}f.text().then(bkLoad,()=>{bk.err='No se ha podido leer el archivo.';render()})});
-$('eloR').addEventListener('input',e=>{prof=+e.target.value;if(coach.auto){coach.auto=false;saveCoach()}if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
+$('eloR').addEventListener('input',e=>{if(coach.auto&&coach.elo!=null){render();return}// con «Según tu Elo» el nivel no se toca
+  prof=+e.target.value;if(game&&!over&&moves.length>game.base)game.aids=true;saveCfg();render()});
 $('segTc').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b||b.disabled)return;const v=+b.dataset.tc;if(v===tcI&&tab==='play'&&!act&&!moves.length)return;tcI=v;store.set('tc',tcI);newGame()});
 $('segQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=+b.dataset.q;if(v===(live?1:ant?2:0)&&tab==='play'&&!act)return;live=v===1;ant=v===2;store.set('qmode',live);store.set('antMode',ant);newGame()});
 $('segVar').addEventListener('click',e=>{const b=e.target.closest('[data-var]');if(!b||b.disabled)return;const v=b.dataset.var;if(v===vari&&tab==='play'&&!act&&!moves.length)return;vari=v;store.set('vari',vari);newGame()});

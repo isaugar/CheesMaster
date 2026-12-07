@@ -11,12 +11,14 @@ const saveCoach=()=>store.set('coach',coach),saveGames=()=>store.set('games',gam
 let game=null,live=store.get('qmode',false),liveMsg=null,livePre=null,qrec=store.get('qrec',{acc:0,pts:0});
 const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveLines=()=>store.set('lines',doneLines);
 
-let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc='w';
+let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc=/[?&]test\b/.test(location.search)?'w':'r';// color: al azar si no eliges (las pruebas, blancas)
 const OLD=[600,900,1100,1320,1500,1700,1900,2100,2300,2500,2800,3190];
 const near=e=>PROF.reduce((b,x,i)=>Math.abs(x.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 try{const e=store.get('profElo',null);if(e!=null)prof=near(+e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=near(OLD[+p])}}catch(e){prof=6}
 let pc='w',moves=[],keys=[],sel=-1,hint=null,busy=false,over=null,evalW=0,promo=null,reqId=0,pending=null,worker=null;
-try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;pc=s.pc==='b'?'b':'w'}}catch(e){}
-function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;
+  // antes de la v2, «blancas» era lo predeterminado: pasa a «al azar» (si de verdad eliges blancas, se guarda con v2 y se respeta)
+  if(!s.v&&s.pc==='w'&&!/[?&]test\b/.test(location.search))cfgPc='r';pc=cfgPc==='b'?'b':'w'}}catch(e){}
+function saveCfg(){store.set('profElo',PROF[prof].elo);try{localStorage.setItem('ajedrez-cfg',JSON.stringify({pc:cfgPc,v:2}))}catch(e){}}
 let tab='play',act=null,gameExam=0,examProf=0;
 

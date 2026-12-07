@@ -18,11 +18,12 @@ const eloIdx=e=>Math.max(0,PROF.findIndex(p=>p.elo===e));
 const gameProf=()=>gameExam?PROF[examProf]:rivOf()?rivProf(rivOf()):PROF[prof];
 const nearestProf=e=>PROF.reduce((b,p,i)=>Math.abs(p.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
 // ---------- abandonar: empezar otra con una partida a medias que cuenta para el Elo ----------
-// Desde la 5.ª jugada (10 medias jugadas), dejar a medias una partida que cuenta para tu Elo y empezar otra cuenta como
-// derrota por abandono, como en cualquier web de ajedrez. Antes se anula sin más: tampoco contaría si terminara tan pronto.
+// Desde la 3.ª jugada (6 medias jugadas), dejar a medias una partida que cuenta para tu Elo y empezar otra cuenta como
+// derrota por abandono, como en cualquier web de ajedrez. Antes se anula sin más: tampoco contaría si terminara tan pronto
+// (desde la 3.ª jugada cuenta cualquier partida que cuenta para el Elo, termine como termine).
 // Vale también para la que dejaste a medias al irte a otra pantalla (guardada en «cur»). Desde Jugar y desde los botones que
 // llevan a otra partida se pregunta antes; por cualquier otro camino se apunta igual y se avisa.
-const ABN=10;
+const ABN=6;
 const abnOk=(g,n,ex)=>!!(g&&!g.saved&&!g.duo&&!g.var&&!g.aids&&!g.from&&!g.odds&&!g.casa&&!g.tour&&!ex&&n>=ABN);
 const abnLive=()=>!!(game&&!over&&!act&&abnOk(game,moves.length-(game.base||0),gameExam));
 function abnCur(){if(game&&!act&&tab==='play'&&!over)return null;const c=store.get('cur',null);return c&&c.g&&Array.isArray(c.mv)&&abnOk(c.g,c.mv.length,c.gameExam)?c:null}
@@ -69,7 +70,7 @@ function recordGame(){
   if(game.var){const R=varRec[game.var]||{w:0,d:0,l:0};R[res]=(R[res]||0)+1;varRec[game.var]=R;store.set('varRec',varRec);game.eloRes={why:'es una variante'};if(clk)clk.run=null;return}
   const g={id:game.id,date:game.date,pc:game.pc,opp:game.opp,start:game.start,moves:mv,res,aids:game.aids,exam:game.exam,qm:game.quesometro,tc:game.tc||null,why:over,rep:repInfo};
   if(clk)clk.run=null;
-  g.from=game.from?game.from.label:null;g.rated=!g.aids&&mv.length>=10&&!game.from&&!game.odds;
+  g.from=game.from?game.from.label:null;g.rated=!g.aids&&mv.length>=ABN&&!game.from&&!game.odds;
   if(g.rated){const S=res==='w'?1:res==='d'?.5:0,n=coach.n+1,old=coach.elo;const perf=old==null||(coach.seed==null&&n<=5);
     coach.hist=(coach.hist||[]).concat([{o:g.opp,s:S}]).slice(-50);
     if(perf){// sin Elo inicial elegido: Elo de rendimiento, como el Elo inicial de la FIDE: media de los rivales ± 400·(V−D)/partidas
@@ -80,7 +81,7 @@ function recordGame(){
     g.delta=old==null?null:coach.elo-old;coach.n=n;
     coach.eh=(coach.eh||[]).concat([{d:g.date,e:coach.elo}]).slice(-100);
     game.eloRes={old,now:coach.elo,delta:g.delta,prov:coach.seed==null&&n<5?5-n:0}}
-  else if(!g.from&&!game.exam)game.eloRes={why:game.odds?'es una partida con ventaja':mv.length<10?'la partida fue muy corta':game.quesometro?'con el Catador no cuenta':'has usado deshacer, pistas o cambiado el nivel'};
+  else if(!g.from&&!game.exam)game.eloRes={why:game.odds?'es una partida con ventaja':mv.length<ABN?'la partida fue muy corta':game.quesometro?'con el Catador no cuenta':'has usado deshacer, pistas o cambiado el nivel'};
   if(game.estr){const o={w:3,d:2,l:1};if(!estrB[game.estr]||o[res]>o[estrB[game.estr]]){estrB[game.estr]=res;store.set('estr',estrB)}}
   if(game.hist){const hg=GM.find(x=>x.id===game.hist);if(hg){const o={w:3,d:2,l:1};if(!histB[hg.id]||o[res]>o[histB[hg.id]]){histB[hg.id]=res;store.set('histB',histB)}game.histEnd={res,real:histRealSan(hg),los:histLN(hg)}}}
   if(game.tour&&tour&&!tour.done&&tour.round===game.tour&&(game.tourId==null||game.tourId===tour.id)){game.tourEnd=tourResult(res);g.tour=1}

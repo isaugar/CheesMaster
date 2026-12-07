@@ -1,4 +1,4 @@
-# Abandonar: empezar otra con una partida a medias que cuenta para el Elo (desde la 5.ª jugada) cuenta como derrota
+# Abandonar: empezar otra con una partida a medias que cuenta para el Elo (desde la 3.ª jugada) cuenta como derrota
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
 import asyncio
 from playwright.async_api import async_playwright
@@ -11,10 +11,15 @@ async def main():
         dlg=lambda:J("!!$('abDlg')&&!$('abDlg').hidden")
         play=lambda mv:J(f"cancel();for(const u of {mv})applyMove(uciMove(u));saveCur();render()")
         await J("duo=false;rivOn=false;store.set('duo',false);store.set('rivOn',false);coach.elo=1000;coach.seed=1000;coach.n=20;saveCoach();cfgPc='w';prof=nearestProf(1000);newGame();render()")
-        # 1) menos de 5 jugadas: se anula sin preguntar ni apuntar
+        # 1) menos de 3 jugadas: se anula sin preguntar ni apuntar
         await play("['e2e4','e7e5','g1f3','b8c6']");n0=await J("games.length")
         await pg.click('#bNew');await pg.wait_for_timeout(300);assert not await dlg()
         r=await J("[games.length,moves.length]");print('anulada:',r);assert r==[n0,0]
+        # 1b) con 3 jugadas ya pregunta
+        await play("['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6']");await pg.click('#bNew');await pg.wait_for_timeout(300);assert await dlg()
+        t=await pg.locator('#abIn').inner_text();assert '3 jugadas' in t,t
+        await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);assert not await dlg() and await J("moves.length")==6
+        await J("game.aids=true;newGame();render()");assert await J("games.length")==n0 and await J("moves.length")==0
         # 2) con 5 jugadas: pregunta; «Seguir jugando» no cambia nada
         await play(MV10);await pg.click('#bNew');await pg.wait_for_timeout(300);assert await dlg()
         t=await pg.locator('#abIn').inner_text();print('pregunta:',t.replace('\n',' | ')[:260]);assert 'cuenta como derrota' in t and '1000 →' in t and '5 jugadas' in t

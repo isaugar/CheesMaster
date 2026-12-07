@@ -46,7 +46,7 @@ $('board').addEventListener('click',e=>{
   if(a.dataset.act==='reserr'&&games[0]){const g=games[0],k=a.dataset.k,E=errPlies(g,k==='grave'?['grave']:k==='menor'?['error','impre']:null);reviewErr(g,k==='p'?+a.dataset.p:E[0]);return}if(a.dataset.act==='pgn'){copyText(pgnNow());return}if(a.dataset.act==='replaypos'&&game&&game.hist){histStart(game.hist);return}if(a.dataset.act==='replaypos'&&game&&game.from){const f=game.from;playFrom(f.fen,f.side,f.label);return}if(a.dataset.act==='tourgo'){tourPlay();return}if(a.dataset.act==='tourv'){rivOn=true;store.set('rivOn',true);rivSt.tab='tour';rivSave();render();const v=$('vsRiv');if(v)v.scrollIntoView({behavior:'smooth',block:'start'});return}if(a.dataset.act==='rivre'&&game&&game.riv){rivSt.sel=game.riv;rivSave();newGame();return}if(a.dataset.act==='new')newGame(gameExam&&over&&over.indexOf('Has ganado')<0?gameExam:0);if(a.dataset.act==='nopromo'){promo=null;sel=-1;render()}return}
   const pb=e.target.closest('[data-pr]');
   if(pb&&promo){const m=promo.find(x=>x.pr.toLowerCase()===pb.dataset.pr);if(m)userMove(m);return}
-  const b=e.target.closest('[data-sq]');if(!b||!canMove())return;
+  const b=e.target.closest('[data-sq]');if(b&&ppSqClick(+b.dataset.sq))return;if(!b||!canMove())return;
   const sq=+b.dataset.sq,L=legal();
   if(sel>=0){const c=movesTo(L,sel,sq);if(c.length){if(c.length>1){promo=c;render()}else userMove(c[0]);return}}
   sel=(B[sq]&&cOf(B[sq])===T&&sel!==sq)?sq:-1;render()});

@@ -43,6 +43,26 @@ async def main():
         await pg.click('#panel [data-a=ppnext]');await pg.wait_for_timeout(150);await mv('e1','c1');assert (await st())[2]=='done'
         await pg.click('#panel [data-a=ppnext]');await pg.wait_for_timeout(150);await mv('e5','d6');r=await st();print('al paso:',r,await J("B[27]"));assert r[2]=='done' and not await J("B[27]")
         assert await J("!!ppP.especial")
+        # 5b) leer jugadas: las casillas por su nombre; jugar lo escrito (si no, te dice qué has jugado); las negras responden solas
+        await J("ppStart(8,0)");await pg.wait_for_timeout(200);assert 'Toca la casilla e4' in await pg.locator('#panel').inner_text()
+        await pg.click(sq('e2'));await pg.wait_for_timeout(100);t=await pg.locator('#panel').inner_text();assert 'Esa es la e2' in t and await J("act.sqs.length")==6 and await J("sel")==-1
+        for n in ['e4','a1','h8','d5','c6','g2']:await pg.click(sq(n));await pg.wait_for_timeout(80)
+        assert (await st())[2]=='done'
+        await J("ppStart(8,1)");await pg.wait_for_timeout(200);t=await pg.locator('#panel').inner_text();assert 'Juega e4' in t and 'un peón va a e4' in t
+        await mv('d2','d4');t=await pg.locator('#panel').inner_text();print('equivocada:',t[t.find('Esa'):t.find('Esa')+60]);assert 'Esa sería d4' in t and await J("moves.length")==0
+        await mv('e2','e4');await pg.wait_for_timeout(800);r=await J("[act.k,T,moves.map(m=>m.san).join(' ')]");print('tras e4:',r);assert r==[2,'w','e4 e5']
+        assert 'Juega Cf3' in await pg.locator('#panel').inner_text() and 'un caballo va a f3' in await pg.locator('#panel').inner_text()
+        for a,z in [('g1','f3'),('f1','b5'),('b5','c6')]:
+            await mv(a,z);await pg.wait_for_timeout(800)
+        r=await st();print('piezas y comer:',r,await J("act.k"));assert r[2]=='done'
+        await J("ppStart(8,3)");await pg.wait_for_timeout(200)
+        for a,z in [('e2','e4'),('d1','h5'),('f1','c4'),('h5','f7')]:
+            await mv(a,z);await pg.wait_for_timeout(800)
+        r=await st();t=await pg.locator('#panel').inner_text();print('mate:',r);assert r[2]=='done' and 'Dxf7#' in t
+        await J("ppStart(8,2)");await pg.wait_for_timeout(200)
+        for a,z in [('e2','e4'),('g1','f3'),('f1','c4'),('e1','g1')]:
+            await mv(a,z);await pg.wait_for_timeout(800)
+        assert (await st())[2]=='done' and await J("!!ppP.leer")
         # 6) la Ruta lo marca; con todo hecho, una línea pequeña
         await J("for(const l of PP)ppP[l.id]=1;act=null;tab='ruta';render()");await pg.wait_for_timeout(200)
         assert await pg.locator('#rmap .ppcard').count()==0 and 'Primeros pasos ✓' in await pg.locator('#rmap').inner_text()

@@ -4,7 +4,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.7
 
-- **Primeros pasos**: 8 lecciones con el tablero para quien nunca ha jugado (cada pieza, comer, coronar, enroque y captura al paso). En la Ruta y, si en la bienvenida eliges «Nunca he jugado», te las ofrece antes de la primera partida.
+- **Primeros pasos**: 9 lecciones con el tablero para quien nunca ha jugado (cada pieza, comer, coronar, enroque, captura al paso y **leer jugadas**: el nombre de las casillas y la notación, jugando lo escrito). En la Ruta y, si en la bienvenida eliges «Nunca he jugado», te las ofrece antes de la primera partida.
 - **Rendirse y ofrecer tablas** en las partidas contra la máquina o un rival.
 - **Flechas y círculos** para pensar en tus partidas y revisiones («✎ Dibujar» o clic derecho).
 - **La jugada del rival se desliza** desde su casilla, para que se vea qué ha movido.

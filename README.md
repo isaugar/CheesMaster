@@ -12,7 +12,7 @@
 ## Qué tiene
 
 - **Bienvenida**: la primera vez, una sola pregunta (¿cuánto sabes de ajedrez?) fija tu Elo inicial y pone a la máquina a tu nivel, y explica cómo se mueven las piezas. Si la saltas, la máquina empieza en 800.
-- **Primeros pasos** (en la Ruta, y en la bienvenida si eliges «Nunca he jugado»): 8 lecciones cortas con el tablero para quien no sabe jugar: cómo se mueve cada pieza (recoger estrellas), cómo se come, coronar, el enroque y la captura al paso.
+- **Primeros pasos** (en la Ruta, y en la bienvenida si eliges «Nunca he jugado»): 9 lecciones cortas con el tablero para quien no sabe jugar: cómo se mueve cada pieza (recoger estrellas), cómo se come, coronar, el enroque, la captura al paso y cómo se leen las jugadas (casillas por su nombre; juegas lo escrito: e4, Cf3, Axc6, O-O, Dxf7#).
 - **Partidas contra la máquina** con todas las reglas: enroque, captura al paso, coronación, jaque mate, rey ahogado, triple repetición, regla de los 50 movimientos y material insuficiente.
 - **Niveles por Elo**, de 400 a 3190:
   - Desde **1320** juega **Stockfish 19** con su limitador oficial de fuerza (`UCI_LimitStrength` / `UCI_Elo`).

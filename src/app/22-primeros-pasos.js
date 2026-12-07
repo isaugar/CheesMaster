@@ -3,6 +3,8 @@
 //  - stars: lleva la pieza por todas las estrellas (las piezas negras no se mueven: siempre te toca a ti)
 //  - cap:   come todas las piezas negras
 //  - move:  haz una jugada concreta (enroque, captura al paso, coronar)
+//  - sq:    toca la casilla que te pido (sus nombres)
+//  - san:   juega la jugada escrita (las negras responden solas)
 const PP=[
   {id:'torre',t:'La torre',d:'La torre va en línea recta: hacia arriba, hacia abajo o hacia los lados, tantas casillas como quiera. No puede saltar por encima de otras piezas.',
    S:[{fen:'8/8/8/8/8/8/8/R7 w - - 0 1',g:'stars',s:['a6','f6','f2'],q:'Recoge las estrellas con la torre.'},
@@ -27,17 +29,35 @@ const PP=[
   {id:'especial',t:'Jugadas especiales',d:'Tres jugadas que hay que conocer: el enroque (el rey se pone a salvo y la torre sale), la captura al paso y la coronación.',
    S:[{fen:'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',g:'move',k:'oo',q:'Enroque corto: mueve el rey dos casillas hacia la torre de la derecha. La torre salta al otro lado del rey.'},
       {fen:'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',g:'move',k:'ooo',q:'Enroque largo: mueve el rey dos casillas hacia la torre de la izquierda.'},
-      {fen:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',g:'move',k:'ep',q:'El peón negro acaba de avanzar dos casillas y se ha puesto al lado del tuyo. Solo en esta jugada puedes comerlo «al paso»: mueve tu peón en diagonal, detrás de él.'}]}];
+      {fen:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',g:'move',k:'ep',q:'El peón negro acaba de avanzar dos casillas y se ha puesto al lado del tuyo. Solo en esta jugada puedes comerlo «al paso»: mueve tu peón en diagonal, detrás de él.'}]},
+  {id:'leer',t:'Leer jugadas',d:'Las jugadas se escriben con la inicial de la pieza y la casilla adonde va: Cf3 es «caballo a f3». R rey, D dama, T torre, A alfil, C caballo; el peón no lleva letra.',
+   S:[{fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',g:'sq',s:['e4','a1','h8','d5','c6','g2'],q:'Cada casilla tiene nombre: la letra de su columna (a–h, abajo) y el número de su fila (1–8, a la izquierda). Toca la casilla que te pido.'},
+      {fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',g:'san',mv:['e4','e5','Cf3','Cc6','Ab5','a6','Axc6','dxc6'],q:'Juega lo que está escrito. La «x» significa que esa pieza come.'},
+      {fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',g:'san',mv:['e4','e5','Cf3','Cc6','Ac4','Ac5','O-O'],q:'O-O es el enroque corto (y O-O-O, el largo).'},
+      {fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',g:'san',mv:['e4','e5','Dh5','Cc6','Ac4','Cf6','Dxf7#'],q:'«+» quiere decir jaque y «#», jaque mate.'}]}];
+// cómo se lee una jugada escrita: «Cxf3+» → caballo come en f3, jaque
+const PPN={R:'el rey',D:'la dama',T:'una torre',A:'un alfil',C:'un caballo'};
+function ppSanHelp(s){if(/^O-O-O/.test(s))return'enroque largo';if(/^O-O/.test(s))return'enroque corto';
+  const m=s.match(/^([RDTAC])?([a-h])?([1-8])?(x)?([a-h][1-8])(=[DTAC])?([+#])?$/);if(!m)return'';
+  const who=m[1]?PPN[m[1]]:'un peón';return`${who} ${m[4]?'come en':'va a'} ${m[5]}${m[6]?', y corona':''}${m[7]==='#'?': ¡jaque mate!':m[7]==='+'?': jaque':''}`}
+const ppStrip=s=>s.replace(/[+#]/g,'');
+const ppFind=t=>{const L=legal();return L.find(m=>ppStrip(san(m,L))===ppStrip(t))};
 let ppP=store.get('pp',{});   // {torre:1,…}: lecciones terminadas
 const ppDone=()=>PP.filter(l=>ppP[l.id]).length;
 const ppSq=n=>(8-(+n[1]))*8+'abcdefgh'.indexOf(n[0]);
 function ppStart(i,s){i=Math.max(0,Math.min(PP.length-1,i|0));s=s|0;const L=PP[i],S=L.S[s];
   cancel();clk=null;over=null;hint=null;sel=-1;promo=null;tab='ruta';setHash('primeros');
   loadStart(S.fen);pc='w';moves=[];keys=[];
-  act={type:'pp',i,s,st:'run',n:0,stars:(S.s||[]).map(ppSq),msg:null};render();window.scrollTo({top:0,behavior:'smooth'})}
+  act={type:'pp',i,s,st:'run',n:0,stars:S.g==='sq'?[]:(S.s||[]).map(ppSq),sqs:S.g==='sq'?S.s.slice():null,k:0,msg:null};render();window.scrollTo({top:0,behavior:'smooth'})}
 // ¿esta jugada se puede hacer en la prueba? (en la del caballo con peones, solo se mueve el caballo)
 const ppAllow=m=>{const S=PP[act.i].S[act.s];return!S.only||m.p.toLowerCase()===S.only};
 function ppMove(m){const L=PP[act.i],S=L.S[act.s];
+  if(S.g==='san'){const want=ppFind(S.mv[act.k]);
+    if(!want||want.f!==m.f||want.t!==m.t||(want.pr||'')!==(m.pr||'')){const Lg=legal();act.msg=`Esa sería ${san(m,Lg)}. Busca ${S.mv[act.k]}: ${ppSanHelp(S.mv[act.k])}.`;sel=-1;sfx('move');render();return}
+    make(m);m.san=S.mv[act.k];moves.push(m);act.k++;act.n++;sel=-1;act.msg=null;sfx(m.c?'capture':'move');
+    if(act.k>=S.mv.length){act.st='done';ppStage();sfx('end');render();return}
+    render();const a0=act;later(()=>{if(act!==a0)return;const r=ppFind(S.mv[act.k]);if(r){make(r);r.san=S.mv[act.k];moves.push(r);act.k++;sfx(r.c?'capture':'move')}
+      if(act.k>=S.mv.length){act.st='done';ppStage();sfx('end')}render()},550);return}
   if(!ppAllow(m)){act.msg='En esta prueba solo se mueve el caballo.';sel=-1;render();return}
   if(S.g==='move'){const ok=S.k==='promo'?!!m.pr:S.k==='ep'?m.fl===1:S.k==='oo'?m.fl===3||(m.rf!=null&&m.rf>m.f):S.k==='ooo'?m.fl===4||(m.rf!=null&&m.rf<m.f):false;   // fl 3/4: enroque corto/largo (en 960, rf: la torre)
     make(m);moves=[m];act.n++;sel=-1;
@@ -50,11 +70,20 @@ function ppMove(m){const L=PP[act.i],S=L.S[act.s];
   render()}
 // al terminar una prueba: si era la última de la lección, se apunta
 function ppStage(){const L=PP[act.i];if(act.s<L.S.length-1)return;if(!ppP[L.id]){ppP[L.id]=1;store.set('pp',ppP);const x=typeof rpgGain==='function'?rpgGain(20,'Primeros pasos: '+L.t.toLowerCase()):0;act.xp=x;
-  if(ppDone()===PP.length)toast('¡Ya sabes mover todas las piezas! Ahora, a jugar: la máquina juega a tu nivel.')}}
+  if(ppDone()===PP.length)toast('¡Primeros pasos completados! Ahora, a jugar: la máquina juega a tu nivel.')}}
+// la prueba de las casillas: tocar la que se pide (si no, te dice cuál has tocado)
+function ppSqClick(sq){if(!act||act.type!=='pp'||act.st!=='run'||!act.sqs)return false;
+  if(sqn(sq)===act.sqs[0]){act.sqs.shift();act.msg=null;sfx(act.sqs.length?'check':'end');if(!act.sqs.length){act.st='done';ppStage()}}
+  else{act.msg=`Esa es la ${sqn(sq)}. Busca la ${act.sqs[0]}: columna ${act.sqs[0][0]}, fila ${act.sqs[0][1]}.`;sfx('move')}
+  render();return true}
 function ppPanel(){const L=PP[act.i],S=L.S[act.s],N=L.S.length,last=act.s>=N-1,lastL=act.i>=PP.length-1;
   let x=`<button class="back" data-a="ruta">← Volver a la ruta</button><p class="lg">Primeros pasos · ${act.i+1} de ${PP.length}${N>1?` · prueba ${act.s+1} de ${N}`:''}</p><h2>${L.t}</h2>`;
   x+=`<p class="ln">${L.d}</p>`;
   x+=`<p class="ln"><b>${S.q}</b></p>`;
+  if(S.g==='sq'&&act.st==='run')x+=`<p class="ppask">Toca la casilla <b>${act.sqs[0]}</b></p><p class="sub">${S.s.length-act.sqs.length} de ${S.s.length}</p>`;
+  if(S.g==='san'){if(act.st==='run'&&act.k<S.mv.length&&T==='w')x+=`<p class="ppask">Juega <b>${S.mv[act.k]}</b></p><p class="sub">Es decir: ${ppSanHelp(S.mv[act.k])}.</p>`;
+    else if(act.st==='run')x+=`<p class="sub">Las negras juegan ${S.mv[act.k]||''}…</p>`;
+    if(act.k)x+=`<p class="ppline">${S.mv.slice(0,act.k).map((s,j)=>(j%2?'':`${j/2+1}. `)+s).join(' ')}</p>`}
   if(S.g==='stars'&&act.st==='run')x+=`<p class="sub">${act.stars.length===1?'Queda 1 estrella':`Quedan ${act.stars.length} estrellas`} · ${pl2(act.n,'jugada','jugadas')}</p>`;
   if(act.msg)x+=`<p class="warn">${act.msg}</p>`;
   if(act.st==='done'){x+=`<p class="okm">${last?'¡Lección terminada!':'¡Bien!'}</p>${last&&act.xp&&rpgOn?`<p class="sub">+${act.xp} XP</p>`:''}<div class="lact">`;
@@ -67,4 +96,4 @@ function ppPanel(){const L=PP[act.i],S=L.S[act.s],N=L.S.length,last=act.s>=N-1,l
 function ppCard(){const d=ppDone(),all=d===PP.length,nx=PP.findIndex(l=>!ppP[l.id]);
   if(!all&&!d&&coach.elo!=null&&coach.elo>800)return`<p class="ppmini">¿Nunca has jugado? <button class="linkb" data-a="ppgo" data-v="0">Primeros pasos: cómo se mueve cada pieza</button></p>`;
   if(all)return`<p class="ppmini">Primeros pasos ✓ · <button class="linkb" data-a="ppgo" data-v="0">repasar cómo se mueven las piezas</button></p>`;
-  return`<article class="card ppcard"><p class="lg">¿Nunca has jugado?</p><h2>Primeros pasos</h2><p class="ln">Cómo se mueve cada pieza, cómo se come y las jugadas especiales, en ${PP.length} lecciones cortas con el tablero.</p>${d?`<div class="prog"><i style="width:${Math.round(d/PP.length*100)}%"></i></div><p class="sub">${d} de ${PP.length} lecciones</p>`:''}<div class="lact">${btn('ppgo',d?`Seguir: ${PP[nx].t.toLowerCase()}`:'Empezar',1).replace('data-a="ppgo"',`data-a="ppgo" data-v="${nx}"`)}</div></article>`}
+  return`<article class="card ppcard"><p class="lg">¿Nunca has jugado?</p><h2>Primeros pasos</h2><p class="ln">Cómo se mueve cada pieza, cómo se come, las jugadas especiales y cómo se leen las jugadas, en ${PP.length} lecciones cortas con el tablero.</p>${d?`<div class="prog"><i style="width:${Math.round(d/PP.length*100)}%"></i></div><p class="sub">${d} de ${PP.length} lecciones</p>`:''}<div class="lact">${btn('ppgo',d?`Seguir: ${PP[nx].t.toLowerCase()}`:'Empezar',1).replace('data-a="ppgo"',`data-a="ppgo" data-v="${nx}"`)}</div></article>`}

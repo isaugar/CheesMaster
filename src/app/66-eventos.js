@@ -181,7 +181,7 @@ document.addEventListener('click',e=>{
   if(a==='antskip'){antSkip();return}
   if(a==='expw'||a==='expb'){startExp(a==='expb'?'b':'w');window.scrollTo({top:0,behavior:'smooth'});return}
   if(act&&act.type==='exp'){
-    if(a==='expx'){cancel();act=null;tab='coach';setHash('entrenador');loadStart();render();return}
+    if(a==='expx'){cancel();act=null;tab='coach';coachTo('partidas');setHash('entrenador');loadStart();render();return}
     if(a==='expcol'){const c=t.dataset.v==='b'?'b':'w';store.set('expCol',c);act.col=c;pc=c;act.line=[];expLoad();return}
     if(a==='expmv'){act.line=moves.map(uci).concat(t.dataset.u);expLoad();return}
     if(a==='expto'){act.line=act.line.slice(0,+t.dataset.i||0);expLoad();return}
@@ -247,7 +247,7 @@ document.addEventListener('click',e=>{
   if(a==='eloskip'){coach.skip=true;eloUI=null;saveCoach();render();return}
   if(a==='eloadj'){eloUI='set';render();return}
   if(a==='elox'){eloUI=null;render();return}
-  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';coachTo('hoy');setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='repch'){repUI='choose';render();return}
   if(a==='repok'){repUI=null;render();return}
   if(a==='replist'){repUI=repUI==='list'?null:'list';render();return}
@@ -345,6 +345,7 @@ document.addEventListener('click',e=>{
   if(a==='pgnclose'){$('pgnDlg').hidden=true;return}
   if(a==='pgn'&&act&&act.type==='review'){const g=act.g;copyText(pgnOf(g.start,g.moves,g.res,g.pc,g.opp,g.date,g.tc,g.names,g.src?[SRCN[g.src],g.url||SRCN[g.src]]:null));return}
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
+  if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
   if(a==='auto'){if(coach.elo==null)return;coach.auto=!coach.auto;saveCoach();
     if(coach.auto){if(game&&!over&&!act&&moves.length>game.base)toast('Desde la próxima partida, la máquina jugará a tu Elo.');else{prof=nearestProf(coach.elo);saveCfg()}}render();return}
   if(a==='deck'){startDeck(act&&act.type==='review'?act.g.id:0);window.scrollTo({top:0,behavior:'smooth'});return}

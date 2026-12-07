@@ -18,7 +18,7 @@ function srMark(e,ok){
 function startDeck(gid){
   let L=gid?coach.deck.filter(d=>d.g===gid):deckDue();
   if(!L.length&&!gid)L=coach.deck.slice().sort((a,b)=>(a.due?dnum(a.due):0)-(b.due?dnum(b.due):0));
-  if(!L.length)return;tab='coach';setHash('entrenador');
+  if(!L.length)return;tab='coach';coachTo('hoy');setHash('entrenador');
   startEx({kind:'repaso',list:L.slice(0,10).map(d=>({fen:d.fen,sol:[d.best],acc:[d.acc],th:d.th?[d.th]:[],due0:srDue(d),q:'En esta posición de tu partida había algo mejor. ¿Lo encuentras?',exp:`En la partida jugaste ${d.played}.`}))})}
 function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
@@ -30,13 +30,25 @@ function renderCoach(){
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
-  x+=perfCard()+wrapCard()+statsCard()+expCard()+logCard();
-  x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
-  if(!W.ng)x+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
-  else if(!W.list.length)x+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
-  else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
+  // pestañas del Entrenador: Hoy (qué hacer), Partidas, Progreso y Datos
+  let wk=`<article class="card"><h2>Tus puntos débiles</h2>`;
+  if(!W.ng)wk+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
+  else if(!W.list.length)wk+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
+  else{const mx=W.list[0][1];wk+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
-  x+=`</article>`+sopCard()+repCard()+`<article class="card"><h2>Tus partidas</h2>`+impCard();
-  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
-  x+=`</article>`+trfCard()+bkCard();M.innerHTML=x}
+  wk+=`</article>`;let gp=`<article class="card"><h2>Tus partidas</h2>`+impCard();
+  gp+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
+  gp+=`</article>`;
+  const on=k=>coachV==='todo'||coachV===k;let h=coachTabs();
+  if(on('hoy'))h+=x+wk+sopCard();
+  if(on('partidas'))h+=gp+statsCard()+expCard();
+  if(on('progreso'))h+=perfCard()+logCard()+repCard()+wrapCard();
+  if(on('datos'))h+=trfCard()+bkCard();
+  M.innerHTML=h;const cc=$('cardCoach');if(cc)cc.dataset.v=coachV}
+// Las pestañas del Entrenador. Las pruebas ven todo junto («todo»), salvo la que prueba las pestañas.
+const CV=[['hoy','Hoy'],['partidas','Partidas'],['progreso','Progreso'],['datos','Datos']],CV_K=CV.map(c=>c[0]);
+let coachV=(()=>{const v=store.get('coachV',null);return CV_K.includes(v)?v:/[?&]test\b/.test(location.search)?'todo':'hoy'})();
+function coachTabs(){return`<div class="seg" id="segCoach">${CV.map(([k,t])=>`<button data-a="cv" data-v="${k}" class="${coachV===k?'on':''}" aria-pressed="${coachV===k}">${t}</button>`).join('')}</div>`}
+function coachTo(v){if(coachV!=='todo'&&CV_K.includes(v)){coachV=v;store.set('coachV',v)}}   // «todo» (pruebas) se queda en todo
+// (un clic en una pestaña sí cambia de «todo» a esa pestaña)
 

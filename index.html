@@ -188,7 +188,8 @@ body.noscroll{overflow:hidden}
 .elod{display:block;font-size:14px;margin:2px 0 6px}.elod .down,#eloNote .down,.elochl .down{color:#d0453a}.elod .up,#eloNote .up,.elochl .up{color:var(--acc2)}
 .tech{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg)}.tech summary{cursor:pointer;font-weight:700;min-height:28px;color:var(--acc2)}.tech ol{margin:8px 0 2px;padding-left:22px;display:grid;gap:6px;font-size:15px;line-height:1.4}
 .stars{color:#d99a00;letter-spacing:1px;white-space:nowrap}.stars.off{color:var(--mut);opacity:.45}.topic .stars{margin-left:auto;flex:none;font-size:15px}[data-fin] .tt{flex:1 1 auto}.okm .stars{font-size:22px}
-#segRuta{margin-bottom:0}
+#segRuta{margin-bottom:0}#segCoach{margin-bottom:0}
+@media(max-width:899px){#cardCoach:not([data-v=hoy]):not([data-v=todo]){display:none}}
 .gmrec{margin-left:auto;flex:none;font:700 15px Inter,sans-serif;color:var(--acc2)}[data-gm] .tt{flex:1 1 auto}.gmp{color:var(--acc2)}
 .impbox{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px}.impbox input{width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}.impbox textarea{box-sizing:border-box;width:100%;min-height:120px;margin:4px 0 10px;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.impbox .note{margin:10px 0 0}.okt{color:var(--acc2);font-weight:600}
 .lo-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.lo-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--bg);filter:grayscale(1);opacity:.72}.lo-it.on .lo-ic{filter:none;opacity:1;background:color-mix(in srgb,var(--acc2) 14%,var(--bg))}.lo-tx{display:grid;gap:2px;flex:1;min-width:0}.lo-tx small{font-size:13px;color:var(--mut)}.lo-tx .lo-ok{color:var(--acc2);font-weight:600}.lo-bar{display:block;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:4px 0 0}.lo-bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
@@ -211,7 +212,7 @@ body.noscroll{overflow:hidden}
 /* zonas de toque de al menos 44 px */
 .linkb{padding:12px 4px;margin:-12px -4px}summary{min-height:44px;display:list-item;padding:10px 0;box-sizing:border-box}.tech summary{min-height:44px}.nav .btn{min-width:44px}
 /* Entrenador en pantallas anchas: las tarjetas en dos columnas */
-@media(min-width:1000px){body.coachw .wrap>.play{grid-column:1/-1}body.coachw #coach{display:block;columns:2 420px;column-gap:20px}body.coachw #coach>.card{break-inside:avoid;margin:0 0 20px}}
+@media(min-width:1000px){body.coachw .wrap>.play{grid-column:1/-1}body.coachw #coach{display:block;columns:2 420px;column-gap:20px}body.coachw #coach>.card{break-inside:avoid;margin:0 0 20px}body.coachw #segCoach{column-span:all;-webkit-column-span:all;margin:0 0 20px;max-width:620px}}
 /* Piezas comidas, junto al tablero */
 .caps{display:flex;align-items:center;gap:8px;height:22px;font-size:13px;color:var(--mut);min-width:0;overflow:hidden}
 #capOp{margin:-6px 0 -8px}#capMe{margin-top:-8px}
@@ -898,6 +899,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.61f2d21e82.js" defer></script>
+<script src="app.8cf9cd71a8.js" defer></script>
 </body>
 </html>

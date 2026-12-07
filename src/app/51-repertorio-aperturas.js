@@ -34,7 +34,7 @@ function repMark(x,ok){
     else{s.box=b+1;s.due=dstr(dnum(today())+SRI[b]);msg=`Volverá ${enDias(SRI[b])}.`}}
   repProg[k]=s;saveRep();return msg}
 function startRepTrain(list){
-  if(!list.length)return;cancel();clk=null;tab='coach';setHash('entrenador');
+  if(!list.length)return;cancel();clk=null;tab='coach';coachTo('progreso');setHash('entrenador');
   act={type:'rep',list:list.map(x=>Object.assign({},x,{learn:!lineSt(x.r,x.i)})),i:0};repLoad(0)}
 function repLoad(i){const x=act.list[i];Object.assign(act,{i,x,mv:x.L.m.split(' '),k:0,bad:0,st:'opp',msg:'',res:''});loadStart();pc=x.r.side;hint=null;render();repStep()}
 function repStep(){

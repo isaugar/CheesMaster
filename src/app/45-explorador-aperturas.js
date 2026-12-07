@@ -14,7 +14,7 @@ function expIndex(col){const k=col+':'+games.length+':'+(games[0]?games[0].id:0)
       if(i===g.u.length)break;const u=g.u[i],m=uciMove(u);if(!m)break;const e=E.get(k)||{};const x=e[u]||(e[u]={w:0,d:0,l:0});x[g.r]++;E.set(k,e);make(m)}}});
   expIdx={N,E,n:G.length,here:G.filter(g=>g.src==='here').length,imp:G.filter(g=>g.src==='imp').length,add:G.filter(g=>g.src==='add').length};expIdxK=k;return expIdx}
 const expSc=s=>{const n=s.w+s.d+s.l;return n?Math.round(100*(s.w+s.d/2)/n):0},expN=s=>s.w+s.d+s.l;
-function startExp(col){cancel();clk=null;tab='coach';setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
+function startExp(col){cancel();clk=null;tab='coach';coachTo('partidas');setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
 function expLoad(){loadStart();for(const u of act.line){const m=uciMove(u);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}act.line=moves.map(uci);sel=-1;hint=null;act.sf=null;render()}
 function expMove(m){act.line=moves.map(uci).concat(uci(m));expLoad()}
 function expAsk(){// lo que propone Stockfish en esta posición (a petición: no gasta batería si no lo pides)

@@ -117,4 +117,4 @@ function plan(){
   const e=coach.elo!=null?coach.elo:PROF[prof].elo,i=nearestProf(e);
   out.push({t:`Juega contra ${PROF[i].elo} Elo`,d:coach.elo!=null?'Una partida a tu nivel, sin deshacer ni pistas, para afinar tu Elo.':'Una partida sin deshacer ni pistas para estimar tu Elo.',a:'playlv',i});
   return out.slice(0,5)}
-function openReview(g){cancel();clk=null;tab='coach';setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}
+function openReview(g){cancel();clk=null;tab='coach';coachTo('partidas');setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}

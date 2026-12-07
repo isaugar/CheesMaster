@@ -11,6 +11,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
   - En Desafíos, los temas van junto al tablero de desafíos, antes del desafío del día y de «Más entrenamientos»; el grupo «Visión del tablero» se llama «Visión» (ya no se llama igual que uno de sus entrenamientos).
   - La píldora de arriba dice «misiones» en vez de «hoy»; el resumen al acabar dice «Ver detalle».
   - En el ordenador, el tablero y «Mejor jugada» caben en la pantalla de un portátil sin desplazarse.
+  - El Entrenador, en pestañas: **Hoy**, **Partidas**, **Progreso** y **Datos**. Antes eran 14 apartados seguidos (unas 9 pantallas de móvil); ahora la más larga es la de tus partidas. Recuerda la última pestaña y los atajos llevan a la que toca.
   - Textos: «te han tocado las negras» ya no va pegado a «Reloj»; la copia de seguridad no repite dos veces que todo se guarda en este dispositivo.
 - **Color al azar por defecto**: «Al azar» va primero y es lo predeterminado; luego, Blancas y Negras. Si tenías «Blancas» porque era lo que venía puesto, pasa a «Al azar»; si eliges Blancas o Negras, se respeta.
 - **Según tu Elo bloquea el nivel**: con la opción activada, el deslizador del nivel queda gris y no se mueve; para elegir tú el nivel, desactívala.

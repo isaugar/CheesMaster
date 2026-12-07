@@ -91,7 +91,7 @@ const saveProg=()=>store.set('prog',prog),savePst=()=>store.set('puz',pst),saveL
 let prof=6,sf=null,sfState='loading',sfCur=null,sfQueue=null,sfLimit=-1,sfWait=null,lt=0,cfgPc=/[?&]test\b/.test(location.search)?'w':'r';// color: al azar si no eliges (las pruebas, blancas)
 const OLD=[600,900,1100,1320,1500,1700,1900,2100,2300,2500,2800,3190];
 const near=e=>PROF.reduce((b,x,i)=>Math.abs(x.elo-e)<Math.abs(PROF[b].elo-e)?i:b,0);
-try{const e=store.get('profElo',null);if(e!=null)prof=near(+e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=near(OLD[+p])}}catch(e){prof=6}
+try{const e=store.get('profElo',null);if(e!=null)prof=near(+e);else{const p=localStorage.getItem('ajedrez-perfil');if(p!==null&&OLD[+p])prof=near(OLD[+p]);else if(!/[?&]test\b/.test(location.search)&&!localStorage.getItem('cm-games')&&!localStorage.getItem('cm-coach'))prof=near(800)}}catch(e){prof=6}
 let pc='w',moves=[],keys=[],sel=-1,hint=null,busy=false,over=null,evalW=0,promo=null,reqId=0,pending=null,worker=null;
 try{const s=JSON.parse(localStorage.getItem('ajedrez-cfg')||'{}');if(s.pc==='w'||s.pc==='b'||s.pc==='r'){cfgPc=s.pc;
   // antes de la v2, «blancas» era lo predeterminado: pasa a «al azar» (si de verdad eliges blancas, se guarda con v2 y se respeta)
@@ -473,8 +473,24 @@ function recordGame(){
 const ELO0=[[400,'Nunca he jugado'],[800,'Sé mover las piezas'],[1000,'Juego de vez en cuando'],[1200,'Juego a menudo (online)'],[1500,'Juego en un club']];
 let eloUI=null;
 const eloK=()=>coach.n<15?40:20;
-function eloSet(v){v=Math.max(100,Math.min(2800,Math.round(v)));coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;saveCoach();
-  toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.`);render()}
+function eloSet(v){v=Math.max(100,Math.min(2800,Math.round(v)));const first=coach.elo==null&&!coach.n;coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;
+  // la primera vez, la máquina pasa a jugar a tu nivel («Según tu Elo»): elegir «Nunca he jugado» y seguir contra 1500 no tendría sentido
+  let now=false;if(first){coach.auto=true;if(!game||over||act||moves.length-(game.base||0)<2){prof=nearestProf(v);saveCfg();now=true}}
+  saveCoach();toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.${first?` La máquina juega a tu nivel${now?'':' desde la próxima partida'}.`:''}`);render()}
+// Bienvenida: la primera vez, una sola pregunta que ajusta tu Elo y el nivel de la máquina, y cómo se mueven las piezas
+const helloNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('hello',0)&&coach.elo==null&&!coach.n&&!coach.skip&&!games.length;
+function helloShow(){
+  let el=$('helloDlg');if(!el){el=document.createElement('div');el.id='helloDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="helloIn" role="dialog" aria-modal="true" aria-labelledby="helloT"></div>';document.body.appendChild(el)}
+  $('helloIn').innerHTML=`<h2 id="helloT">¡Hola! ¿Cuánto sabes de ajedrez?</h2><p class="sub" style="margin:4px 0 12px">Así la máquina juega a tu nivel desde la primera partida. Después tu Elo sube o baja solo con cada partida.</p>
+    <div class="topics elo0">${ELO0.map(([v,t])=>`<button class="topic" data-hello="${v}"><span class="tick">${v}</span><span class="tt">${t}</span></button>`).join('')}</div>
+    <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
+    <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;
+  el.hidden=false;document.body.classList.add('noscroll');el.querySelector('[data-hello]').focus()}
+function helloClose(v){store.set('hello',1);const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(+v)eloSet(+v);else render()}
+document.addEventListener('click',e=>{const el=$('helloDlg');if(!el||el.hidden)return;const b=e.target.closest('#helloDlg [data-hello]');if(b){helloClose(b.dataset.hello);return}if(e.target===el)helloClose(0)});
+document.addEventListener('keydown',e=>{const el=$('helloDlg');if(!el||el.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helloClose(0);return}
+  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-hello]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 function eloPreview(opp){
   if(coach.elo==null)return null;if(coach.seed==null&&coach.n<5)return{prov:5-coach.n};
   const E=1/(1+Math.pow(10,(opp-coach.elo)/400)),K=eloK();return{w:Math.round(K*(1-E)),d:Math.round(K*(.5-E)),l:Math.round(K*E)}}
@@ -909,15 +925,17 @@ function engineMove(){
     if(lv.sf&&P.err&&Math.random()<P.err)r=errPick(r);
     const go=()=>{busy=false;if(!r){render();return}if(!r.h&&!r.tw){evalW=T==='w'?r.s:-r.s;evSkip=true}const m=findMove(r);if(m){antJudge(m);applyMove(m)}render();livePreStart()};
     const wait=clk?0:Math.max(0,350-(Date.now()-t0));wait?later(go,wait):go()})}
+// pedir ayuda (mejor jugada o deshacer) saca la partida del Elo: se dice la primera vez, para que no pase sin enterarte
+function aidOn(){if(!game||game.aids)return;if(!game.duo&&!game.var&&!game.from&&!game.odds&&!game.casa&&!game.tour&&!gameExam)toast('Has usado una ayuda: esta partida ya no cuenta para tu Elo.');game.aids=true}
 function askHint(){
-  if(busy||over||T!==pc||act)return;busy=true;sel=-1;if(game)game.aids=true;render();
+  if(busy||over||T!==pc||act)return;busy=true;sel=-1;aidOn();render();
   think(sfState==='ready'&&VR<2?{sf:true,elo:0,ms:1500}:{d:40,ms:2200,noise:0},r=>{busy=false;if(r){const m=findMove(r);if(m){hint={m,san:san(m,legal()),s:r.s,d:r.d,sf:r.sf};evalW=T==='w'?r.s:-r.s}}render()})}
 function undo(){undo0();if(!act&&game&&!over)evalBg()}
 function undo0(){
   if(clk)return;
   if(isDuo()){cancel();const m=moves.pop();if(!m){render();return}keys.pop();unmake(m);pc=T;over=null;hint=null;sel=-1;promo=null;render();return}
   cancel();antWait=false;antMsg=null;if(game)game.antG=undefined;if(!moves.length){render();return}
-  if(game)game.aids=true;
+  aidOn();
   do{const m=moves.pop();keys.pop();unmake(m)}while(moves.length&&T!==pc);
   over=null;hint=null;sel=-1;promo=null;liveMsg=null;livePre=null;qRecalc();if(game&&game.q)game.q.last=0;render();if(T!==pc)engineMove();else livePreStart()}
 
@@ -1492,7 +1510,7 @@ function plan(){
   const e=coach.elo!=null?coach.elo:PROF[prof].elo,i=nearestProf(e);
   out.push({t:`Juega contra ${PROF[i].elo} Elo`,d:coach.elo!=null?'Una partida a tu nivel, sin deshacer ni pistas, para afinar tu Elo.':'Una partida sin deshacer ni pistas para estimar tu Elo.',a:'playlv',i});
   return out.slice(0,5)}
-function openReview(g){cancel();clk=null;tab='coach';setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}
+function openReview(g){cancel();clk=null;tab='coach';coachTo('partidas');setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}
 // ---------- por qué tu jugada es mala ----------
 const isM=s=>Math.abs(s)>MATE-1000,mateN=s=>Math.ceil((MATE-Math.abs(s))/2);
 const PNAME={q:['la dama','las dos damas'],r:['una torre','las dos torres'],b:['un alfil','los dos alfiles'],n:['un caballo','los dos caballos'],p:['un peón','dos peones','tres peones','cuatro peones','cinco peones']};
@@ -1622,7 +1640,7 @@ function srMark(e,ok){
 function startDeck(gid){
   let L=gid?coach.deck.filter(d=>d.g===gid):deckDue();
   if(!L.length&&!gid)L=coach.deck.slice().sort((a,b)=>(a.due?dnum(a.due):0)-(b.due?dnum(b.due):0));
-  if(!L.length)return;tab='coach';setHash('entrenador');
+  if(!L.length)return;tab='coach';coachTo('hoy');setHash('entrenador');
   startEx({kind:'repaso',list:L.slice(0,10).map(d=>({fen:d.fen,sol:[d.best],acc:[d.acc],th:d.th?[d.th]:[],due0:srDue(d),q:'En esta posición de tu partida había algo mejor. ¿Lo encuentras?',exp:`En la partida jugaste ${d.played}.`}))})}
 function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
@@ -1634,15 +1652,27 @@ function renderCoach(){
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
-  x+=perfCard()+wrapCard()+statsCard()+expCard()+logCard();
-  x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
-  if(!W.ng)x+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
-  else if(!W.list.length)x+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
-  else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
+  // pestañas del Entrenador: Hoy (qué hacer), Partidas, Progreso y Datos
+  let wk=`<article class="card"><h2>Tus puntos débiles</h2>`;
+  if(!W.ng)wk+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
+  else if(!W.list.length)wk+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
+  else{const mx=W.list[0][1];wk+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
-  x+=`</article>`+sopCard()+repCard()+`<article class="card"><h2>Tus partidas</h2>`+impCard();
-  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
-  x+=`</article>`+trfCard()+bkCard();M.innerHTML=x}
+  wk+=`</article>`;let gp=`<article class="card"><h2>Tus partidas</h2>`+impCard();
+  gp+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
+  gp+=`</article>`;
+  const on=k=>coachV==='todo'||coachV===k;let h=coachTabs();
+  if(on('hoy'))h+=x+wk+sopCard();
+  if(on('partidas'))h+=gp+statsCard()+expCard();
+  if(on('progreso'))h+=perfCard()+logCard()+repCard()+wrapCard();
+  if(on('datos'))h+=trfCard()+bkCard();
+  M.innerHTML=h;const cc=$('cardCoach');if(cc)cc.dataset.v=coachV}
+// Las pestañas del Entrenador. Las pruebas ven todo junto («todo»), salvo la que prueba las pestañas.
+const CV=[['hoy','Hoy'],['partidas','Partidas'],['progreso','Progreso'],['datos','Datos']],CV_K=CV.map(c=>c[0]);
+let coachV=(()=>{const v=store.get('coachV',null);return CV_K.includes(v)?v:/[?&]test\b/.test(location.search)?'todo':'hoy'})();
+function coachTabs(){return`<div class="seg" id="segCoach">${CV.map(([k,t])=>`<button data-a="cv" data-v="${k}" class="${coachV===k?'on':''}" aria-pressed="${coachV===k}">${t}</button>`).join('')}</div>`}
+function coachTo(v){if(coachV!=='todo'&&CV_K.includes(v)){coachV=v;store.set('coachV',v)}}   // «todo» (pruebas) se queda en todo
+// (un clic en una pestaña sí cambia de «todo» a esa pestaña)
 
 // ---------- visualización: desafíos a ciegas ----------
 const VIS_LV=[{n:1,h:1,t:'1 jugada a ciegas',d:'Ves la posición antes de la última jugada del rival: imagínala y encuentra la mejor respuesta.'},
@@ -2528,7 +2558,7 @@ function expIndex(col){const k=col+':'+games.length+':'+(games[0]?games[0].id:0)
       if(i===g.u.length)break;const u=g.u[i],m=uciMove(u);if(!m)break;const e=E.get(k)||{};const x=e[u]||(e[u]={w:0,d:0,l:0});x[g.r]++;E.set(k,e);make(m)}}});
   expIdx={N,E,n:G.length,here:G.filter(g=>g.src==='here').length,imp:G.filter(g=>g.src==='imp').length,add:G.filter(g=>g.src==='add').length};expIdxK=k;return expIdx}
 const expSc=s=>{const n=s.w+s.d+s.l;return n?Math.round(100*(s.w+s.d/2)/n):0},expN=s=>s.w+s.d+s.l;
-function startExp(col){cancel();clk=null;tab='coach';setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
+function startExp(col){cancel();clk=null;tab='coach';coachTo('partidas');setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
 function expLoad(){loadStart();for(const u of act.line){const m=uciMove(u);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}act.line=moves.map(uci);sel=-1;hint=null;act.sf=null;render()}
 function expMove(m){act.line=moves.map(uci).concat(uci(m));expLoad()}
 function expAsk(){// lo que propone Stockfish en esta posición (a petición: no gasta batería si no lo pides)
@@ -2858,7 +2888,7 @@ function bkCard(){
   else if(bk.mode==='restore')x+=`<div class="bkr"><div class="lact"><button class="btn" data-a="bkpick">Elegir archivo</button></div><textarea id="bkIn" rows="3" spellcheck="false" placeholder="…o pega aquí el código o el enlace">${escH(bk.text)}</textarea><div class="lact"><button class="btn pri" data-a="bkgo"${bk.busy?' disabled':''}>Restaurar</button><button class="btn" data-a="bkx">Cancelar</button></div>${bk.err?`<p class="warn">${escH(bk.err)}</p>`:''}</div>`;
   else if(bk.mode==='wipe')x+=`<div class="tipbox wipe"><p class="ln"><b>¿Borrar todo tu progreso en este navegador?</b></p><p class="ln">Se borrarán tu Elo estimado, tus partidas y análisis, tus errores, la racha y los objetivos, la Ruta, los desafíos, tu repertorio y los ajustes. No se puede deshacer.</p><p class="ln">Si quieres conservar una copia, descárgala antes con el botón de arriba.</p><div class="lact"><button class="btn danger" data-a="wipeyes">Sí, borrar todo</button><button class="btn" data-a="bkx">Cancelar</button></div></div>`;
   else x+=`<button class="chip" data-a="bkrest">Restaurar una copia</button>`;
-  if(bk.mode!=='wipe')x+=`<p class="note" style="margin-top:14px">Tu progreso se guarda solo en este dispositivo, dentro del navegador: no se envía a ningún sitio. <button class="linkb" data-a="wipe">Borrar todo mi progreso</button></p>`;
+  if(bk.mode!=='wipe')x+=`<p class="note" style="margin-top:14px">Nada de esto se envía a ningún sitio. <button class="linkb" data-a="wipe">Borrar todo mi progreso</button></p>`;
   return x+`</article>`}
 async function bkLoad(t){bk.busy=true;bk.err='';render();try{bk.pend=await bkParse(t);bk.mode='confirm'}catch(e){bk.err=typeof e==='string'?e:'No se ha podido leer la copia.';bk.mode='restore'}bk.busy=false;render()}
 
@@ -2898,7 +2928,7 @@ function repMark(x,ok){
     else{s.box=b+1;s.due=dstr(dnum(today())+SRI[b]);msg=`Volverá ${enDias(SRI[b])}.`}}
   repProg[k]=s;saveRep();return msg}
 function startRepTrain(list){
-  if(!list.length)return;cancel();clk=null;tab='coach';setHash('entrenador');
+  if(!list.length)return;cancel();clk=null;tab='coach';coachTo('progreso');setHash('entrenador');
   act={type:'rep',list:list.map(x=>Object.assign({},x,{learn:!lineSt(x.r,x.i)})),i:0};repLoad(0)}
 function repLoad(i){const x=act.list[i];Object.assign(act,{i,x,mv:x.L.m.split(' '),k:0,bad:0,st:'opp',msg:'',res:''});loadStart();pc=x.r.side;hint=null;render();repStep()}
 function repStep(){
@@ -3053,7 +3083,7 @@ function hoyShow(v){if(v===hoyOpen)return;hoyOpen=v;if(v)hoyFocus=document.activ
   if(v){const x=document.querySelector('#hoyIn .xbtn');if(x)x.focus()}else if(hoyFocus&&hoyFocus.focus)hoyFocus.focus()}
 function hoyPill(){
   const e=$('hoyPill');if(!e)return;hoyGet();const st=hoy.goals.map(goalSt),ok=st.filter(x=>x.ok).length,f=hoyFrac(),R=rachaNow(),C=2*Math.PI*15;
-  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}</svg><b class="pn">${hoy.done?'✓':ok+'/'+st.length}</b> <span>${R.cur?'racha '+R.cur:'hoy'}</span><span class="vh">: misiones de hoy, ${ok} de ${st.length} cumplidas${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}</span>`;e.removeAttribute('aria-label')}
+  e.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${f>0?'':'<!--'}<circle cx="18" cy="18" r="15" class="rf${hoy.done?' ok':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>${f>0?'':'-->'}</svg><b class="pn">${hoy.done?'✓':ok+'/'+st.length}</b> <span>${R.cur?'racha '+R.cur:'misiones'}</span><span class="vh">: misiones de hoy, ${ok} de ${st.length} cumplidas${R.cur?'. Racha de '+pl2(R.cur,'día','días'):''}</span>`;e.removeAttribute('aria-label')}
 function hoyLine(){
   if(!act||act.type!=='ej')return'';const k=act.kind==='reto'?'puz':['repaso','tema','examen'].includes(act.kind)?'learn':null;if(!k||!hoy)return'';
   const g=hoy.goals.find(g=>g.k===k);if(!g)return'';if(k==='puz'&&act.puz&&!matchTh(act.puz,g.th))return'';const s=goalSt(g);
@@ -3567,7 +3597,7 @@ const metaBehind=()=>{const S=metaSt();return!!S&&!S.done&&!S.late&&S.r!=null&&!
 function resumTz(){const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
   if(!g.an||!g.an.done)return `<button class="restz" data-act="resgo">Analizando cómo has jugado… <span aria-hidden="true">↓</span></button>`;
   const me=g.an.cls.filter(c=>c&&c.side===g.pc),G=me.filter(c=>c.c==='grave').length,M=me.filter(c=>c.c==='error'||c.c==='impre').length;
-  return `<button class="restz" data-act="resgo">Precisión ${Math.round(g.an.acc[0]||0)}\u00a0% · ${G} ${G===1?'error grave':'errores graves'} · ${M} ${M===1?'fallo menor':'fallos menores'} <span aria-hidden="true">↓</span><span class="vh">: ver el resumen</span></button>`}
+  return `<button class="restz" data-act="resgo">Precisión ${Math.round(g.an.acc[0]||0)}\u00a0% · ${G} ${G===1?'error grave':'errores graves'} · ${M} ${M===1?'fallo menor':'fallos menores'} · <u>Ver detalle</u> <span aria-hidden="true">↓</span></button>`}
 function resumH(){
   const g=autoAna;if(!g||!over||act||games[0]!==g)return'';
   if(!g.an||!g.an.done){const n=g.an?g.an.ev.length:0,N=g.moves.length+1;
@@ -3776,7 +3806,7 @@ function retoGroups(){
       it('gri','Grimorio de tácticas','Una carta por táctica, que sube de nivel',`${griN} de ${GRI.length} cartas`),
       it('trpl','Trampas de apertura','Tiéndelas y aprende a no caer',`${TRP.filter(t=>(trpP[t.id]||{}).p&&(trpP[t.id]||{}).n).length} de ${TRP.length}`),
       it('estl','Estudios clásicos','Finales con una idea sorprendente',`${Object.keys(estP).filter(k=>EST.some(s=>s.id===k)).length} de ${EST.length}`)]],
-    ['Visión del tablero','Ver lo que pasa antes de calcular',[
+    ['Visión','Ver lo que pasa antes de calcular',[
       it('amz','Caza de amenazas','Tras su jugada, ¿qué amenaza el rival?',amzRec.n?`récord ${amzRec.best} de 10`:''),
       it('vb','Visión del tablero','Jaques, capturas y piezas en peligro',vbB?`récord ${vbB} %`:''),
       it('vis','A ciegas','Imagina las jugadas sin verlas en el tablero',''),
@@ -3793,13 +3823,13 @@ function renderSide(){
     const pr=pst.n<10;
     let x=`<h2>Tu Elo de problemas</h2><div class="elo"><b>${pst.r}</b><span>${pr?'provisional':'tras '+pst.n+' desafíos'}</span></div>
       <div class="stats"><div><b>${pst.st}</b><span>racha</span></div><div><b>${pst.best}</b><span>mejor racha</span></div><div><b>${pst.ok}/${pst.n}</b><span>resueltos</span></div></div>
-      <button class="btn${pst.day===today()?'':' pri'} wide" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
-      ${retoGroups()}
-      <p class="lab" style="margin-top:18px">Desafíos por tema</p><div class="chips">`;
+      <p class="lab" style="margin-top:4px">Desafíos del tablero: elige un tema</p><div class="chips">`;
     for(const[k,t]of FILT){const n=PUZ.filter(p=>matchTh(p,k)).length;if(!n)continue;x+=`<button class="chip${retoTh===k?' on':''}" data-th="${k}">${t} <small>${n}</small></button>`}
     x+='</div>';
     const PH=(pst.hist||[]).filter(h=>h&&typeof h.d==='number').slice(0,12);
     if(PH.length)x+=`<p class="lab" style="margin-top:16px">Últimos desafíos</p><div class="hist">${PH.map(h=>`<span class="${h.w?'y':'n'}" title="${h.r}">${h.d>=0?'+':''}${h.d}</span>`).join('')}</div>`;
+    x+=`<button class="btn${pst.day===today()?'':' pri'} wide" style="margin-top:16px" data-a="daily">${pst.day===today()?'Desafío del día: hecho ✓':'Desafío del día'}</button>
+      <p class="lab" style="margin-top:20px">Más entrenamientos</p>${retoGroups()}`;
     $('cardReto').innerHTML=trpUI&&!act?trpList():estUI&&!act?estList():x}
   if(tab==='ruta'&&(rutaV==='fin'||act&&act.type==='fin'))$('cardRuta').innerHTML=finSide();
   else if(tab==='ruta'&&(rutaV==='estr'&&!act||act&&act.type==='estr'))$('cardRuta').innerHTML=estrSide();
@@ -4112,7 +4142,7 @@ document.addEventListener('click',e=>{
   if(a==='antskip'){antSkip();return}
   if(a==='expw'||a==='expb'){startExp(a==='expb'?'b':'w');window.scrollTo({top:0,behavior:'smooth'});return}
   if(act&&act.type==='exp'){
-    if(a==='expx'){cancel();act=null;tab='coach';setHash('entrenador');loadStart();render();return}
+    if(a==='expx'){cancel();act=null;tab='coach';coachTo('partidas');setHash('entrenador');loadStart();render();return}
     if(a==='expcol'){const c=t.dataset.v==='b'?'b':'w';store.set('expCol',c);act.col=c;pc=c;act.line=[];expLoad();return}
     if(a==='expmv'){act.line=moves.map(uci).concat(t.dataset.u);expLoad();return}
     if(a==='expto'){act.line=act.line.slice(0,+t.dataset.i||0);expLoad();return}
@@ -4178,7 +4208,7 @@ document.addEventListener('click',e=>{
   if(a==='eloskip'){coach.skip=true;eloUI=null;saveCoach();render();return}
   if(a==='eloadj'){eloUI='set';render();return}
   if(a==='elox'){eloUI=null;render();return}
-  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';coachTo('hoy');setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='repch'){repUI='choose';render();return}
   if(a==='repok'){repUI=null;render();return}
   if(a==='replist'){repUI=repUI==='list'?null:'list';render();return}
@@ -4276,6 +4306,7 @@ document.addEventListener('click',e=>{
   if(a==='pgnclose'){$('pgnDlg').hidden=true;return}
   if(a==='pgn'&&act&&act.type==='review'){const g=act.g;copyText(pgnOf(g.start,g.moves,g.res,g.pc,g.opp,g.date,g.tc,g.names,g.src?[SRCN[g.src],g.url||SRCN[g.src]]:null));return}
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
+  if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
   if(a==='auto'){if(coach.elo==null)return;coach.auto=!coach.auto;saveCoach();
     if(coach.auto){if(game&&!over&&!act&&moves.length>game.base)toast('Desde la próxima partida, la máquina jugará a tu Elo.');else{prof=nearestProf(coach.elo);saveCfg()}}render();return}
   if(a==='deck'){startDeck(act&&act.type==='review'?act.g.id:0);window.scrollTo({top:0,behavior:'smooth'});return}
@@ -4346,6 +4377,7 @@ else goPlay();
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
 {const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
+if(helloNeed()&&tab==='play'&&!act)helloShow();
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);
 }

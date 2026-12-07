@@ -2,6 +2,12 @@
 
 La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**. Aquí está lo más importante de cada una; el detalle, en el historial de cambios del repositorio.
 
+## 2026.12.7
+
+- **Final de partida más claro**: la ventana del final cabe entera (resultado, Elo, experiencia y una línea con tu precisión que te lleva al resumen) y «Cómo has jugado» va completo en su propia tarjeta bajo el tablero, sin cajitas que haya que deslizar. Mientras se ve el final, desaparecen los botones de jugar que ya no sirven.
+- Los avisos que llegan solos (logros, misiones, metas) salen de uno en uno, sin pisarse.
+- **Preparar una partida, más sencillo**: a la vista quedan rival, nivel, color y reloj. Variantes, modos, sonido, posición FEN, tablero de análisis y simultáneas pasan a «Más opciones», que recuerda si la dejaste abierta y enseña en el título lo que tengas activado.
+
 ## 2026.12.6
 
 - **Cómo has jugado**: al acabar una partida que cuenta para el Elo, la app la analiza sola y enseña tu precisión, tus errores, tu momento clave con la jugada mejor y qué te conviene practicar.

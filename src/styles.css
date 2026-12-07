@@ -555,3 +555,15 @@ body.wrapon{overflow:hidden}
 .bknag{margin:0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid #c7891c}
 .bknag p{margin:0 0 8px;font-size:15px;line-height:1.45}.bknag .lact{margin:0}
 .bknag .lact{max-width:440px}
+.endcard{margin-top:12px}.endcard .resum{margin:0;padding:0;border:0;background:none}.endcard .resum .lab{font-size:17px;font-weight:700;color:var(--ink);margin:0 0 10px}
+.endcard:focus{outline:none}.endcard:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.restz{display:block;width:100%;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.restz:hover{border-color:var(--acc)}
+.actions.endoff{display:none}
+details.more{margin:14px 0 0;border-top:1px solid var(--line);padding-top:4px}
+details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:10px 0;font-weight:700;font-size:16px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 6px 0 2px}
+details.more[open]>summary::before{transform:rotate(45deg)}
+details.more>summary #moreSum{font-weight:500;color:var(--mut);font-size:14px}
+details.more[open]>summary{margin-bottom:6px}

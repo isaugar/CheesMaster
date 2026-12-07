@@ -87,8 +87,8 @@ function logCheck(force){
   for(const L of LOGROS)if(!logP[L[0]]&&logCur(L)>=L[5]){logP[L[0]]=today();nw.push(L)}
   if(!nw.length&&!first)return;store.set('logros',logP);
   // la primera vez se apuntan en silencio los que ya tenías
-  if(first){if(nw.length)toast(`Ya tienes ${nw.length} ${nw.length===1?'logro':'logros'}: míralos en el Entrenador.`);return}
-  toast(`${LOG_CAT[nw[0][1]]} Logro: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
+  if(first){if(nw.length)toastQ(`Ya tienes ${nw.length} ${nw.length===1?'logro':'logros'}: míralos en el Entrenador.`);return}
+  toastQ(`${LOG_CAT[nw[0][1]]} Logro: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
 function logItem(L){
   const d=logP&&logP[L[0]],c=Math.min(logCur(L),L[5]),pc=Math.round(100*c/L[5]),num=L[5]>1&&L[1]!=='Elo'&&!/^ze/.test(L[0]);
   return `<div class="lo-it${d?' on':''}"><span class="lo-ic" aria-hidden="true">${LOG_CAT[L[1]]}</span><span class="lo-tx"><b>${L[2]}</b><small>${L[3]}</small>`+

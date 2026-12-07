@@ -52,7 +52,7 @@ function errTheme(g,P,i){
   const npm=withSaved(()=>{setPos(P[i].fen);let n=0;for(const p of B)if(p&&!'pk'.includes(p.toLowerCase()))n+=V1[p.toLowerCase()];return n});
   return npm<=14?'finales':'estrategia'}
 let autoAna=null,autoFx=!/[?&]test\b/.test(location.search);
-function anaR(g){if(act){render();return}const e=document.querySelector('#board .resum .xpb');if(!e||!g.an)return;const n=g.an.ev.length;e.setAttribute('aria-valuenow',n);e.firstElementChild.style.width=(100*n/(g.moves.length+1)).toFixed(0)+'%'}
+function anaR(g){if(act){render();return}const e=document.querySelector('#endCard .resum .xpb');if(!e||!g.an)return;const n=g.an.ev.length;e.setAttribute('aria-valuenow',n);e.firstElementChild.style.width=(100*n/(g.moves.length+1)).toFixed(0)+'%'}
 const anaOn=g=>(act&&act.type==='review'&&act.g===g)||(autoAna===g&&!act&&!!over);
 function analyze(g){
   if(!g.an)g.an={ev:[],done:false};if(g.an.done)return;
@@ -60,8 +60,8 @@ function analyze(g){
   const run=()=>{
     if(!anaOn(g))return;
     const i=g.an.ev.length;if(i>=P.length){if(act){finishAnalysis(g,P);return}
-      const ae=document.activeElement,k=ae&&ae.closest&&ae.closest('#board .endb')?ae.dataset.act||ae.dataset.a:null;
-      finishAnalysis(g,P);if(k){const b=document.querySelector(`#board [data-act="${k}"],#board [data-a="${k}"]`);if(b)b.focus({preventScroll:true})}
+      const ae=document.activeElement,k=ae&&ae.closest&&ae.closest('#board .endb,#endCard')?ae.dataset.act||ae.dataset.a:null;
+      finishAnalysis(g,P);if(k){const b=document.querySelector(`#board [data-act="${k}"],#board [data-a="${k}"],#endCard [data-a="${k}"]`);if(b)b.focus({preventScroll:true})}
       if(g.an.done)srSay(`Resumen de la partida listo: ${Math.round(g.an.acc[0]||0)} por ciento de precisión.`);return}
     if(sfState==='loading'){sfBoot();sfWait=run;return}
     const st=P[i],term=withSaved(()=>{setPos(st.fen);return legal().length?null:{s:inCheck(T)?-MATE:0}});

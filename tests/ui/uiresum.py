@@ -13,11 +13,13 @@ async def main():
         # 1) partida con ayudas: no cuenta para el Elo, no hay resumen
         await J("game.aids=1;"+fin);await pg.wait_for_timeout(2600)
         r=await J("[games[0].rated,autoAna,!!games[0].an]");print('con ayudas:',r);assert r==[False,None,False]
-        assert 'Cómo has jugado' not in await pg.locator('.endb').inner_text()
+        assert await pg.locator('#endCard').is_hidden()
         # 2) partida valorada; si empiezas otra, el análisis se para
         await J("newGame();render()");await pg.wait_for_timeout(300);await J(fin)
         await pg.wait_for_timeout(2600);n1=await J("games[0].an?games[0].an.ev.length:-1");print('progreso:',n1)
-        t=await pg.locator('.endb').inner_text();assert 'Analizando tu partida' in t
+        t=await pg.locator('#endCard').inner_text();assert 'Analizando tu partida' in t
+        assert 'Analizando cómo has jugado' in await pg.locator('.endb').inner_text()
+        assert await J("$('actPlay').classList.contains('endoff')")   # sin «Mejor jugada / Deshacer / Nueva partida» bajo la ventana del final
         g1=await J("games[0].id");await J("newGame();render()");await pg.wait_for_timeout(300);n2=await J(f"games.find(x=>x.id==={g1!r}).an.ev.length");await pg.wait_for_timeout(1500);n3=await J(f"games.find(x=>x.id==={g1!r}).an.ev.length")
         print('parado:',n2,n3);assert n2==n3 and not await J(f"games.find(x=>x.id==={g1!r}).an.done")
         # 3) partida valorada completa: resumen, sin XP automática de análisis
@@ -26,7 +28,9 @@ async def main():
         for _ in range(80):
             if await J("!!(games[0].an&&games[0].an.done)"):break
             await pg.wait_for_timeout(400)
-        await pg.wait_for_timeout(300);t=await pg.locator('.endb').inner_text();print('resumen:',t.replace('\n',' | ')[:420])
+        await pg.wait_for_timeout(300);t=await pg.locator('#endCard').inner_text();print('resumen:',t.replace('\n',' | ')[:420])
+        tz=await pg.locator('.endb [data-act="resgo"]').inner_text();print('aviso en la ventana:',tz);assert 'Precisión' in tz
+        t=t+'\n'+await pg.locator('.endb').inner_text()
         assert 'precisión' in t and 'Ver mis fallos' in t and 'Momento clave' in t and 'A practicar' in t
         foc=await J("document.activeElement.dataset.act");print('foco:',foc);assert foc=='analyze'
         sr=await J("$('sr').textContent");print('sr:',sr);assert 'precisión' in sr
@@ -36,9 +40,9 @@ async def main():
         E=await J("errPlies(games[0])");print('fallos:',E);assert len(E)>=1
         lab=await pg.locator('.endb [data-act="analyze"]').inner_text();assert lab=='Ver mis fallos',lab
         G=await J("errPlies(games[0],['grave'])");M=await J("errPlies(games[0],['error','impre'])");print('graves/menores:',G,M)
-        assert await pg.locator('.endb [data-act="reserr"][data-k="grave"]').count()==(1 if G else 0)
-        assert await pg.locator('.endb [data-act="reserr"][data-k="menor"]').count()==(1 if M else 0)
-        assert await pg.locator('.endb [data-act="reserr"][data-k="p"]').count()==1
+        assert await pg.locator('#endCard [data-a="reserr"][data-k="grave"]').count()==(1 if G else 0)
+        assert await pg.locator('#endCard [data-a="reserr"][data-k="menor"]').count()==(1 if M else 0)
+        assert await pg.locator('#endCard [data-a="reserr"][data-k="p"]').count()==1
         await pg.locator('.endb [data-act="analyze"]').click();await pg.wait_for_timeout(400)
         r=await J("[act.type,act.sel,act.em,act.arrows.map(a=>a.c)]");print('primer fallo:',r);assert r[0]=='review' and r[1]==E[0] and r[2] and r[3]==['#d0453a','#2f6fed']
         t=await pg.inner_text('#panel') if await pg.locator('#panel').count() else await pg.inner_text('body')
@@ -54,10 +58,10 @@ async def main():
             await J(f"reviewErr(games[0],{G[0]})");await pg.wait_for_timeout(300);r=await J("[act.sel,act.em]");assert r==[G[0],True]
         # volver a la pantalla del final (sin repetir el análisis)
         await J(f"act=null;cancel();tab='play';loadStart();for(const u of {MV})applyMove(uciMove(u));over='Has abandonado. Gana la máquina.';autoAna=games[0];render()");await pg.wait_for_timeout(400)
-        await pg.locator('.endb [data-act="reserr"][data-k="p"]').click();await pg.wait_for_timeout(300);r=await J("[act.type,act.em]");print('momento clave:',r);assert r==['review',True]
+        await pg.locator('#endCard [data-a="reserr"][data-k="p"]').click();await pg.wait_for_timeout(300);r=await J("[act.type,act.em]");print('momento clave:',r);assert r==['review',True]
         await J(f"act=null;cancel();tab='play';loadStart();for(const u of {MV})applyMove(uciMove(u));over='Has abandonado. Gana la máquina.';autoAna=games[0];render()");await pg.wait_for_timeout(400)
         # 4) «A practicar» abre desafíos del tema
-        await pg.locator('.endb [data-act="resreto"]').click();await pg.wait_for_timeout(500)
+        await pg.locator('#endCard [data-a="resreto"]').click();await pg.wait_for_timeout(500)
         r=await J("[tab,act&&act.kind,retoTh,autoAna]");print('practicar:',r);assert r[0]=='reto' and r[1]=='reto' and r[3] is None
         # 5) abrir el análisis completo da la XP una vez
         await J("openReview(games[0])");await pg.wait_for_timeout(500)

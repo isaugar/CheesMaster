@@ -6,6 +6,9 @@ function pgnOf(start,ucis,res,pcol,opp,date,tc,names,ev,vn){const VV=vn&&VARS[vn
   const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Cheesmaster '+opp;const WN=names?names[0]:pcol==='w'?me:cm,BN=names?names[1]:pcol==='w'?cm:me;
   const H=[['Event',ev?ev[0]:'Partida en Cheesmaster'],['Site',ev?ev[1]:'Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',WN],['Black',BN],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(VV&&VV.pgn?[['Variant',VV.pgn]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
   return H.map(([k,v])=>`[${k} "${String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"]`).join('\n')+'\n\n'+body+R}
+// avisos que llegan solos (logros, misiones, metas…): en cola, de uno en uno, para que no se pisen
+function toastQ(t){const q=toastQ.q||(toastQ.q=[]);if(!t||q.includes(t))return;q.push(t);if(!toastQ.on)toastQn()}
+function toastQn(){const q=toastQ.q||[];if(!q.length){toastQ.on=false;return}toastQ.on=true;toast(q.shift());setTimeout(toastQn,2700)}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function copyText(t,msg,title){
   const fall=()=>{$('pgnTitle').textContent=title||'Tu partida en PGN';$('pgnBox').value=t;$('pgnDlg').hidden=false;$('pgnBox').select()};

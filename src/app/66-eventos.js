@@ -37,7 +37,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDr
 $('board').addEventListener('click',e=>{
   if(Date.now()<noClickUntil||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a){if(a.dataset.act==='resgo'){const c=$('endCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth',block:'start'});c.focus({preventScroll:true})}return}
+    if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
     if(a.dataset.act==='endmin'){endV.min=true;render();const b=document.querySelector('[data-a="endmax"]');if(b)b.focus();return}
   if(a.dataset.act==='casa'){casaShow(true);return}if(a.dataset.act==='sop'){sopGo(a.dataset.v);return}if(a.dataset.act==='jefe'){jefeGo(+a.dataset.v);return}if(a.dataset.act==='rpgmap'){rpgShow(false);cancel();clk=null;act=null;tab='ruta';rutaV='niv';store.set('rutaV',rutaV);setHash('ruta');render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a.dataset.act==='analyze'&&games[0]){const g=games[0],E=autoAna===g?errPlies(g):[];if(E.length)reviewErr(g,E[0]);else openReview(g);return}
@@ -255,6 +256,8 @@ document.addEventListener('click',e=>{
   if(a==='repnext'&&act&&act.type==='rep'){repLoad(act.i+1);return}
   if(a==='rephint'&&act&&act.type==='rep'&&act.st==='ask'){act.bad++;const em=uciMove(act.mv[act.k]);hint=em?{m:em}:null;act.msg=`Se juega <b>${em?san(em,legal()):''}</b>: la de la flecha.`;render();return}
   if(a==='bkfile'||a==='bknow'){bkShare();return}
+  if(a==='resreto'){retoTh=t.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='reserr'&&games[0]){const g=games[0],k=t.dataset.k,E=errPlies(g,k==='grave'?['grave']:k==='menor'?['error','impre']:null);reviewErr(g,k==='p'?+t.dataset.p:E[0]);return}
   if(a==='bklater'){store.set('bkSnooze',dnum(today())+3);toast('Te lo recuerdo dentro de unos días.');render();return}
   if(a==='vb'||a==='vbint'){vbIntro();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='amz'){amzIntro();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -409,6 +412,7 @@ else if(H==='#resumen'){loadStart();tab='coach';render();wrapOpen()}
 else goPlay();
 // Stockfish (más de 1 MB) se descarga cuando la página ya se ve y el navegador está libre, o antes si algo lo necesita
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
+{const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);

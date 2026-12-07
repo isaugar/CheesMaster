@@ -59,7 +59,7 @@ function rpgGain(n,t,grind,k){
   n=Math.round(n);const L0=rpgLv().lv;rpg.xp+=n;const L1=rpgLv().lv;
   const h=rpg.log[0];if(h&&h.t===t&&h.d===d){h.n+=n;h.k=(h.k||1)+(k||1)}else{rpg.log.unshift({d,t,n,k:k||1});rpg.log=rpg.log.slice(0,24)}
   if(L1>L0){const q=rpg.q.find(x=>x.k==='lv');if(q)q.to=L1;else rpg.q.push({k:'lv',from:L0,to:L1})}
-  if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toast('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
+  if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toastQ('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
   rpgSave();rpgFx(n);return n}
 const rpgEv=(k,d)=>{if(rpg){rpg.ev[k]=(rpg.ev[k]||0)+(d||1);rpgSave()}};
 // «+12 XP» que sube desde tu nivel (o desde la esquina si la cabecera no se ve)
@@ -119,7 +119,7 @@ function rpgWeek(){
   if(!rpg.wk||rpg.wk.n!==n){const i=n%WKM.length;let M=WKM[i];for(let j=1;j<WKM.length&&!wkOk(M);j++)M=WKM[(i+j)%WKM.length];
     rpg.wk={n,id:M.id,base:Object.assign({},rpg.ev),done:''};rpgSave()}
   const M=WKM.find(m=>m.id===rpg.wk.id)||WKM[0],v=Math.max(0,Math.min(M.n,(rpg.ev[M.id]||0)-(rpg.wk.base[M.id]||0)));
-  if(v>=M.n&&!rpg.wk.done){rpg.wk.done=today();rpgSave();const x=rpgGain(RPG_WK,'Misión de la semana');if(rpgOn)toast(`¡Misión de la semana cumplida! +${x} XP`)}
+  if(v>=M.n&&!rpg.wk.done){rpg.wk.done=today();rpgSave();const x=rpgGain(RPG_WK,'Misión de la semana');if(rpgOn)toastQ(`¡Misión de la semana cumplida! +${x} XP`)}
   return{M,v,done:!!rpg.wk.done,left:7-((dnum(today())+3)%7)}}
 function rpgWeekRow(){
   const W=rpgOn&&rpgWeek();if(!W)return'';const{M,v,done,left}=W;

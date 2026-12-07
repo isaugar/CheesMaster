@@ -50,7 +50,7 @@ function hoyCheck(){
     if(g.k==='game'&&s.played>=g.n&&!s.ana&&!hoy.ann.g1){hoy.ann.g1=1;msg=g.n>1?'Partidas hechas. Ahora analiza una para tu objetivo de hoy.':'Partida hecha. Ahora analízala para cumplir tu objetivo de hoy.'}
     if(s.ok&&!hoy.ann[g.k]){hoy.ann[g.k]=1;const x=rpgMis(g.k);msg='Misión de hoy cumplida: '+GNAME[g.k]+' ✓'+(x&&rpgOn?` · +${x} XP`:'')}}
   if(!hoy.done&&hoy.goals.every(g=>goalSt(g).ok)){hoy.done=true;rachaDone();const x=rpgMis('all');msg=`¡Misiones de hoy cumplidas!${x&&rpgOn?` +${x} XP más.`:''} Racha: ${racha.cur} ${racha.cur===1?'día':'días'}.`}
-  if(msg){saveHoy();toast(msg)}}
+  if(msg){saveHoy();toastQ(msg)}}
 function goalText(g){
   const s=goalSt(g);
   if(g.k==='puz')return{t:`Haz ${g.n} desafíos${g.th!=='all'?' de '+thName(g.th):''}`,d:(g.weak?`Tu punto débil ahora mismo (${g.weak.toLowerCase()}).`:`Cerca de tu Elo de problemas (${pst.r}).`)+' Cuenta hacerlos con calma, no acertarlos todos.',s};

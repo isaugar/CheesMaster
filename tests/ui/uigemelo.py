@@ -45,7 +45,7 @@ async def main():
         for _ in range(120):
             if await J("!!(games[0].an&&games[0].an.done)"):break
             await pg.wait_for_timeout(400)
-        await pg.wait_for_timeout(400);t=await pg.locator('.endb').inner_text();print('final:',[l for l in t.split('\n') if 'clon' in l.lower()])
+        await pg.wait_for_timeout(400);t=await pg.locator('.endb').inner_text()+'\n'+await pg.locator('#endCard').inner_text();print('final:',[l for l in t.split('\n') if 'clon' in l.lower()])
         assert 'Tu clon:' in t and 'Gana Tu clon' not in t
         await pg.locator('.frame').screenshot(path='/tmp/gem_end.png')
         print('errores JS:',errs);assert not errs

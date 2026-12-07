@@ -12,7 +12,12 @@ async def main():
         await pg.click('#segQ [data-q="0"]');await pg.wait_for_timeout(300)
         await pg.evaluate("document.getElementById('board').scrollIntoView({block:'center'})");await pg.wait_for_timeout(300)
         async def center(sq):
-            bb=await (await pg.query_selector(f'[data-sq="{sq}"]')).bounding_box();return bb['x']+bb['width']/2,bb['y']+bb['height']/2
+            bb=None
+            for _ in range(20):  # el tablero se redibuja a menudo: si la casilla se acaba de sustituir, se vuelve a medir
+                bb=await pg.locator(f'[data-sq="{sq}"]').bounding_box()
+                if bb:break
+                await pg.wait_for_timeout(50)
+            return bb['x']+bb['width']/2,bb['y']+bb['height']/2
         async def tdrag(a,c):
             x1,y1=await center(a);x2,y2=await center(c)
             await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x1,'y':y1}]})

@@ -36,9 +36,11 @@ function renderBoard(){
     let co='';if(act&&act.type==='coord'){}else if((di>>3)===7)co+=`<span class="co f" aria-hidden="true">${'abcdefgh'[c]}</span>`;if((di&7)===0&&!(act&&act.type==='coord'))co+=`<span class="co r" aria-hidden="true">${8-r}</span>`;cg+=`<i class="${(r+c)&1?'d':''}${fh?' fog':''}">${co}</i>`;
     h+=`<button class="${cl}" data-sq="${sq}" tabindex="${sq===bTab?0:-1}" aria-label="${sqn(sq)}${p?' '+NAME[p.toLowerCase()]+(/[qr]/i.test(p)?(p<'a'?' blanca':' negra'):(p<'a'?' blanco':' negro')):''}">${p?glyph(p):''}${bq&&bq.sq===sq?`<span class="mk sym-${bq.c}" aria-label="${bq.c||'buena'}">${SYM[bq.c]}</span>`:''}</button>`}
   h+=`<div class="cog" aria-hidden="true">${cg}</div>`;
+  udSync();const US=udOk()?uDr.sh:[];
   const AR=act&&act.type==='cmb'?cmbArrows():act&&act.type==='val'?valArrows():act&&act.type==='estr'?estrArrows():act&&act.type==='vb'?vbArrows():act&&act.type==='amz'?amzArrows():hint&&!hint.only?[{m:hint.m,c:'#2f6fed'}]:act&&act.type==='review'?act.arrows:act&&act.type==='fin'&&act.st==='warn'&&act.pend?[{m:act.pend,c:'#d0453a'}]:act&&act.type==='gm'&&act.fb&&act.fb.gm?[{m:act.fb.gm,c:'#8a8f98'}]:act&&act.type==='ana'?(anaEng&&act.lines&&act.lines[0]&&!over?[uciMove(act.lines[0].u)].filter(Boolean).map(m=>({m,c:'#2f6fed'})):[]).concat(((anaNode(act.path)||{}).sh||[]).filter(x=>x.f!==x.t).map(x=>({m:{f:x.f,t:x.t},c:x.c}))):act&&act.type==='vis'&&act.shown?[uciMove(act.ans)].filter(Boolean).map(m=>({m,c:act.pick===act.ans?'#2f9e44':'#2f6fed'})):[];
-  const CI=act&&act.type==='ana'?((anaNode(act.path)||{}).sh||[]).filter(x=>x.f===x.t):[];
-  if(AR.length||CI.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const c of CI){const[cx,cy]=xy(c.f);h+=`<circle cx="${cx}" cy="${cy}" r=".43" fill="none" stroke="${c.c}" stroke-opacity=".9" stroke-width=".08"/>`}for(const a of AR){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
+  const AR2=AR.concat(US.filter(x=>x.f!==x.t).map(x=>({m:{f:x.f,t:x.t},c:x.c})));
+  const CI=(act&&act.type==='ana'?((anaNode(act.path)||{}).sh||[]).filter(x=>x.f===x.t):[]).concat(US.filter(x=>x.f===x.t));
+  if(AR2.length||CI.length){h+='<svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">';for(const c of CI){const[cx,cy]=xy(c.f);h+=`<circle cx="${cx}" cy="${cy}" r=".43" fill="none" stroke="${c.c}" stroke-opacity=".9" stroke-width=".08"/>`}for(const a of AR2){const[x1,y1]=xy(a.m.f),[x2,y2]=xy(a.m.t),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
     const ex=x2-ux*.18,ey=y2-uy*.18,bx=ex-ux*.42,by=ey-uy*.42,px=-uy*.27,py=ux*.27;
     h+=`<line x1="${x1+ux*.15}" y1="${y1+uy*.15}" x2="${bx}" y2="${by}" stroke="${a.c}" stroke-opacity=".88" stroke-width=".2" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${a.c}" fill-opacity=".88"/>`}h+='</svg>'}
   if(act&&act.type==='coord'&&act.st==='run'&&act.mode==='find')h+=`<div class="coordov" aria-live="polite">${sqn(act.target)}</div>`;
@@ -52,7 +54,18 @@ function renderBoard(){
   const rivEndH=RE?`<div class="rend">${rivAv(RE,'')}<p><b>${RE.n}:</b> «${game.rivEnd.t}»</p></div>${TE||JE?'':REN?(REN.odds?`<p class="rnew">Siguiente reto: <b>${REN.tag.toLowerCase()}</b>.</p>`:`<p class="rnew">¡Has desbloqueado a <b>${REN.n}</b>!</p>`):game.rivEnd.last?'<p class="rnew">¡Has ganado la liga de rivales!</p>':game.rivEnd.lastT?`<p class="rnew">${game.rivEnd.lastT}</p>`:''}`:'';
   const ES=over&&!act?endShow():'';
   if(ES==='full')h+=`<div class="endb${RE?' riv':''}"><button class="endtog" data-act="endmin">Ver el tablero</button><strong>${rivOver(over)}</strong>${xpL}${resumTz()}${rivEndH}${jefeEndH}${over&&!act&&game&&game.casaEnd&&casa?`<p class="rnew">Apuntado en el torneo: ${casa.P[game.casa.w]} ${game.casaEnd.res.replace('½','½–½')} ${casa.P[game.casa.b]}.</p>`:''}${over&&!act&&game&&game.sopEnd?`<p class="rnew">${game.sopEnd.won?(game.sopEnd.first?'¡Partida recuperada! Esta vez sí la has ganado.':'¡La vuelves a ganar!'):game.sopEnd.res==='w'?'Has ganado, pero con ayudas: para recuperarla, gana sin deshacer ni pistas.':'Se te ha vuelto a escapar. Prueba otra vez.'}</p>`:''}${tourEndH}${histEndH}<div class="lact">${over&&!act&&game&&game.casa&&casa?'<button class="btn pri" data-act="casa">Volver al torneo</button>':''}${over&&!act&&game&&game.sopEnd&&!game.sopEnd.won?`<button class="btn pri" data-act="sop" data-v="${game.sop}">Otra vez</button>`:''}${game&&game.saved&&games[0]&&games[0].id===game.id?'<button class="btn" data-act="analyze">'+(autoAna&&autoAna===games[0]&&autoAna.an&&autoAna.an.done?(errPlies(autoAna).length?'Ver mis fallos':'Ver el análisis'):'Analizar')+'</button>':''}<button class="btn" data-act="pgn">PGN</button>${JE?(JE.won?'<button class="btn pri" data-act="rpgmap">Ver el mapa</button>':`<button class="btn" data-act="rpgmap">Ver el mapa</button><button class="btn pri" data-act="jefe" data-v="${JE.n}">Revancha</button>`):TE?(TE.done?'<button class="btn pri" data-act="tourv">Clasificación final</button>':`<button class="btn" data-act="tourv">Clasificación</button><button class="btn pri" data-act="tourgo">Ronda ${tour?tour.round:''}</button>`):game&&game.from?'<button class="btn pri" data-act="replaypos">Repetir posición</button>':REN?`<button class="btn" data-act="rivre">Revancha</button><button class="btn pri" data-act="new">${REN.odds?REN.tag:'Contra '+REN.n}</button>`:RE?'<button class="btn pri" data-act="rivre">Revancha</button>':'<button class="btn pri" data-act="new">Jugar otra</button>'}</div></div>`;
-  $('board').innerHTML=h;if(bHad){const f=$('board').querySelector(`[data-sq="${bTab}"]`);if(f)f.focus({preventScroll:true})}}
+  $('board').innerHTML=h;if(bHad){const f=$('board').querySelector(`[data-sq="${bTab}"]`);if(f)f.focus({preventScroll:true})}boardSlide(last)}
+// La jugada del rival (la máquina, un rival o el de un ejercicio) se desliza desde su casilla, para que se vea qué ha movido;
+// también al avanzar jugada a jugada en una revisión. Las tuyas no (ya las has hecho tú). Sin animación si se pide menos movimiento.
+function boardSlide(last){
+  const n=moves.length,k=last?n+':'+last.f+'-'+last.t:'',pk=boardSlide.k,pn=boardSlide.n;boardSlide.k=k;boardSlide.n=n;
+  if(!last||k===pk||n!==pn+1||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rev=!!(act&&act.type==='review');if(!rev&&(isDuo()||cOf(B[last.t]||'')===pc))return;
+  const bd=$('board'),a=bd.querySelector(`[data-sq="${last.f}"]`),b=bd.querySelector(`[data-sq="${last.t}"]`),p=b&&b.querySelector('.pc');if(!a||!p||!p.animate)return;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();if(!rb.width)return;
+  b.style.zIndex='5';b.style.overflow='visible';boardSlide.on=(boardSlide.on||0)+1;
+  const an=p.animate([{transform:`translate(${ra.left-rb.left}px,${ra.top-rb.top}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  an.onfinish=an.oncancel=()=>{b.style.zIndex='';b.style.overflow=''}}
 const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-a="${a}">${t}</button>`;
 function dots(){return `<div class="dots">${act.list.map((_,j)=>`<span class="${act.res[j]===true?'y':act.res[j]===false?'n':act.res[j]?'y':''}${j===act.i?' cur':''}"></span>`).join('')}</div>`}
 function renderPanel(){
@@ -218,7 +231,10 @@ function render(){trpGuide();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
-  {const ok=play&&rsOk()&&moves.length>(game.base||0);$('actPlay2').hidden=!ok;if(ok)$('actPlay2').querySelector('[data-a=draw]').disabled=busy||T!==pc}
+  {const P=$('actPlay2'),rs=play&&rsOk()&&moves.length>(game.base||0),ud=play&&!!game;P.hidden=!(rs||ud);
+    P.querySelector('[data-a=resign]').hidden=!rs;const dr=P.querySelector('[data-a=draw]');dr.hidden=!rs;dr.disabled=busy||T!==pc;
+    const u=P.querySelector('[data-a=udraw]');u.classList.toggle('on',uDr.on);u.setAttribute('aria-pressed',uDr.on);u.textContent=uDr.on?'✎ Dibujar: sí':'✎ Dibujar';
+    const uc=P.querySelector('[data-a=udclr]');uc.hidden=!uDr.sh.length}
   wakeSync();
   let st;const chk=inCheck(T);
   if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');

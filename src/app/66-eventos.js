@@ -5,6 +5,7 @@ const clearGhosts=()=>document.querySelectorAll('.ghost').forEach(g=>g.remove())
 // a la casilla donde empezó) y limpiando cualquier figura flotante que pudiera quedar suelta
 $('board').addEventListener('pointerdown',e=>{
   if(act&&act.type==='ana'&&(act.draw||e.button===2)&&e.isPrimary!==false){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();anaDraw={from:+b.dataset.sq,id:e.pointerId}}return}
+  if(udOk()&&(uDr.on||e.button===2)&&e.isPrimary!==false){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();anaDraw={from:+b.dataset.sq,id:e.pointerId,u:1,c:e.shiftKey?'#d0453a':e.altKey?'#2f6fed':'#2f9e44'}}return}
   if(e.button>0||e.isPrimary===false)return;
   if(act&&act.type==='coord'){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();coordTap(+b.dataset.sq)}return}
   if(act&&act.type==='vb'&&act.mode==='peligro'){const b=e.target.closest('[data-sq]');if(b){e.preventDefault();vbTap(+b.dataset.sq)}return}
@@ -22,9 +23,9 @@ document.addEventListener('pointermove',e=>{
     for(const m of legal().filter(m=>m.f===drag.from)){const t=bd.querySelector(`[data-sq="${m.t}"]`);if(t){t.classList.add('tg');if(B[m.t]||m.fl===1)t.classList.add('cap')}}}
   drag.g.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.w*.62}px) scale(1.12)`;e.preventDefault()},{passive:false});
 document.addEventListener('pointerup',e=>{if(!anaDraw||e.pointerId!==anaDraw.id)return;const d=anaDraw;anaDraw=null;noClickUntil=Date.now()+200;
-  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#board [data-sq]');if(act&&act.type==='ana')anaShape(d.from,t?+t.dataset.sq:d.from)});
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#board [data-sq]');if(d.u){if(udOk())udShape(d.from,t?+t.dataset.sq:d.from,d.c)}else if(act&&act.type==='ana')anaShape(d.from,t?+t.dataset.sq:d.from)});
 document.addEventListener('pointercancel',()=>{anaDraw=null});
-$('board').addEventListener('contextmenu',e=>{if(act&&act.type==='ana')e.preventDefault()});
+$('board').addEventListener('contextmenu',e=>{if(act&&act.type==='ana'||udOk()&&e.target.closest&&e.target.closest('#board'))e.preventDefault()});
 const endDrag=e=>{
   if(!drag||(e&&e.pointerId!=null&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearGhosts();
   if(!d.on)return;noClickUntil=Date.now()+150;
@@ -35,7 +36,7 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 window.addEventListener('blur',()=>{if(drag)endDrag({type:'cancel'})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)endDrag({type:'cancel'})});
 $('board').addEventListener('click',e=>{
-  if(Date.now()<noClickUntil||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
+  if(Date.now()<noClickUntil||uDr.on&&udOk()||act&&act.type==='ana'&&act.draw||act&&act.type==='coord'||act&&act.type==='vb'&&act.mode==='peligro')return;
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='resgo'){const c=$('endCard');if(c&&!c.hidden){c.scrollIntoView({behavior:'smooth',block:'start'});c.focus({preventScroll:true})}return}
     if(a.dataset.act==='resreto'){retoTh=a.dataset.v;store.set('retoTh',retoTh);autoAna=null;startReto();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -347,6 +348,8 @@ document.addEventListener('click',e=>{
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
   if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
   if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
+  if(a==='udraw'){uDr.on=!uDr.on;sel=-1;render();return}
+  if(a==='udclr'){uDr.sh=[];render();return}
   if(a==='resign'){resignAsk(t);return}
   if(a==='draw'){drawOffer();return}
   if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}

@@ -40,6 +40,14 @@ function anaPgnTree(){return withSaved(()=>{setPos(act.fen||START_FEN);
 // dibujar flechas y círculos: con el lápiz encendido (o con el botón derecho del ratón)
 const ANA_COL=[['#2f9e44','verde'],['#d0453a','rojo'],['#2f6fed','azul'],['#e8a40c','amarillo']];
 let anaDraw=null;
+// ---------- flechas y círculos en tus partidas y revisiones ----------
+// En el ordenador, clic derecho (arrastra para flecha; Mayús: roja, Alt: azul); en el móvil, «✎ Dibujar» y luego tocar o arrastrar.
+// Son tuyas y de esa posición: al mover o pasar de jugada se borran.
+const uDr={on:false,sh:[],k:''};
+const udOk=()=>!!((tab==='play'&&!act&&game)||(act&&act.type==='review'));
+const udKey=()=>act&&act.type==='review'?'r'+act.g.id+':'+act.sel:'p'+(game?game.id:0)+':'+moves.length;
+function udShape(f,t,c){const i=uDr.sh.findIndex(s=>s.f===f&&s.t===t);if(i>=0)uDr.sh.splice(i,1);else uDr.sh.push({f,t,c});render()}
+function udSync(){const k=udOk()?udKey():'';if(k!==uDr.k){uDr.k=k;uDr.sh=[];if(!k)uDr.on=false}}
 function anaShape(f,t){const n=anaNode(act.path);if(!n)return;n.sh=n.sh||[];const c=ANA_COL[act.col][0],i=n.sh.findIndex(x=>x.f===f&&x.t===t);
   if(i>=0){if(n.sh[i].c===c)n.sh.splice(i,1);else n.sh[i].c=c}else n.sh.push({f,t,c});render()}
 function anaGo(i){

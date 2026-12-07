@@ -61,6 +61,32 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(!abnPend)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();abnClose('');return}
   if(e.key==='Tab'){const B=[...document.querySelectorAll('#abDlg [data-ab]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+// ---------- rendirse y ofrecer tablas (contra la máquina o un rival) ----------
+const rsOk=()=>!!(game&&!over&&!act&&tab==='play'&&!game.duo&&!game.tour);
+const rsWho=()=>{const R=typeof rivOf==='function'&&rivOf();return R?R.n:'la máquina'};
+// una ventana de confirmar sencilla (rendirse); Escape o tocar fuera = no
+let okPend=null;
+function askSure(o){okPend=o;let el=$('okDlg');if(!el){el=document.createElement('div');el.id='okDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="okIn" role="alertdialog" aria-modal="true" aria-labelledby="okT" aria-describedby="okD"></div>';document.body.appendChild(el)}
+  $('okIn').innerHTML=`<h2 id="okT">${o.t}</h2><p id="okD" class="ln">${o.d}</p><div class="lact"><button class="btn pri" data-ok="no">${o.no}</button><button class="btn" data-ok="yes">${o.yes}</button></div>`;
+  el.hidden=false;el.querySelector('[data-ok="no"]').focus()}
+function okClose(yes){const o=okPend;okPend=null;const el=$('okDlg');if(el)el.hidden=true;if(o&&yes)o.go();else if(o&&o.ret&&o.ret.isConnected)o.ret.focus()}
+document.addEventListener('click',e=>{if(!okPend)return;const b=e.target.closest('#okDlg [data-ok]');if(b){okClose(b.dataset.ok==='yes');return}if(e.target.id==='okDlg')okClose(false)});
+document.addEventListener('keydown',e=>{if(!okPend)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();okClose(false);return}
+  if(e.key==='Tab'){const B=[...document.querySelectorAll('#okDlg [data-ok]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+function resignAsk(ret){if(!rsOk())return;const n=moves.length-(game.base||0),counts=abnOk(game,n,gameExam),d=counts?abnDelta(game.opp):null;
+  askSure({t:'¿Te rindes?',d:`Pierdes la partida contra ${escH(rsWho())}${counts?(d!=null?`: tu Elo bajaría ${pl2(-d,'punto','puntos')} (${coach.elo} → ${coach.elo+d})`:'. Cuenta para tu Elo como una derrota'):''}.`,yes:'Rendirme',no:'Seguir jugando',go:resign,ret})}
+function resign(){if(!rsOk())return;cancel();busy=false;over='Te has rendido. Gana la máquina.';evalW=pc==='w'?-MATE:MATE;store.set('cur',null);recordGame();sfx('end');render()}
+// tablas: desde la jugada 10, y la máquina solo acepta si no va mejor (Stockfish mira la posición); si las rechaza, espera 5 jugadas
+const DRAW_MIN=20,DRAW_GAP=10;
+function drawOffer(){if(!rsOk()||busy||T!==pc)return;const n=moves.length-(game.base||0),W=rsWho(),Wc=W.charAt(0).toUpperCase()+W.slice(1);
+  if(n<DRAW_MIN){toast(`${Wc} no acepta tablas antes de la jugada 10.`);return}
+  if(game.drawNo!=null&&n-game.drawNo<DRAW_GAP){toast(`${Wc} acaba de rechazarlas: vuelve a ofrecerlas dentro de unas jugadas.`);return}
+  busy=true;render();toast(`${Wc} se lo está pensando…`);
+  think(sfState==='ready'&&VR<2?{sf:true,elo:0,ms:900}:{d:40,ms:1200,noise:0},r=>{busy=false;if(!game||over||act){render();return}
+    // r.s es para quien mueve (tú): la ventaja de la máquina es -r.s
+    if(r&&-r.s<=30){over='Tablas de mutuo acuerdo.';evalW=0;store.set('cur',null);recordGame();sfx('end');toast(`${Wc} acepta las tablas.`)}
+    else{game.drawNo=n;toast(r?`${Wc} rechaza las tablas: cree que va mejor.`:`${Wc} prefiere seguir jugando.`)}
+    render()})}
 function recordGame(){
   if(!game||game.saved)return;game.saved=true;if(game.ant)antFinish();if(game.duo){if(game.casa)casaFromGame();return}const repInfo=game.rep&&game.rep.st==='dev'?{ply:game.rep.ply,exp:game.rep.exp}:null;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;

@@ -13,3 +13,14 @@ function instCard(){
   if(isIOS)return`<h2>Instala Cheesmaster</h2><p class="sub">En iPhone o iPad: toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>. Funcionará como una app, también sin conexión.</p><div class="lact"><button class="btn" data-a="instno">Entendido</button></div>`;
   return''}
 
+// ---------- pantalla encendida mientras juegas ----------
+// En el móvil la pantalla se apaga sola mientras piensas una jugada larga. Mientras hay una partida en marcha o un
+// ejercicio en el tablero, se pide al navegador que no la apague (Wake Lock); al acabar, al salir o al cambiar de app, se suelta.
+let wlk=null,wlkWant=false;
+function wakeSync(){
+  const want=document.visibilityState==='visible'&&!!((tab==='play'&&!act&&game&&!over)||(act&&act.type!=='review'&&act.type!=='exp'));
+  if(want===wlkWant)return;wlkWant=want;
+  if(want){const W=navigator.wakeLock;if(!W||!W.request)return;W.request('screen').then(l=>{if(!wlkWant){l.release().catch(()=>{});return}wlk=l;l.addEventListener('release',()=>{if(wlk===l)wlk=null})}).catch(()=>{})}
+  else if(wlk){const l=wlk;wlk=null;l.release().catch(()=>{})}}
+// el navegador lo suelta al ocultar la página: al volver, se pide otra vez
+document.addEventListener('visibilitychange',()=>{wlkWant=false;wlk=null;wakeSync()});

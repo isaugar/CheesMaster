@@ -92,6 +92,9 @@ h2{font:500 18px/1.2 Archivo,Inter,sans-serif;margin:0 0 12px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
 .seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--acc2)}
+.gfilt{margin:6px 0 4px}.gfilt+.gfilt{margin-top:0}
+.acts2{display:flex;gap:8px;justify-content:center;margin-top:-4px}.acts2[hidden]{display:none}.acts2 .chip{min-height:36px}
+.seg.sub2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;line-height:1.15}.seg.sub2 small{font:500 11.5px/1.2 Inter,sans-serif;color:var(--mut)}.seg.sub2 button.on small{color:inherit;opacity:.8}
 .note{font-size:13px;color:var(--mut);margin:0}
 .moves{margin:0;padding:0 0 0 2.4em;max-height:300px;overflow-y:auto;font-variant-numeric:tabular-nums}
 .moves li{padding:3px 0;color:var(--mut)}
@@ -644,6 +647,7 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
       <button id="bUndo" class="btn">Deshacer</button>
       <button id="bNew" class="btn">Nueva partida</button>
     </div>
+    <div class="acts2" id="actPlay2" hidden><button class="chip" data-a="resign">Rendirse</button><button class="chip" data-a="draw">Ofrecer tablas</button></div>
     <div id="hint" class="hint" hidden></div>
     <div id="panel" class="lesson" hidden></div>
     </div>
@@ -660,7 +664,7 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
     <div class="card" id="cardPlay">
       <h2>Partida</h2>
       <p class="lab">Rival</p>
-      <div class="seg" id="segVs"><button data-vs="0">La máquina</button><button data-vs="2">Rivales</button><button data-vs="1">Un amigo</button></div>
+      <div class="seg sub2" id="segVs"><button data-vs="0">La máquina<small>a tu nivel</small></button><button data-vs="2">Rivales<small>con su estilo</small></button><button data-vs="1">Un amigo<small>en este móvil</small></button></div>
       <p class="note" id="vsNote" style="margin:0 0 10px" hidden>Os pasáis el móvil: cada uno mueve en su turno. No cuenta para tu Elo ni se guarda en tus partidas; al acabar puedes copiar el PGN.</p>
       <button class="chip on" id="rotBtn" data-a="rot" style="margin-bottom:14px" hidden>Girar el tablero en cada jugada: sí</button><button class="btn wide" id="casaBtn" data-a="casa" hidden>Torneo en casa</button>
       <div id="vsRiv" hidden></div>
@@ -683,7 +687,7 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
       <div class="seg" id="segVar" style="margin-bottom:6px"><button data-var="">Normal</button><button data-var="960">960</button><button data-var="koth">Colina</button><button data-var="3c">3 jaques</button><button data-var="fog">Niebla</button><button data-var="atom">Atómico</button><button data-var="anti">Pierde-gana</button><button data-var="horde">Horda</button></div>
       <p class="note" id="varNote" style="margin:0 0 14px"></p></div>
       <div id="vsMach2"><p class="lab">Modo de partida</p>
-      <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Catador</button><button data-q="2">Anticipa</button></div>
+      <div class="seg sub2" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal<small>sin ayudas</small></button><button data-q="1">Catador<small>nota a cada jugada</small></button><button data-q="2">Anticipa<small>adivina la suya</small></button></div>
       <p class="note" id="qNote" style="margin:0 0 14px"></p></div>
       <div class="chips2"><button class="chip on" id="sndBtn" data-a="snd">Sonido: sí</button><button class="chip on" id="rpgBtn" data-a="rpgon">Modo aventura: sí</button></div>
       <details class="fenbox"><summary>Empezar desde una posición (FEN)</summary><textarea id="fenIn" rows="2" spellcheck="false" placeholder="Pega aquí un FEN, por ejemplo de Lichess o Chess.com"></textarea><div class="lact"><button class="btn" data-a="fenw">Juego con blancas</button><button class="btn" data-a="fenb">Juego con negras</button></div><p class="warn" id="fenErr" hidden></p><p class="note">Las partidas desde una posición no cuentan para tu Elo.</p></details><button class="btn wide" data-a="ana" style="margin-top:10px">Tablero de análisis</button><button class="btn wide" data-a="sim" style="margin-top:8px">Simultáneas · 3 tableros a la vez</button>
@@ -899,6 +903,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.8cf9cd71a8.js" defer></script>
+<script src="app.c7a3116177.js" defer></script>
 </body>
 </html>

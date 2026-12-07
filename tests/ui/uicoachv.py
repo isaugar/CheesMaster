@@ -22,9 +22,21 @@ async def main():
             await pg.click(f'#segCoach [data-v="{v}"]');await pg.wait_for_timeout(300)
             h=await hs();print(v,h);assert await on()==v and [x for x in h if x in sum(WANT.values(),[])]==want,(v,h)
             cc=await pg.locator('#cardCoach').is_visible();assert cc==(v=='hoy'),(v,cc)
+        # 1b) tus partidas: las 10 últimas, «Ver todas» y filtros
+        await J("gAll=false;render()");await pg.click('#segCoach [data-v="partidas"]');await pg.wait_for_timeout(300)
+        cnt=lambda:pg.evaluate("document.querySelectorAll('#coach [data-a=openg]').length")
+        n=await J("games.length");r=[await cnt(),await pg.locator('#coach [data-a=gall]').inner_text()];print('lista:',n,r);assert r==[10,f'Ver todas ({n})']
+        await pg.click('#coach [data-a=gall]');await pg.wait_for_timeout(200);assert await cnt()==n
+        await pg.click('#coach [data-a=gall]');await pg.wait_for_timeout(200);assert await cnt()==10
+        for sel,js in [('[data-a=gf][data-k=r][data-v=l]',"games.filter(g=>g.res==='l')"),('[data-a=gf][data-k=c][data-v=b]',"games.filter(g=>g.res==='l'&&g.pc==='b')")]:
+            await pg.click('#coach '+sel);await pg.wait_for_timeout(200);want=await J(js+".length");got=await cnt();print(sel,want,got);assert got==min(10,want)
+        await pg.click('#coach [data-a=gf][data-k=r][data-v=""]');await pg.click('#coach [data-a=gf][data-k=c].on');await pg.wait_for_timeout(200)
+        await pg.click('#coach [data-a=gf][data-k=na]');await pg.wait_for_timeout(200);want=await J("games.filter(g=>!(g.an&&g.an.done)).length");got=await cnt();print('sin analizar:',want,got);assert got==min(10,want)
+        if not want:assert 'Ninguna partida' in await pg.locator('#coach').inner_text()
+        await pg.click('#coach [data-a=gf][data-k=na]');await pg.wait_for_timeout(200);assert await cnt()==10
         # 2) se recuerda al volver
         await pg.reload();await pg.wait_for_timeout(900);await J("rpgModalClose&&rpgModalClose()")
-        await pg.click('#segMode [data-m="coach"]');await pg.wait_for_timeout(400);assert await on()=='datos'
+        await pg.click('#segMode [data-m="coach"]');await pg.wait_for_timeout(400);assert await on()=='partidas'
         # 3) los atajos llevan a la pestaña buena: revisar una partida → Partidas; «Elige tu Elo» → Hoy; explorador → Partidas
         await J("openReview(games[0]);render()");await pg.wait_for_timeout(300);await pg.click('[data-a="coach"]');await pg.wait_for_timeout(300)
         r=[await on(),(await hs())[0]];print('tras revisar:',r);assert r==['partidas','Tus partidas']

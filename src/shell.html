@@ -64,6 +64,7 @@
       <button id="bUndo" class="btn">Deshacer</button>
       <button id="bNew" class="btn">Nueva partida</button>
     </div>
+    <div class="acts2" id="actPlay2" hidden><button class="chip" data-a="resign">Rendirse</button><button class="chip" data-a="draw">Ofrecer tablas</button></div>
     <div id="hint" class="hint" hidden></div>
     <div id="panel" class="lesson" hidden></div>
     </div>
@@ -80,7 +81,7 @@
     <div class="card" id="cardPlay">
       <h2>Partida</h2>
       <p class="lab">Rival</p>
-      <div class="seg" id="segVs"><button data-vs="0">La máquina</button><button data-vs="2">Rivales</button><button data-vs="1">Un amigo</button></div>
+      <div class="seg sub2" id="segVs"><button data-vs="0">La máquina<small>a tu nivel</small></button><button data-vs="2">Rivales<small>con su estilo</small></button><button data-vs="1">Un amigo<small>en este móvil</small></button></div>
       <p class="note" id="vsNote" style="margin:0 0 10px" hidden>Os pasáis el móvil: cada uno mueve en su turno. No cuenta para tu Elo ni se guarda en tus partidas; al acabar puedes copiar el PGN.</p>
       <button class="chip on" id="rotBtn" data-a="rot" style="margin-bottom:14px" hidden>Girar el tablero en cada jugada: sí</button><button class="btn wide" id="casaBtn" data-a="casa" hidden>Torneo en casa</button>
       <div id="vsRiv" hidden></div>
@@ -103,7 +104,7 @@
       <div class="seg" id="segVar" style="margin-bottom:6px"><button data-var="">Normal</button><button data-var="960">960</button><button data-var="koth">Colina</button><button data-var="3c">3 jaques</button><button data-var="fog">Niebla</button><button data-var="atom">Atómico</button><button data-var="anti">Pierde-gana</button><button data-var="horde">Horda</button></div>
       <p class="note" id="varNote" style="margin:0 0 14px"></p></div>
       <div id="vsMach2"><p class="lab">Modo de partida</p>
-      <div class="seg" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal</button><button data-q="1">Catador</button><button data-q="2">Anticipa</button></div>
+      <div class="seg sub2" id="segQ" style="margin-bottom:6px"><button data-q="0">Normal<small>sin ayudas</small></button><button data-q="1">Catador<small>nota a cada jugada</small></button><button data-q="2">Anticipa<small>adivina la suya</small></button></div>
       <p class="note" id="qNote" style="margin:0 0 14px"></p></div>
       <div class="chips2"><button class="chip on" id="sndBtn" data-a="snd">Sonido: sí</button><button class="chip on" id="rpgBtn" data-a="rpgon">Modo aventura: sí</button></div>
       <details class="fenbox"><summary>Empezar desde una posición (FEN)</summary><textarea id="fenIn" rows="2" spellcheck="false" placeholder="Pega aquí un FEN, por ejemplo de Lichess o Chess.com"></textarea><div class="lact"><button class="btn" data-a="fenw">Juego con blancas</button><button class="btn" data-a="fenb">Juego con negras</button></div><p class="warn" id="fenErr" hidden></p><p class="note">Las partidas desde una posición no cuentan para tu Elo.</p></details><button class="btn wide" data-a="ana" style="margin-top:10px">Tablero de análisis</button><button class="btn wide" data-a="sim" style="margin-top:8px">Simultáneas · 3 tableros a la vez</button>

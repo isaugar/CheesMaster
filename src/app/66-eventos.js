@@ -345,6 +345,10 @@ document.addEventListener('click',e=>{
   if(a==='pgnclose'){$('pgnDlg').hidden=true;return}
   if(a==='pgn'&&act&&act.type==='review'){const g=act.g;copyText(pgnOf(g.start,g.moves,g.res,g.pc,g.opp,g.date,g.tc,g.names,g.src?[SRCN[g.src],g.url||SRCN[g.src]]:null));return}
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
+  if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
+  if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
+  if(a==='resign'){resignAsk(t);return}
+  if(a==='draw'){drawOffer();return}
   if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
   if(a==='auto'){if(coach.elo==null)return;coach.auto=!coach.auto;saveCoach();
     if(coach.auto){if(game&&!over&&!act&&moves.length>game.base)toast('Desde la próxima partida, la máquina jugará a tu Elo.');else{prof=nearestProf(coach.elo);saveCfg()}}render();return}

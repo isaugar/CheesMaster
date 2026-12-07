@@ -218,6 +218,8 @@ function render(){trpGuide();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
+  {const ok=play&&rsOk()&&moves.length>(game.base||0);$('actPlay2').hidden=!ok;if(ok)$('actPlay2').querySelector('[data-a=draw]').disabled=busy||T!==pc}
+  wakeSync();
   let st;const chk=inCheck(T);
   if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
   else if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}

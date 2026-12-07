@@ -344,6 +344,17 @@ function instCard(){
   if(isIOS)return`<h2>Instala Cheesmaster</h2><p class="sub">En iPhone o iPad: toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>. Funcionará como una app, también sin conexión.</p><div class="lact"><button class="btn" data-a="instno">Entendido</button></div>`;
   return''}
 
+// ---------- pantalla encendida mientras juegas ----------
+// En el móvil la pantalla se apaga sola mientras piensas una jugada larga. Mientras hay una partida en marcha o un
+// ejercicio en el tablero, se pide al navegador que no la apague (Wake Lock); al acabar, al salir o al cambiar de app, se suelta.
+let wlk=null,wlkWant=false;
+function wakeSync(){
+  const want=document.visibilityState==='visible'&&!!((tab==='play'&&!act&&game&&!over)||(act&&act.type!=='review'&&act.type!=='exp'));
+  if(want===wlkWant)return;wlkWant=want;
+  if(want){const W=navigator.wakeLock;if(!W||!W.request)return;W.request('screen').then(l=>{if(!wlkWant){l.release().catch(()=>{});return}wlk=l;l.addEventListener('release',()=>{if(wlk===l)wlk=null})}).catch(()=>{})}
+  else if(wlk){const l=wlk;wlk=null;l.release().catch(()=>{})}}
+// el navegador lo suelta al ocultar la página: al volver, se pide otra vez
+document.addEventListener('visibilitychange',()=>{wlkWant=false;wlk=null;wakeSync()});
 // ---------- variantes: Chess960, rey de la colina, tres jaques y niebla ----------
 const VARS={'960':{n:'Chess960',vr:1,pgn:'Chess960',d:'Las piezas de atrás empiezan mezcladas (hay 960 posiciones posibles): se acabó la teoría de aperturas. Para enrocar, lleva el rey encima de su torre.'},
  koth:{n:'Rey de la colina',vr:2,pgn:'King of the Hill',d:'Además de con jaque mate, ganas si tu rey llega a una de las cuatro casillas del centro (d4, e4, d5 o e5).'},
@@ -440,6 +451,32 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(!abnPend)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();abnClose('');return}
   if(e.key==='Tab'){const B=[...document.querySelectorAll('#abDlg [data-ab]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+// ---------- rendirse y ofrecer tablas (contra la máquina o un rival) ----------
+const rsOk=()=>!!(game&&!over&&!act&&tab==='play'&&!game.duo&&!game.tour);
+const rsWho=()=>{const R=typeof rivOf==='function'&&rivOf();return R?R.n:'la máquina'};
+// una ventana de confirmar sencilla (rendirse); Escape o tocar fuera = no
+let okPend=null;
+function askSure(o){okPend=o;let el=$('okDlg');if(!el){el=document.createElement('div');el.id='okDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="okIn" role="alertdialog" aria-modal="true" aria-labelledby="okT" aria-describedby="okD"></div>';document.body.appendChild(el)}
+  $('okIn').innerHTML=`<h2 id="okT">${o.t}</h2><p id="okD" class="ln">${o.d}</p><div class="lact"><button class="btn pri" data-ok="no">${o.no}</button><button class="btn" data-ok="yes">${o.yes}</button></div>`;
+  el.hidden=false;el.querySelector('[data-ok="no"]').focus()}
+function okClose(yes){const o=okPend;okPend=null;const el=$('okDlg');if(el)el.hidden=true;if(o&&yes)o.go();else if(o&&o.ret&&o.ret.isConnected)o.ret.focus()}
+document.addEventListener('click',e=>{if(!okPend)return;const b=e.target.closest('#okDlg [data-ok]');if(b){okClose(b.dataset.ok==='yes');return}if(e.target.id==='okDlg')okClose(false)});
+document.addEventListener('keydown',e=>{if(!okPend)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();okClose(false);return}
+  if(e.key==='Tab'){const B=[...document.querySelectorAll('#okDlg [data-ok]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+function resignAsk(ret){if(!rsOk())return;const n=moves.length-(game.base||0),counts=abnOk(game,n,gameExam),d=counts?abnDelta(game.opp):null;
+  askSure({t:'¿Te rindes?',d:`Pierdes la partida contra ${escH(rsWho())}${counts?(d!=null?`: tu Elo bajaría ${pl2(-d,'punto','puntos')} (${coach.elo} → ${coach.elo+d})`:'. Cuenta para tu Elo como una derrota'):''}.`,yes:'Rendirme',no:'Seguir jugando',go:resign,ret})}
+function resign(){if(!rsOk())return;cancel();busy=false;over='Te has rendido. Gana la máquina.';evalW=pc==='w'?-MATE:MATE;store.set('cur',null);recordGame();sfx('end');render()}
+// tablas: desde la jugada 10, y la máquina solo acepta si no va mejor (Stockfish mira la posición); si las rechaza, espera 5 jugadas
+const DRAW_MIN=20,DRAW_GAP=10;
+function drawOffer(){if(!rsOk()||busy||T!==pc)return;const n=moves.length-(game.base||0),W=rsWho(),Wc=W.charAt(0).toUpperCase()+W.slice(1);
+  if(n<DRAW_MIN){toast(`${Wc} no acepta tablas antes de la jugada 10.`);return}
+  if(game.drawNo!=null&&n-game.drawNo<DRAW_GAP){toast(`${Wc} acaba de rechazarlas: vuelve a ofrecerlas dentro de unas jugadas.`);return}
+  busy=true;render();toast(`${Wc} se lo está pensando…`);
+  think(sfState==='ready'&&VR<2?{sf:true,elo:0,ms:900}:{d:40,ms:1200,noise:0},r=>{busy=false;if(!game||over||act){render();return}
+    // r.s es para quien mueve (tú): la ventaja de la máquina es -r.s
+    if(r&&-r.s<=30){over='Tablas de mutuo acuerdo.';evalW=0;store.set('cur',null);recordGame();sfx('end');toast(`${Wc} acepta las tablas.`)}
+    else{game.drawNo=n;toast(r?`${Wc} rechaza las tablas: cree que va mejor.`:`${Wc} prefiere seguir jugando.`)}
+    render()})}
 function recordGame(){
   if(!game||game.saved)return;game.saved=true;if(game.ant)antFinish();if(game.duo){if(game.casa)casaFromGame();return}const repInfo=game.rep&&game.rep.st==='dev'?{ply:game.rep.ply,exp:game.rep.exp}:null;
   const mv=moves.slice(game.base).map(uci);if(mv.length<2)return;
@@ -1510,7 +1547,7 @@ function plan(){
   const e=coach.elo!=null?coach.elo:PROF[prof].elo,i=nearestProf(e);
   out.push({t:`Juega contra ${PROF[i].elo} Elo`,d:coach.elo!=null?'Una partida a tu nivel, sin deshacer ni pistas, para afinar tu Elo.':'Una partida sin deshacer ni pistas para estimar tu Elo.',a:'playlv',i});
   return out.slice(0,5)}
-function openReview(g){cancel();clk=null;tab='coach';setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}
+function openReview(g){cancel();clk=null;tab='coach';coachTo('partidas');setHash('entrenador');pc=g.pc;act={type:'review',g,sel:g.moves.length,arrows:[]};gamePos(g);reviewPos();if(g.an&&g.an.auto){delete g.an.auto;rpgAna(g.id);saveGames()}render();analyze(g)}
 // ---------- por qué tu jugada es mala ----------
 const isM=s=>Math.abs(s)>MATE-1000,mateN=s=>Math.ceil((MATE-Math.abs(s))/2);
 const PNAME={q:['la dama','las dos damas'],r:['una torre','las dos torres'],b:['un alfil','los dos alfiles'],n:['un caballo','los dos caballos'],p:['un peón','dos peones','tres peones','cuatro peones','cinco peones']};
@@ -1640,7 +1677,7 @@ function srMark(e,ok){
 function startDeck(gid){
   let L=gid?coach.deck.filter(d=>d.g===gid):deckDue();
   if(!L.length&&!gid)L=coach.deck.slice().sort((a,b)=>(a.due?dnum(a.due):0)-(b.due?dnum(b.due):0));
-  if(!L.length)return;tab='coach';setHash('entrenador');
+  if(!L.length)return;tab='coach';coachTo('hoy');setHash('entrenador');
   startEx({kind:'repaso',list:L.slice(0,10).map(d=>({fen:d.fen,sol:[d.best],acc:[d.acc],th:d.th?[d.th]:[],due0:srDue(d),q:'En esta posición de tu partida había algo mejor. ¿Lo encuentras?',exp:`En la partida jugaste ${d.played}.`}))})}
 function renderCoach(){
   const M=$('coach');if(tab!=='coach'||act){M.hidden=true;return}M.hidden=false;
@@ -1652,15 +1689,33 @@ function renderCoach(){
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
   x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
-  x+=perfCard()+wrapCard()+statsCard()+expCard()+logCard();
-  x+=`<article class="card"><h2>Tus puntos débiles</h2>`;
-  if(!W.ng)x+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
-  else if(!W.list.length)x+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
-  else{const mx=W.list[0][1];x+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
+  // pestañas del Entrenador: Hoy (qué hacer), Partidas, Progreso y Datos
+  let wk=`<article class="card"><h2>Tus puntos débiles</h2>`;
+  if(!W.ng)wk+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
+  else if(!W.list.length)wk+=`<p class="sub">En ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'} no hay errores importantes. ¡Sube el nivel de la máquina!</p>`;
+  else{const mx=W.list[0][1];wk+=`<p class="sub" style="margin-bottom:10px">Errores y errores graves de ${W.ng===1?'tu última partida analizada':'tus '+W.ng+' últimas partidas analizadas'}, por tema.</p>`+W.list.map(([k,v])=>`<div class="bar"><span>${WTH[k]?WTH[k].t:k}</span><i style="width:${Math.max(8,Math.round(100*v/mx))}%"></i><b>${Math.round(v)}</b></div>`).join('')+
       (WTH[W.list[0][0]]?`<p class="ln" style="margin-top:10px">Lo que más se repite: ${WTH[W.list[0][0]].d}.</p>`:'')}
-  x+=`</article>`+sopCard()+repCard()+`<article class="card"><h2>Tus partidas</h2>`+impCard();
-  x+=games.length?`<div class="topics">${games.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>`:`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
-  x+=`</article>`+trfCard()+bkCard();M.innerHTML=x}
+  wk+=`</article>`;let gp=`<article class="card"><h2>Tus partidas</h2>`+impCard();
+  // tus partidas: las 10 últimas (o todas) y filtros por resultado, color y sin analizar
+  const GL=games.filter(g=>(!gF.r||g.res===gF.r)&&(!gF.c||g.pc===gF.c)&&(!gF.na||!(g.an&&g.an.done))),GS=gAll?GL:GL.slice(0,GMAX);
+  if(games.length>GMAX){const ch=(k,v,t)=>{const on=gF[k]===v;return`<button class="chip${on?' on':''}" data-a="gf" data-k="${k}" data-v="${on&&v!==''?'':v}" aria-pressed="${on}">${t}</button>`};
+    gp+=`<div class="chips gfilt" role="group" aria-label="Filtrar tus partidas">${ch('r','','Todas')}${ch('r','w','Ganadas')}${ch('r','l','Perdidas')}${ch('r','d','Tablas')}</div><div class="chips gfilt">${ch('c','w','Con blancas')}${ch('c','b','Con negras')}<button class="chip${gF.na?' on':''}" data-a="gf" data-k="na" data-v="${gF.na?'':'1'}" aria-pressed="${gF.na}">Sin analizar</button></div>`;
+    if(!GL.length)gp+=`<p class="sub">Ninguna partida con ese filtro.</p>`}
+  gp+=GL.length?`<div class="topics">${GS.map(g=>`<button class="topic" data-a="openg" data-g="${g.id}"><span class="tick r-${g.res}">${g.res==='w'?'1':g.res==='l'?'0':'½'}</span><span class="tt">${RES[g.res]} contra ${gOppL(g)}${g.src?' · '+SRCN[g.src]:''}${g.exam?' · examen':''}${g.qm?' · Catador':''}${g.tc?' · '+g.tc:''}${g.from?' · desde '+g.from:''}<small>${g.date.split('-').reverse().join('/')} · ${g.pc==='w'?'blancas':'negras'}${!g.start&&openingOf(g.moves)?' · '+openingOf(g.moves):''} · ${pl2(Math.ceil(g.moves.length/2),'jugada','jugadas')}${g.an&&g.an.done?` · precisión ${g.an.acc[0]}%`:' · sin analizar'}${g.delta!=null?` · ${g.delta>=0?'+':''}${g.delta}`:g.rated===false&&!g.qm&&!g.from&&!g.src?' · no cuenta para el Elo':''}</small></span></button>`).join('')}</div>${GL.length>GMAX?`<button class="btn wide" data-a="gall" style="margin-top:8px">${gAll?'Ver solo las 10 últimas':`Ver todas (${GL.length})`}</button>`:''}`:games.length?'':`<p class="sub">Aún no hay partidas. Juega una completa contra la máquina en «Jugar» o importa las tuyas.</p>`;
+  gp+=`</article>`;
+  const on=k=>coachV==='todo'||coachV===k;let h=coachTabs();
+  if(on('hoy'))h+=x+wk+sopCard();
+  if(on('partidas'))h+=gp+statsCard()+expCard();
+  if(on('progreso'))h+=perfCard()+logCard()+repCard()+wrapCard();
+  if(on('datos'))h+=trfCard()+bkCard();
+  M.innerHTML=h;const cc=$('cardCoach');if(cc)cc.dataset.v=coachV}
+// Las pestañas del Entrenador. Las pruebas ven todo junto («todo»), salvo la que prueba las pestañas.
+const GMAX=10;let gF={r:'',c:'',na:false},gAll=/[?&]test\b/.test(location.search);   // las pruebas ven todas las partidas
+const CV=[['hoy','Hoy'],['partidas','Partidas'],['progreso','Progreso'],['datos','Datos']],CV_K=CV.map(c=>c[0]);
+let coachV=(()=>{const v=store.get('coachV',null);return CV_K.includes(v)?v:/[?&]test\b/.test(location.search)?'todo':'hoy'})();
+function coachTabs(){return`<div class="seg" id="segCoach">${CV.map(([k,t])=>`<button data-a="cv" data-v="${k}" class="${coachV===k?'on':''}" aria-pressed="${coachV===k}">${t}</button>`).join('')}</div>`}
+function coachTo(v){if(coachV!=='todo'&&CV_K.includes(v)){coachV=v;store.set('coachV',v)}}   // «todo» (pruebas) se queda en todo
+// (un clic en una pestaña sí cambia de «todo» a esa pestaña)
 
 // ---------- visualización: desafíos a ciegas ----------
 const VIS_LV=[{n:1,h:1,t:'1 jugada a ciegas',d:'Ves la posición antes de la última jugada del rival: imagínala y encuentra la mejor respuesta.'},
@@ -2546,7 +2601,7 @@ function expIndex(col){const k=col+':'+games.length+':'+(games[0]?games[0].id:0)
       if(i===g.u.length)break;const u=g.u[i],m=uciMove(u);if(!m)break;const e=E.get(k)||{};const x=e[u]||(e[u]={w:0,d:0,l:0});x[g.r]++;E.set(k,e);make(m)}}});
   expIdx={N,E,n:G.length,here:G.filter(g=>g.src==='here').length,imp:G.filter(g=>g.src==='imp').length,add:G.filter(g=>g.src==='add').length};expIdxK=k;return expIdx}
 const expSc=s=>{const n=s.w+s.d+s.l;return n?Math.round(100*(s.w+s.d/2)/n):0},expN=s=>s.w+s.d+s.l;
-function startExp(col){cancel();clk=null;tab='coach';setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
+function startExp(col){cancel();clk=null;tab='coach';coachTo('partidas');setHash('aperturas');const c=col||(store.get('expCol','w')==='b'?'b':'w');act={type:'exp',col:c,line:[],sf:null};pc=c;expLoad()}
 function expLoad(){loadStart();for(const u of act.line){const m=uciMove(u);if(!m)break;m.san=san(m,legal());make(m);moves.push(m);keys.push(key())}act.line=moves.map(uci);sel=-1;hint=null;act.sf=null;render()}
 function expMove(m){act.line=moves.map(uci).concat(uci(m));expLoad()}
 function expAsk(){// lo que propone Stockfish en esta posición (a petición: no gasta batería si no lo pides)
@@ -2916,7 +2971,7 @@ function repMark(x,ok){
     else{s.box=b+1;s.due=dstr(dnum(today())+SRI[b]);msg=`Volverá ${enDias(SRI[b])}.`}}
   repProg[k]=s;saveRep();return msg}
 function startRepTrain(list){
-  if(!list.length)return;cancel();clk=null;tab='coach';setHash('entrenador');
+  if(!list.length)return;cancel();clk=null;tab='coach';coachTo('progreso');setHash('entrenador');
   act={type:'rep',list:list.map(x=>Object.assign({},x,{learn:!lineSt(x.r,x.i)})),i:0};repLoad(0)}
 function repLoad(i){const x=act.list[i];Object.assign(act,{i,x,mv:x.L.m.split(' '),k:0,bad:0,st:'opp',msg:'',res:''});loadStart();pc=x.r.side;hint=null;render();repStep()}
 function repStep(){
@@ -3849,6 +3904,8 @@ function render(){trpGuide();
   $('boardWrap').hidden=(tab==='ruta'||tab==='coach')&&!act;
   const play=!act&&tab==='play';
   $('evalrow').hidden=!play;$('actPlay').hidden=!play;
+  {const ok=play&&rsOk()&&moves.length>(game.base||0);$('actPlay2').hidden=!ok;if(ok)$('actPlay2').querySelector('[data-a=draw]').disabled=busy||T!==pc}
+  wakeSync();
   let st;const chk=inCheck(T);
   if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
   else if(act&&act.type==='line'){const L=LES[act.li];st=act.step>=L.mv.length?'<b>¡Lección completada!</b>':busy?'Mueve el rival…':`Lección: <b>${L.t}</b>`}
@@ -4130,7 +4187,7 @@ document.addEventListener('click',e=>{
   if(a==='antskip'){antSkip();return}
   if(a==='expw'||a==='expb'){startExp(a==='expb'?'b':'w');window.scrollTo({top:0,behavior:'smooth'});return}
   if(act&&act.type==='exp'){
-    if(a==='expx'){cancel();act=null;tab='coach';setHash('entrenador');loadStart();render();return}
+    if(a==='expx'){cancel();act=null;tab='coach';coachTo('partidas');setHash('entrenador');loadStart();render();return}
     if(a==='expcol'){const c=t.dataset.v==='b'?'b':'w';store.set('expCol',c);act.col=c;pc=c;act.line=[];expLoad();return}
     if(a==='expmv'){act.line=moves.map(uci).concat(t.dataset.u);expLoad();return}
     if(a==='expto'){act.line=act.line.slice(0,+t.dataset.i||0);expLoad();return}
@@ -4196,7 +4253,7 @@ document.addEventListener('click',e=>{
   if(a==='eloskip'){coach.skip=true;eloUI=null;saveCoach();render();return}
   if(a==='eloadj'){eloUI='set';render();return}
   if(a==='elox'){eloUI=null;render();return}
-  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='elogo'){cancel();clk=null;act=null;tab='coach';coachTo('hoy');setHash('entrenador');eloUI='set';render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='repch'){repUI='choose';render();return}
   if(a==='repok'){repUI=null;render();return}
   if(a==='replist'){repUI=repUI==='list'?null:'list';render();return}
@@ -4294,6 +4351,11 @@ document.addEventListener('click',e=>{
   if(a==='pgnclose'){$('pgnDlg').hidden=true;return}
   if(a==='pgn'&&act&&act.type==='review'){const g=act.g;copyText(pgnOf(g.start,g.moves,g.res,g.pc,g.opp,g.date,g.tc,g.names,g.src?[SRCN[g.src],g.url||SRCN[g.src]]:null));return}
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
+  if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
+  if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
+  if(a==='resign'){resignAsk(t);return}
+  if(a==='draw'){drawOffer();return}
+  if(a==='cv'){if(CV_K.includes(t.dataset.v)){coachV=t.dataset.v;store.set('coachV',coachV)}render();const s=$('segCoach');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
   if(a==='auto'){if(coach.elo==null)return;coach.auto=!coach.auto;saveCoach();
     if(coach.auto){if(game&&!over&&!act&&moves.length>game.base)toast('Desde la próxima partida, la máquina jugará a tu Elo.');else{prof=nearestProf(coach.elo);saveCfg()}}render();return}
   if(a==='deck'){startDeck(act&&act.type==='review'?act.g.id:0);window.scrollTo({top:0,behavior:'smooth'});return}

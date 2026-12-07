@@ -70,7 +70,10 @@ async def main():
         # ---- segunda oportunidad
         await J("""games.unshift({id:'sop1',date:today(),pc:'w',res:'l',opp:1200,moves:['e2e4','e7e5','g1f3','b8c6'],an:{done:true,acc:[80,70],ev:[{s:30},{s:-30},{s:420},{s:20},{s:-20}],cls:[{c:'',side:'w'},{c:'',side:'b'},{c:'grave',side:'w'},{c:'',side:'b'}]}});saveGames();cancel();act=null;tab='coach';render()""")
         await pg.wait_for_timeout(300);t=await pg.locator('#coach').inner_text();assert 'Segunda oportunidad' in t
-        await pg.click('#coach [data-a="sop"][data-v="sop1"]');await pg.wait_for_timeout(400);r=await J("[tab,game.sop,!!game.from,T]");print('sop:',r);assert r==['play','sop1',True,'w']
+        await pg.click('#coach [data-a="sop"][data-v="sop1"]');await pg.wait_for_timeout(400)
+        if await J("!!$('abDlg')&&!$('abDlg').hidden"):   # había una partida a medias que cuenta para el Elo: se abandona
+            await pg.click('#abDlg [data-ab="yes"]');await pg.wait_for_timeout(400)
+        r=await J("[tab,game.sop,!!game.from,T]");print('sop:',r);assert r==['play','sop1',True,'w']
         await J("applyMove(legal()[0]);applyMove(legal()[0]);over='¡Jaque mate! Has ganado.';recordGame();render()");await pg.wait_for_timeout(300)
         assert await J("!!sopP.sop1");t=await pg.locator('#board').inner_text();assert 'Partida recuperada' in t
         # ---- torneo en casa: liguilla de 3

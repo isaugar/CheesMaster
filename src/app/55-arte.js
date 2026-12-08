@@ -13,7 +13,7 @@ function casEgg(sz,c,id){const ol='#9c845a';
     <g fill="${c}" stroke="${artD(c,.35)}" stroke-width=".9"><path d="M22 24.5c2.6-1.6 5.6.6 5 3.4-.6 2.6-4.4 3.2-5.8 1.2-1-1.4-.8-3.6.8-4.6z"/><path d="M35 34c3.4-1.6 6.6 1.4 5.6 4.6-1 3.2-5.6 3.6-7.2 1-1-1.8-.4-4.6 1.6-5.6z"/><circle cx="26.5" cy="44" r="2.6"/><circle cx="37.5" cy="21.5" r="1.8"/><circle cx="19.5" cy="36" r="2"/></g>
     <ellipse cx="22.5" cy="18" rx="2.6" ry="5" fill="#fff" opacity=".65" transform="rotate(-24 22.5 18)"/></svg>`}
 // o: otro dragón (de tu colección): {st: etapa, col: color, dec: adorno de su especie}
-function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=artHex(o.col||casCol()),H=o.st!=null?'':cas.pet.hat,id=artId();
+function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=artHex(o.col||casCol()),H=o.hat!=null?o.hat:o.st!=null?'':cas.pet.hat,id=artId();
   if(!s)return casEgg(sz,c,id);
   const k=fit?1:[0,.62,.74,.86,.95,1][s],big=s>=5,adult=s>=4,wing=s>=2;
   const sad=happy==='sad';if(sad)happy=false;
@@ -38,6 +38,11 @@ function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=
   const hat=H==='h-gorro'?`<path d="M38.5 14q7.5-15 17 0z" fill="#d4523f" ${hO}/><path d="M42 9q4-3 9 0" stroke="#e8786a" stroke-width="1.4" fill="none"/><circle cx="47" cy="3.2" r="3.2" fill="#fff" stroke="#c9b9a6" stroke-width=".8"/><rect x="37" y="11.4" width="19.6" height="4.6" rx="2.3" fill="#fff" stroke="#c9b9a6" stroke-width=".8"/>`
     :H==='h-mago'?`<path d="M36.5 15l10-23 10 23z" fill="#3b3fa3" stroke="#22256b" stroke-width="1" stroke-linejoin="round"/><path d="M40.5 10.5l12 0" stroke="#5257c4" stroke-width="2"/><circle cx="44.5" cy="4" r="1.4" fill="#ffd54a"/><path d="M50 9.6l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#ffd54a"/><ellipse cx="46.5" cy="15.2" rx="13.5" ry="3.2" fill="#2c2f80" stroke="#1c1e5a" stroke-width=".8"/>`
     :H==='h-corona'?`<path d="M37 14.5l2-10.5 5 6.2 3-8.4 3 8.4 5-6.2 2 10.5z" fill="#f2c230" stroke="#9c7210" stroke-width="1" stroke-linejoin="round"/><rect x="37" y="12.6" width="20" height="2.6" rx="1" fill="#e0a91e" stroke="#9c7210" stroke-width=".7"/><circle cx="47" cy="9.6" r="1.6" fill="#d4523f"/><circle cx="41.4" cy="11" r="1" fill="#3f7fd8"/><circle cx="52.6" cy="11" r="1" fill="#3f7fd8"/>`
+    :H==='h-pirata'?`<path d="M34.5 14.6q12.5-16 25 0q-12.5-4.4-25 0z" fill="#23232b" stroke="#000" stroke-width="1" stroke-linejoin="round"/><path d="M33 14.4q14-5 28 0l-1.4 2.2q-12.6-4-25.2 0z" fill="#33333d" stroke="#000" stroke-width=".8"/><circle cx="47" cy="8.6" r="2.4" fill="#fff"/><path d="M45.2 11.6l3.6 0M45.6 10.8l2.8 2.2M48.4 10.8l-2.8 2.2" stroke="#fff" stroke-width=".8"/><path d="M36.5 12.6q10.5-3.6 21 0" stroke="#d9a520" stroke-width=".8" fill="none"/>`
+    :H==='h-lazo'?`<path d="M47 11.4l-9-5.4v10.6zM47 11.4l9-5.4v10.6z" fill="#ff7fae" stroke="#b8436f" stroke-width="1" stroke-linejoin="round"/><circle cx="47" cy="11.4" r="2.6" fill="#ff5c95" stroke="#b8436f" stroke-width=".9"/>`
+    :H==='h-laurel'?`<path d="M37 14q10 4 20 0" stroke="#4f8a3a" stroke-width="1.4" fill="none"/>${[38.5,42,45.5,49,52.5,56].map((x,i)=>`<ellipse cx="${x}" cy="${13.6-(i===2||i===3?0:.8)}" rx="2.2" ry="1.2" transform="rotate(${i<3?-30:30} ${x} 13.4)" fill="#6dbb52" stroke="#3f7a2e" stroke-width=".6"/>`).join('')}`
+    :H==='h-halo'?`<ellipse cx="47" cy="5" rx="10" ry="3" fill="none" stroke="#f2c230" stroke-width="2.4"/><ellipse cx="47" cy="5" rx="10" ry="3" fill="none" stroke="#fff3a8" stroke-width=".8"/>`
+    :H==='h-gafas'?`<path d="M54.6 27.6h11.6q.6 6-3.6 7-5.4.8-7.4-2.2z" fill="#1c1c26" stroke="#000" stroke-width=".9"/><path d="M57 28.6l3 0" stroke="#fff" stroke-width="1" opacity=".6"/><path d="M54.8 28.2L46 26.4" stroke="#1c1c26" stroke-width="1.4" stroke-linecap="round"/>`
     :H==='h-bufanda'?`<path d="M33.5 40.5q13 6.5 26 0l1.2 5.2q-14.2 6.6-28.4 0z" fill="#d4523f" ${hO}/><path d="M37 43.4q11 4 22 0" stroke="#f0d0c8" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/><path d="M52.4 44.6l3.2 10.4-5.2 1-2.2-10.2z" fill="#b8432f" ${hO}/>`:'';
   return`<svg class="dragon${happy?' happy':''}${sad?' sad':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><defs>
     <radialGradient id="${id}b" cx="40" cy="26" r="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${artL(c,.38)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
@@ -65,7 +70,7 @@ function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=
     <ellipse cx="70.2" cy="40.6" rx="6.2" ry="3.8" fill="${artL(c,.3)}" opacity=".35"/>
     <ellipse cx="74.4" cy="35.6" rx="1.2" ry=".85" fill="${ol}"/><ellipse cx="76.4" cy="38" rx="1" ry=".75" fill="${ol}"/>
     ${eye}${brow}${mouth}<ellipse cx="54.6" cy="38.6" rx="3.2" ry="2" fill="#ff9aa8" opacity=".7"/>
-    ${o.dec?casDec(o.dec):''}${H==='h-bufanda'?hat:hat?`<g transform="translate(7.5 4.2)">${hat}</g>`:''}</g></svg>`}
+    ${o.dec?casDec(o.dec):''}${H==='h-bufanda'||H==='h-gafas'?hat:hat?`<g transform="translate(7.5 4.2)">${hat}</g>`:''}</g></svg>`}
 // adornos de cada especie, en las coordenadas del dibujo
 function casDec(d){
   if(d==='flame')return'<path d="M3.6 47.6C-1.4 43 -.4 36.4 4.4 33c-.4 3.6 1.4 5.4 3.4 5.2 0 3.6-.8 6.8-4.2 9.4z" fill="#f2a53a" stroke="#b85e1a" stroke-width=".9" stroke-linejoin="round"/><path d="M4.2 45c-2.2-2.4-1.8-5.2 0-6.8 0 1.8.8 2.6 2 2.6-.2 1.8-.8 3.2-2 4.2z" fill="#ffe07a"/>';

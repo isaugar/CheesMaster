@@ -22,6 +22,8 @@ const LOGROS=[
   ['riv1','Rivales','Primer rival','Gana a un rival de la liga.',()=>rivBeatN(),1],
   ['riv5','Rivales','Media liga','Gana a 5 rivales de la liga.',()=>rivBeatN(),5],
   ['rivc','Rivales','Sin ayudas','Gana a un rival sin pistas ni deshacer.',()=>RIV.some(R=>rivRec(R).c>0)?1:0,1],
+  ['lig1','Constancia','Sube de división','Queda entre los 3 primeros de la liga de la semana y sube de división.',()=>rpg&&rpg.lg?rpg.lg.ups|0:0,1],
+  ['lig2','Constancia','Campeón de la semana','Queda primero en la liga de la semana.',()=>rpg&&rpg.lg?rpg.lg.top|0:0,1],
   ['ses1','Constancia','Sesión completa','Termina una sesión de 10 minutos.',()=>sesRec.n||0,1],
   ['nv10','Constancia','Nivel 10','Llega al nivel 10 del modo aventura.',()=>rpg?rpgLv().lv:0,10],
   ['nv25','Constancia','Nivel 25','Llega al nivel 25 del modo aventura.',()=>rpg?rpgLv().lv:0,25],

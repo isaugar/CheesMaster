@@ -102,13 +102,13 @@ const EXP_LUG=['el Bosque de las Tácticas','las cuevas del Desfiladero','las nu
 const casAway=()=>!!(cas.exp&&cas.exp.back),casBackOk=()=>casAway()&&Date.now()>=cas.exp.back;
 const rndI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function casHora(t){const d=new Date(t),h=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return new Date().toDateString()===d.toDateString()?`a las ${h}`:`mañana a las ${h}`}
-function casExpGo(h){const E=EXP.find(x=>x.h===h);if(!E||!casStage()||casAway())return;
+function casExpGo(h){const E=EXP.find(x=>x.h===h);if(!E||!casStage()||casAway())return;bondAdd('explora');
   cas.exp={h,t0:Date.now(),back:Date.now()+h*3600e3,lug:EXP_LUG[rndI(0,EXP_LUG.length-1)]};casSave();sfx('pet');casUI.tip='';render()}
 function casExpCall(){if(!casAway())return;if(casBackOk()){casExpBack();return}cas.exp=null;casSave();toast(`${cas.pet.n||'Tu dragón'} ha vuelto antes de tiempo, sin traer nada.`);render()}
 function casExpBack(){const E=EXP.find(x=>x.h===cas.exp.h)||EXP[0],lug=cas.exp.lug;cas.exp=null;
   const m=rndI(...E.m),g=rndI(...E.g),s0=casStage();cas.m+=m;cas.tot+=m;const add=casGrow(g),s1=casStage();
   let gift=null,egg=null;
-  if(Math.random()<E.gift){const L=CAS_SH.filter(x=>!x.tr&&!cas.own[x.id]&&x.c>0&&x.c<=70&&casReqOk(x.r));if(L.length){gift=L[rndI(0,L.length-1)];cas.own[gift.id]=1}}
+  if(Math.random()<E.gift){const L=CAS_SH.filter(x=>!x.tr&&!x.mer&&!x.rk&&!cas.own[x.id]&&x.c>0&&x.c<=70&&casReqOk(x.r));if(L.length){gift=L[rndI(0,L.length-1)];cas.own[gift.id]=1}}
   if(Math.random()<E.egg){const L=DRS.filter(d=>!d.leg&&!casDrHas(d.id));if(L.length){egg=L[rndI(0,L.length-1)];casEggGive(egg.id,true)}}
   casSave();sfx('hatch');
   const li=[`<li><span class="coin" aria-hidden="true"></span> ${m} monedas</li>`,`<li>${ico('apple')} Comida: ${add?`+${add} de crecimiento`:`+${g} de crecimiento, guardado hasta que tenga un nido más grande`}</li>`];
@@ -124,6 +124,7 @@ function casExpSection(){const N=mainName();if(!casStage())return'';
 function casTrofSection(){const l=casLv('trof');
   if(!l)return`<h3 class="lab">Sala de trofeos</h3><p class="sub">Constrúyela en «Construir» y aquí verás las regiones que conquistas y tus logros.</p>`;
   let x=`<h3 class="lab">Sala de trofeos</h3><p class="lab" style="margin-top:4px">Regiones</p><div class="trreg">${REG.map(J=>{const w=rpg&&rpg.jefes[J.n];return`<span class="trb${w?' on':''}" title="${escH(J.nm)}${w?': conquistada el '+fmtD(w):': sin conquistar'}">${ico('flag',w?'':'mut')} ${J.c}<span class="vh">${w?', conquistada':', sin conquistar'}</span></span>`}).join('')}</div>`;
+  {const L=ligSt();if(L&&L.n)x+=`<p class="lab" style="margin-top:10px">Liga de la semana</p><p class="sub trlig">${ico('trophy')} Mejor división: <b style="color:${LIG_DIV[L.best].c}">${LIG_DIV[L.best].n}</b> · ${L.top} ${L.top===1?'vez':'veces'} primero · ${L.n} ${L.n===1?'semana':'semanas'}</p>`}
   const got=logP||{};
   if(l>=2){const C={};for(const L of LOGROS){const c=C[L[1]]||(C[L[1]]={n:0,t:0});c.t++;if(got[L[0]])c.n++}
     x+=`<p class="lab" style="margin-top:10px">Medallas</p><div class="trmed">${Object.entries(C).map(([k,c])=>`<span class="trm" title="${c.n} de ${c.t}">${ico('med-'+(c.n>=c.t?'g':c.n*2>=c.t?'s':c.n?'b':'n'))}${k}<small>${c.n}/${c.t}</small></span>`).join('')}</div>`}

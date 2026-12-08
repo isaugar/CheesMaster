@@ -4,6 +4,12 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Liga de la semana** (en Misiones): tu experiencia de la semana contra 19 jugadores de tu división. Los 3 primeros suben (Bronce, Plata, Oro, Zafiro, Rubí y Diamante) y ganan monedas; los 3 últimos bajan, pero solo si has jugado esa semana. Tu mejor división y tus primeros puestos, en la sala de trofeos; dos logros nuevos.
+- **Mercader ambulante** (en la Tienda del castillo): cada día trae tres cosas, una suya que no se vende en la tienda (colores, sombreros y estandartes nuevos) y dos de la tienda un 30 % más baratas.
+- **Premios por racha**: a los 3, 7, 14, 30, 60 y 100 días seguidos, monedas y cosas que solo se consiguen así (estandarte de la racha, color llama, corona de laurel y halo dorado). En Misiones ves cuánto te falta para el siguiente.
+- **Cariño y trucos**: cuidar a tu dragón (tocarlo, darle de comer, jugar con él al lado, mandarlo de expedición) sube su cariño, con un tope al día y sin bajar nunca. Con cada nivel aprende un truco que puedes pedirle en el castillo: saludar, voltereta, echar fuego, volar, bailar y lluvia de estrellas.
+- **La historia de tu dragón**: ocho capítulos con dibujo que se abren al crecer y al conquistar las regiones de la Ruta; te avisa cuando hay uno nuevo.
+- Como mucho dos ventanas del dragón al abrir la app; lo demás espera a la próxima vez.
 - **Arreglado: el dragón no volvía de explorar** si abrías la app en «Jugar» con la partida sin empezar (una partida sin jugadas ya no cuenta como «estar jugando»).
 - **Una ventana detrás de otra**: si a la vez vuelve de explorar, crece y toca el saludo del día, salen en orden en vez de taparse (antes te podías perder lo que trajo).
 - **Mientras explora**: en la cabecera y junto al tablero ves su mapa, no se le puede dar de comer, no comenta tus desafíos ni vuela por el mapa de la Ruta, y si crece por lo que aprendes, lo celebra al volver. Si te acompaña otro dragón de tu colección, ese sí está contigo en todo.

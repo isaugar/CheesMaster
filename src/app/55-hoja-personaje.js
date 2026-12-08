@@ -29,7 +29,7 @@ function rpgCard(){
   else if(t==='mis'){
     hoyGet();const R=rachaNow();
     x+=`<h3 class="lab">Misiones de hoy <span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span></h3><div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span><span class="xpt">${G.s.ok?'✓ ':''}+${RPG_MIS}</span></button>`}).join('')}</div>
-      <p class="sub" style="margin-top:6px">${hoy.done?'¡Todas cumplidas! Mañana, más.':`Si las cumples todas, ${RPG_MALL} XP más y un día más de racha.`}</p>${rpgWeekRow()}`}
+      <p class="sub" style="margin-top:6px">${hoy.done?'¡Todas cumplidas! Mañana, más.':`Si las cumples todas, ${RPG_MALL} XP más y un día más de racha.`}</p>${rpgWeekRow()}${rkLine()}${ligCard()}`}
   else if(t==='gri')x+=griTab();
   else{
     const k=rpgUI.eq,L=rwList(k),cur=k==='tit'?rpg.eq.tit:rwFind(k,rpg.eq[k]).id,B='r..k.pp..N..P..K'.split('');

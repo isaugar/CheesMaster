@@ -1855,7 +1855,7 @@ function renderCoach(){
     <details class="how"><summary>¿Cómo se calcula?</summary><p class="sub">Solo cuentan las partidas normales terminadas, de al menos 3 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Si dejas a medias una partida que cuenta, desde la 3.ª jugada, y empiezas otra, cuenta como derrota por abandono; antes se anula. Es orientativo: usa la escala de la máquina.</p></details>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
-  x+=`<article class="card"><h2>Tu plan</h2>${rpgOn&&casStage()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,true,true,petLook())}</span><b>${petName()}:</b> ${petT('plan')}</p>`:''}<div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
+  x+=`<article class="card"><h2>Tu plan</h2>${petOk()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,true,true,petLook())}</span><b>${petName()}:</b> ${petT('plan')}</p>`:''}<div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
   // pestañas del Entrenador: Hoy (qué hacer), Partidas, Progreso y Datos
   let wk=`<article class="card"><h2>Tus puntos débiles</h2>`;
   if(!W.ng)wk+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
@@ -2579,6 +2579,8 @@ const LOGROS=[
   ['riv1','Rivales','Primer rival','Gana a un rival de la liga.',()=>rivBeatN(),1],
   ['riv5','Rivales','Media liga','Gana a 5 rivales de la liga.',()=>rivBeatN(),5],
   ['rivc','Rivales','Sin ayudas','Gana a un rival sin pistas ni deshacer.',()=>RIV.some(R=>rivRec(R).c>0)?1:0,1],
+  ['lig1','Constancia','Sube de división','Queda entre los 3 primeros de la liga de la semana y sube de división.',()=>rpg&&rpg.lg?rpg.lg.ups|0:0,1],
+  ['lig2','Constancia','Campeón de la semana','Queda primero en la liga de la semana.',()=>rpg&&rpg.lg?rpg.lg.top|0:0,1],
   ['ses1','Constancia','Sesión completa','Termina una sesión de 10 minutos.',()=>sesRec.n||0,1],
   ['nv10','Constancia','Nivel 10','Llega al nivel 10 del modo aventura.',()=>rpg?rpgLv().lv:0,10],
   ['nv25','Constancia','Nivel 25','Llega al nivel 25 del modo aventura.',()=>rpg?rpgLv().lv:0,25],
@@ -3374,7 +3376,7 @@ function rpgApply(){
 function rpgGain(n,t,grind,k){
   if(!rpg||!(n>0))return 0;const d=today();if(rpg.dd!==d){rpg.dd=d;rpg.dx=0}
   if(grind){const m=rpg.dx<RPG_CAP?1:rpg.dx<2*RPG_CAP?.5:.25;n=Math.max(1,Math.round(n*m));rpg.dx+=n}
-  n=Math.round(n);const L0=rpgLv().lv;rpg.xp+=n;const L1=rpgLv().lv;
+  n=Math.round(n);const L0=rpgLv().lv;rpg.xp+=n;ligGain(n);const L1=rpgLv().lv;
   const h=rpg.log[0];if(h&&h.t===t&&h.d===d){h.n+=n;h.k=(h.k||1)+(k||1)}else{rpg.log.unshift({d,t,n,k:k||1});rpg.log=rpg.log.slice(0,24)}
   if(L1>L0){const q=rpg.q.find(x=>x.k==='lv');if(q)q.to=L1;else rpg.q.push({k:'lv',from:L0,to:L1})}
   if(!rpg.tip&&rpgOn&&!rpgQuiet){rpg.tip=1;setTimeout(()=>toastQ('Has ganado experiencia: toca tu nivel, arriba, para ver tu personaje.'),2800)}
@@ -3490,7 +3492,7 @@ function casEgg(sz,c,id){const ol='#9c845a';
     <g fill="${c}" stroke="${artD(c,.35)}" stroke-width=".9"><path d="M22 24.5c2.6-1.6 5.6.6 5 3.4-.6 2.6-4.4 3.2-5.8 1.2-1-1.4-.8-3.6.8-4.6z"/><path d="M35 34c3.4-1.6 6.6 1.4 5.6 4.6-1 3.2-5.6 3.6-7.2 1-1-1.8-.4-4.6 1.6-5.6z"/><circle cx="26.5" cy="44" r="2.6"/><circle cx="37.5" cy="21.5" r="1.8"/><circle cx="19.5" cy="36" r="2"/></g>
     <ellipse cx="22.5" cy="18" rx="2.6" ry="5" fill="#fff" opacity=".65" transform="rotate(-24 22.5 18)"/></svg>`}
 // o: otro dragón (de tu colección): {st: etapa, col: color, dec: adorno de su especie}
-function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=artHex(o.col||casCol()),H=o.st!=null?'':cas.pet.hat,id=artId();
+function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=artHex(o.col||casCol()),H=o.hat!=null?o.hat:o.st!=null?'':cas.pet.hat,id=artId();
   if(!s)return casEgg(sz,c,id);
   const k=fit?1:[0,.62,.74,.86,.95,1][s],big=s>=5,adult=s>=4,wing=s>=2;
   const sad=happy==='sad';if(sad)happy=false;
@@ -3515,6 +3517,11 @@ function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=
   const hat=H==='h-gorro'?`<path d="M38.5 14q7.5-15 17 0z" fill="#d4523f" ${hO}/><path d="M42 9q4-3 9 0" stroke="#e8786a" stroke-width="1.4" fill="none"/><circle cx="47" cy="3.2" r="3.2" fill="#fff" stroke="#c9b9a6" stroke-width=".8"/><rect x="37" y="11.4" width="19.6" height="4.6" rx="2.3" fill="#fff" stroke="#c9b9a6" stroke-width=".8"/>`
     :H==='h-mago'?`<path d="M36.5 15l10-23 10 23z" fill="#3b3fa3" stroke="#22256b" stroke-width="1" stroke-linejoin="round"/><path d="M40.5 10.5l12 0" stroke="#5257c4" stroke-width="2"/><circle cx="44.5" cy="4" r="1.4" fill="#ffd54a"/><path d="M50 9.6l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#ffd54a"/><ellipse cx="46.5" cy="15.2" rx="13.5" ry="3.2" fill="#2c2f80" stroke="#1c1e5a" stroke-width=".8"/>`
     :H==='h-corona'?`<path d="M37 14.5l2-10.5 5 6.2 3-8.4 3 8.4 5-6.2 2 10.5z" fill="#f2c230" stroke="#9c7210" stroke-width="1" stroke-linejoin="round"/><rect x="37" y="12.6" width="20" height="2.6" rx="1" fill="#e0a91e" stroke="#9c7210" stroke-width=".7"/><circle cx="47" cy="9.6" r="1.6" fill="#d4523f"/><circle cx="41.4" cy="11" r="1" fill="#3f7fd8"/><circle cx="52.6" cy="11" r="1" fill="#3f7fd8"/>`
+    :H==='h-pirata'?`<path d="M34.5 14.6q12.5-16 25 0q-12.5-4.4-25 0z" fill="#23232b" stroke="#000" stroke-width="1" stroke-linejoin="round"/><path d="M33 14.4q14-5 28 0l-1.4 2.2q-12.6-4-25.2 0z" fill="#33333d" stroke="#000" stroke-width=".8"/><circle cx="47" cy="8.6" r="2.4" fill="#fff"/><path d="M45.2 11.6l3.6 0M45.6 10.8l2.8 2.2M48.4 10.8l-2.8 2.2" stroke="#fff" stroke-width=".8"/><path d="M36.5 12.6q10.5-3.6 21 0" stroke="#d9a520" stroke-width=".8" fill="none"/>`
+    :H==='h-lazo'?`<path d="M47 11.4l-9-5.4v10.6zM47 11.4l9-5.4v10.6z" fill="#ff7fae" stroke="#b8436f" stroke-width="1" stroke-linejoin="round"/><circle cx="47" cy="11.4" r="2.6" fill="#ff5c95" stroke="#b8436f" stroke-width=".9"/>`
+    :H==='h-laurel'?`<path d="M37 14q10 4 20 0" stroke="#4f8a3a" stroke-width="1.4" fill="none"/>${[38.5,42,45.5,49,52.5,56].map((x,i)=>`<ellipse cx="${x}" cy="${13.6-(i===2||i===3?0:.8)}" rx="2.2" ry="1.2" transform="rotate(${i<3?-30:30} ${x} 13.4)" fill="#6dbb52" stroke="#3f7a2e" stroke-width=".6"/>`).join('')}`
+    :H==='h-halo'?`<ellipse cx="47" cy="5" rx="10" ry="3" fill="none" stroke="#f2c230" stroke-width="2.4"/><ellipse cx="47" cy="5" rx="10" ry="3" fill="none" stroke="#fff3a8" stroke-width=".8"/>`
+    :H==='h-gafas'?`<path d="M54.6 27.6h11.6q.6 6-3.6 7-5.4.8-7.4-2.2z" fill="#1c1c26" stroke="#000" stroke-width=".9"/><path d="M57 28.6l3 0" stroke="#fff" stroke-width="1" opacity=".6"/><path d="M54.8 28.2L46 26.4" stroke="#1c1c26" stroke-width="1.4" stroke-linecap="round"/>`
     :H==='h-bufanda'?`<path d="M33.5 40.5q13 6.5 26 0l1.2 5.2q-14.2 6.6-28.4 0z" fill="#d4523f" ${hO}/><path d="M37 43.4q11 4 22 0" stroke="#f0d0c8" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/><path d="M52.4 44.6l3.2 10.4-5.2 1-2.2-10.2z" fill="#b8432f" ${hO}/>`:'';
   return`<svg class="dragon${happy?' happy':''}${sad?' sad':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><defs>
     <radialGradient id="${id}b" cx="40" cy="26" r="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${artL(c,.38)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
@@ -3542,7 +3549,7 @@ function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=
     <ellipse cx="70.2" cy="40.6" rx="6.2" ry="3.8" fill="${artL(c,.3)}" opacity=".35"/>
     <ellipse cx="74.4" cy="35.6" rx="1.2" ry=".85" fill="${ol}"/><ellipse cx="76.4" cy="38" rx="1" ry=".75" fill="${ol}"/>
     ${eye}${brow}${mouth}<ellipse cx="54.6" cy="38.6" rx="3.2" ry="2" fill="#ff9aa8" opacity=".7"/>
-    ${o.dec?casDec(o.dec):''}${H==='h-bufanda'?hat:hat?`<g transform="translate(7.5 4.2)">${hat}</g>`:''}</g></svg>`}
+    ${o.dec?casDec(o.dec):''}${H==='h-bufanda'||H==='h-gafas'?hat:hat?`<g transform="translate(7.5 4.2)">${hat}</g>`:''}</g></svg>`}
 // adornos de cada especie, en las coordenadas del dibujo
 function casDec(d){
   if(d==='flame')return'<path d="M3.6 47.6C-1.4 43 -.4 36.4 4.4 33c-.4 3.6 1.4 5.4 3.4 5.2 0 3.6-.8 6.8-4.2 9.4z" fill="#f2a53a" stroke="#b85e1a" stroke-width=".9" stroke-linejoin="round"/><path d="M4.2 45c-2.2-2.4-1.8-5.2 0-6.8 0 1.8.8 2.6 2 2.6-.2 1.8-.8 3.2-2 4.2z" fill="#ffe07a"/>';
@@ -3553,7 +3560,7 @@ function casDec(d){
   if(d==='shine')return'<path d="M81 13l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff3a8" stroke="#d9b42a" stroke-width=".5"/><path d="M24 22l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff3a8" stroke="#d9b42a" stroke-width=".5"/><path d="M87 50l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff3a8" stroke="#d9b42a" stroke-width=".5"/>';
   return''}
 // la cara (el círculo del nivel, arriba): de frente
-function casHead(sz){const P=petComp(),s=P?3:casStage(),c=artHex(P?P.col:casCol()),id=artId(),ol=artD(c,.5);
+function casHead(sz){if(petAway())return petAwayIco().replace('width="34" height="30"',`width="${sz}" height="${sz}"`);const P=petComp(),s=P?3:casStage(),c=artHex(P?P.col:casCol()),id=artId(),ol=artD(c,.5);
   if(!s)return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><defs><radialGradient id="${id}e" cx="15" cy="12" r="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#f2e7cd"/><stop offset="1" stop-color="#d6c29a"/></radialGradient></defs><path d="M20 5.5c7 0 11.5 11 11.5 18.4S26.4 35 20 35 8.5 31.3 8.5 23.9 13 5.5 20 5.5z" fill="url(#${id}e)" stroke="#9c845a" stroke-width="1.4"/><g fill="${c}" stroke="${ol}" stroke-width=".7"><circle cx="16" cy="18" r="2.6"/><circle cx="24" cy="26" r="3.2"/><circle cx="17" cy="29" r="1.6"/></g></svg>`;
   return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><defs><radialGradient id="${id}f" cx="14" cy="11" r="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${artL(c,.4)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${artD(c,.26)}"/></radialGradient><linearGradient id="${id}h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cdb27e"/><stop offset="1" stop-color="#fffaf0"/></linearGradient></defs>
     <path d="M11.6 12.6 7.4 2.6l8.4 6.2zM28.4 12.6l4.2-10-8.4 6.2z" fill="url(#${id}h)" stroke="#9c8152" stroke-width=".9" stroke-linejoin="round"/>
@@ -3688,7 +3695,8 @@ const casNew=()=>({m:0,tot:0,b:{},pet:{n:'',g:0,col:'c-verde',hat:'',toy:''},own
 function casFix(c){const N=casNew(),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.floor(v):0};
   if(!obj(c))return N;const r=Object.assign(N,c);
   r.m=num(r.m);r.tot=Math.max(num(r.tot),r.m);r.pend=num(r.pend);
-  for(const k of['b','own','trs','eggs','drs'])if(!obj(r[k]))r[k]=k==='own'?casNew().own:{};
+  if(r.bond!=null&&!obj(r.bond))delete r.bond;if(typeof r.hn!=='string')r.hn='';
+  for(const k of['b','own','trs','eggs','drs','rk','hs'])if(!obj(r[k]))r[k]=k==='own'?casNew().own:{};
   for(const k in r.b)r.b[k]=Math.min(3,num(r.b[k]));
   r.own['c-verde']=1;r.own['b-rojo']=1;
   r.pet=Object.assign(casNew().pet,obj(r.pet)?r.pet:{});r.pet.g=num(r.pet.g);r.pet.n=typeof r.pet.n==='string'?r.pet.n.replace(/[<>&"]/g,'').slice(0,16):'';
@@ -3713,25 +3721,27 @@ function casEarn(xp){const n=casCoins(xp);if(!n)return 0;cas.m+=n;cas.tot+=n;cas
 const casChestOk=()=>cas.act===today()&&cas.chest!==today();
 function casChest(){if(!casChestOk())return;const n=15+Math.floor(Math.random()*26);cas.m+=n;cas.tot+=n;cas.chest=today();
   // a veces, además, un regalo de la tienda que aún no tienes (de los baratos)
-  let gift=null;if(Math.random()<.25){const L=CAS_SH.filter(x=>!x.tr&&!cas.own[x.id]&&x.c>0&&x.c<=45&&casReqOk(x.r));if(L.length){gift=L[Math.floor(Math.random()*L.length)];cas.own[gift.id]=1}}
+  let gift=null;if(Math.random()<.25){const L=CAS_SH.filter(x=>!x.tr&&!x.mer&&!x.rk&&!cas.own[x.id]&&x.c>0&&x.c<=45&&casReqOk(x.r));if(L.length){gift=L[Math.floor(Math.random()*L.length)];cas.own[gift.id]=1}}
   casSave();sfx('lv');casUI.tip=`¡Cofre del día: ${n} monedas${gift?` y ${gift.n.toLowerCase()}`:''}!`;casUI.tipT=Date.now();render()}
 function casUp(id){const B=CAS_B.find(b=>b.id===id),l=casLv(id);if(!B||l>=3)return;const c=B.c[l],rq=B.r[l];
   if(!casReqOk(rq)){toast(`Para mejorarlo: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}.`);return}
   if(cas.m<c){toast(`Te faltan ${c-cas.m} monedas.`);return}
   cas.m-=c;cas.b[id]=l+1;casSave();sfx('end');casUI.tip=id==='nido'?'¡Nido más grande! Ahora puedo crecer más.':`¡${B.n}: nivel ${l+1}!`;casUI.tipT=Date.now();render()}
-function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
+function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(casAway()){toast(`${cas.pet.n||'Tu dragón'} está explorando: dale de comer cuando vuelva.`);return}if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
   if(s0>=casCap()&&(s0===CAS_ST.length-1||cas.pet.g+F.g>=CAS_ST[s0+1].g)){toast(s0===CAS_ST.length-1?'Tu dragón ya es un gran dragón.':'Para seguir creciendo necesita un nido más grande: mejóralo en «Construir».');return}
   if(cas.m<F.c){toast(`Te faltan ${F.c-cas.m} monedas.`);return}
-  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');if(s1>s0)later(()=>casCelebrate(s1),250);
+  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();bondAdd('come');sfx(s1>s0?'lv':'move');if(s1>s0)later(()=>casCelebrate(s1),250);
   casUI.tip=s1>s0?(s0===0?'¡Ha nacido tu dragón! Ponle nombre.':`¡Ha crecido! Ya es ${CAS_ST[s1].n.toLowerCase()}.`):['¡Ñam!','¡Qué rico!','¡Gracias!','¡Más, más!'][Math.floor(Math.random()*4)];casUI.tipT=Date.now();render()}
 function casBuy(id){const it=CAS_SH.find(x=>x.id===id);if(!it)return;
+  if(it.rk&&!cas.own[id]){toast(`Es el premio por una racha de ${it.rk} días seguidos.`);return}
+  if(it.mer&&!cas.own[id]){toast('Solo lo vende el mercader ambulante, algunos días.');return}
   if(it.tr&&!cas.own[id]){const J=REG[it.tr-1];toast(`Es el tesoro ${J?regDe(J):''}: vence a su jefe en la Ruta.`);return}
   if(!cas.own[id]&&!casReqOk(it.r)){toast(`Para conseguirlo: ${casReqTxt(it.r).replace(/^./,m=>m.toLowerCase())}.`);return}
   if(!cas.own[id]){if(cas.m<it.c){toast(`Te faltan ${it.c-cas.m} monedas.`);return}cas.m-=it.c;cas.own[id]=1;sfx('end')}
   // comprar o tocar algo tuyo: te lo pones (tocar lo que llevas puesto en sombreros o juguetes: te lo quitas)
   if(it.k==='col')cas.pet.col=id;else if(it.k==='ban')cas.ban=id;else if(it.k==='hat')cas.pet.hat=cas.pet.hat===id?'':id;else if(it.k==='toy')cas.pet.toy=cas.pet.toy===id?'':id;
   casSave();render()}
-function casPet(){if(casAway()){casUI.tip=`Está explorando ${cas.exp.lug}. Vuelve ${casHora(cas.exp.back)}.`;casUI.tipT=Date.now();render();return}const s=casStage();if(!s){casUI.tip='Todavía es un huevo: dale de comer para que nazca.';casUI.tipT=Date.now();render();return}
+function casPet(){if(casAway()){casUI.tip=`Está explorando ${cas.exp.lug}. Vuelve ${casHora(cas.exp.back)}.`;casUI.tipT=Date.now();render();return}const s=casStage();if(s)bondAdd('toca');if(!s){casUI.tip='Todavía es un huevo: dale de comer para que nazca.';casUI.tipT=Date.now();render();return}
   // tocarlo: te cuenta algo; con un juguete, juega (y crece un poquito, una vez al día)
   if(cas.pet.toy&&cas.pd!==today()&&s<casCap()+1){cas.pd=today();cas.pet.g+=2;casSave();casUI.tip='¡Qué bien lo paso jugando contigo!'}
   else casUI.tip=CAS_TIPS[Math.floor(Math.random()*CAS_TIPS.length)];
@@ -3746,7 +3756,7 @@ function casSeg(){return`<div class="seg casseg" id="segCas">${CASV.map(([k,t])=
 function casTab(){const on=k=>casV==='todo'||casV===k;const s=casStage(),cap=casCap(),nx=CAS_ST[s+1],P=cas.pet,tip=casUI.tip&&Date.now()-casUI.tipT<6000?casUI.tip:'';
   const coin=n=>`<span class="coin" aria-hidden="true"></span><b>${fmtN(n)}</b>`;
   let x=`<div class="casbar"><span class="casm" aria-label="${cas.m} monedas">${coin(cas.m)} <span>monedas</span></span>${casChestOk()?`<button class="btn pri" data-a="caschest">${ico('gift')} Abrir el cofre del día</button>`:cas.chest===today()?'<span class="sub">Cofre de hoy abierto ✓</span>':'<span class="sub">Haz algo hoy y abrirás el cofre del día</span>'}</div>`;
-  x+=`<div class="casview">${casScene()}<button class="caspet" data-a="caspet" aria-label="Tocar a tu dragón">${casAway()?petAwayIco().replace('width="34" height="30"','width="64" height="56"'):casDragon(s>=4?86:72,!!tip)}</button>${tip?`<p class="castip" role="status">${escH(tip)}</p>`:''}</div>`;
+  x+=`<div class="casview">${casScene()}<button class="caspet${casTrickNow()?' trk-'+casTrickNow():''}" data-a="caspet" aria-label="Tocar a tu dragón">${casTrickFx(casTrickNow())}${casAway()?petAwayIco().replace('width="34" height="30"','width="64" height="56"'):casDragon(s>=4?86:72,!!tip)}</button>${tip?`<p class="castip" role="status">${escH(tip)}</p>`:''}</div>`;
   x+=casSeg();
   // el dragón
   if(on('drag'))x+=`<h3 class="lab">Tu dragón</h3><div class="caspc"><label class="vh" for="casName">Nombre de tu dragón</label><input id="casName" class="rpgnm" maxlength="16" placeholder="${s?'Ponle nombre':'(cuando nazca, ponle nombre)'}" autocomplete="off" spellcheck="false" value="${escH(P.n||'')}"${s?'':' disabled'}>
@@ -3755,15 +3765,16 @@ function casTab(){const on=k=>casV==='todo'||casV===k;const s=casStage(),cap=cas
     ${nx?`<div class="xpb"><i style="width:${Math.min(100,(P.g-CAS_ST[s].g)/(nx.g-CAS_ST[s].g)*100).toFixed(0)}%"></i></div>`:''}
     ${s>=cap&&nx?`<p class="warn">Para que siga creciendo, mejora el nido del dragón.${cas.pend>0?` Tiene guardados ${fmtN(cas.pend)} de crecimiento para entonces.`:''}</p>`:''}</div>
     <div class="casfood">${CAS_F.map(f=>{const lk=!casReqOk(f.r);return`<button class="casf${lk?' lk':''}" data-a="casfeed" data-v="${f.id}"${cas.m<f.c||lk?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(f.r))}"`:''}><span class="e" aria-hidden="true">${ico(lk?'lock':f.e,lk?'mut':'')}</span><span>${f.n}</span><small>${coin(f.c)} · +${f.g}</small></button>`}).join('')}</div>`;
-  if(on('drag'))x+=casExpSection();if(on('col'))x+=casDrSection();
+  if(on('drag'))x+=bondSection()+casExpSection()+histSection();if(on('col'))x+=casDrSection();
   // construir
   if(on('cons'))x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`${ico('lock','mut')} Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
   // tienda
-  const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
+  const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k&&(!i.mer||cas.own[i.id])).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
+    if(i.rk&&!own)return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true">${ico('lock','mut')} ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · racha de ${i.rk} días</button>`;
     if(i.tr&&!own){const J=REG[i.tr-1];return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true" title="Tesoro ${J?regDe(J):''}">${ico('lock','mut')} ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · tesoro</button>`}
     const lk=!own&&!casReqOk(i.r);return`<button class="chip${on?' on':''}" data-a="casbuy" data-v="${i.id}" aria-pressed="${on}"${!own&&(cas.m<i.c||lk)?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(i.r))}"`:''}>${lk?ico('lock','mut')+' ':''}${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n}${own?'':` · ${coin(i.c)}`}</button>`}).join('')}</div>`;
   if(on('trof'))x+=casTrofSection();
-  if(on('tien'))x+=`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
+  if(on('tien'))x+=merSection()+`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
   if(on('tien')||on('drag'))x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva ${ico('lock','mut')} pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Tu dragón crece comiendo y también con tu ajedrez: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros pasos (+5) y cada récord de Elo.</li><li>Cada jefe de la Ruta guarda un tesoro para tu castillo: un color o un estandarte que no se compran, y monedas.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
   return x}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='casName'){cas.pet.n=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,16);casSave();render()}});
@@ -3783,7 +3794,7 @@ function petWatch(){if(petAway())return;
   if(!game||game!==petUI.g){petUI.g=game;petUI.n=moves.length;petUI.ev=null;petUI.cast=false;petUI.over='';petUI.last=-9;
     if(game&&casStage()&&!over&&moves.length<=(game.base||0)+1)petSay(petT('start'),'happy');return}
   if(over&&petUI.over!==over){petUI.over=over;const w=over.indexOf('Has ganado')>=0,l=over.indexOf('Gana la máquina')>=0||/rendido|abandonado/.test(over);
-    petSay(petT(w?'win':l?'lose':'draw'),w?'happy':l?'sad':'');return}
+    petSay(petT(w?'win':l?'lose':'draw'),w?'happy':l?'sad':'');if(!petComp()&&moves.length-(game.base||0)>=10)bondAdd('juega');return}
   if(over||moves.length===petUI.n)return;
   const n=moves.length,m=moves[n-1],mine=m&&cOf(m.p)===pc,duoG=!!game.duo;petUI.n=n;if(!m||duoG)return;
   const cap=m.c?m.c.toLowerCase():'',cv=PET_V[cap]||0,yev=e=>e==null?null:(pc==='w'?e:-e);
@@ -3804,9 +3815,9 @@ function petPaint(){const b=$('petMini'),s=$('petSay'),row=$('evalrow');if(!b)re
   s.hidden=!petUI.said;if(petUI.said)s.textContent=petUI.said}
 function petAwayIco(){return'<svg viewBox="0 0 40 34" width="34" height="30" aria-hidden="true"><path d="M4 8l10-4 12 4 10-4v22l-10 4-12-4-10 4z" fill="#f3e4c7" stroke="#8c7a5a" stroke-width="1.5"/><path d="M14 4v22M26 8v22" stroke="#c9b48c" stroke-width="1.2"/><path d="M9 18l6-4 6 5 7-6" fill="none" stroke="#d4523f" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M27 10l3 3m0-3l-3 3" stroke="#d4523f" stroke-width="1.6"/></svg>'}
 function petSync(){casSync();const dlgOpen=($('petDlg')&&!$('petDlg').hidden)||($('helloDlg')&&!$('helloDlg').hidden);
-  if(!dlgOpen&&!casBusy()&&!rpgQuiet){if(casBackOk()){casExpBack();return}if(cas.celD){casDrCelShow(cas.celD);return}}
-  if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
-function petPoke(){if(petAway()){petSay(`Estoy explorando ${cas.exp.lug}. ¡Vuelvo ${casHora(cas.exp.back)}!`);petPaint();return}if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petT('tip')+petPick(CAS_TIPS),'happy');petPaint()}
+  if(rpgOn&&!dlgOpen&&!casBusy()){if(!rpgQuiet){if(casBackOk()){casExpBack();return}if(cas.celD){casDrCelShow(cas.celD);return}}if(cas.cel&&!casAway()){casCelShow(cas.cel);return}if(engPending())return}
+  if(petShow())petWatch();petPaint()}
+function petPoke(){if(!petComp()&&!casAway())bondAdd('toca');if(petAway()){petSay(`Estoy explorando ${cas.exp.lug}. ¡Vuelvo ${casHora(cas.exp.back)}!`);petPaint();return}if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petT('tip')+petPick(CAS_TIPS),'happy');petPaint()}
 
 // ---------- tu dragón crece con tu ajedrez ----------
 // Además de la comida: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros
@@ -3832,7 +3843,7 @@ function casSync(){casEggSync();let n=0,why='';
 // ---------- tu dragón en toda la app ----------
 // La cabeza (para la cabecera): el huevo si aún no ha nacido.
 // Lo que dice tu dragón en un panel (desafíos, temas, repaso): solo si ya ha nacido y está el modo aventura
-const petOk=()=>rpgOn&&casStage()>0;
+const petOk=()=>rpgOn&&!petAway()&&(!!petComp()||casStage()>0);
 const mainName=()=>escH(cas.pet.n||'Tu dragón');
 const petName=()=>{const C=petComp();return C?escH(C.nm):mainName()};
 function petLine(t,mood){return petOk()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,mood,true,petLook())}</span><b>${petName()}:</b> ${t}</p>`:''}
@@ -3850,19 +3861,22 @@ function petEx(e,ok){if(!petOk()||!act)return'';const k=(act.i||0)+(e&&e.r||0)+(
 // ---------- celebración cuando crece ----------
 // Al pasar de etapa: una ventana con su forma nueva y lo que le falta para la siguiente. Si estás en medio de una partida,
 // espera a que acabe. En las pruebas (rpgQuiet) no sale sola.
-const casBusy=()=>tab==='play'&&!act&&game&&!over;
-function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()){cas.cel=s1;casSave();return}casCelShow(s1)}
+const casBusy=()=>!!(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0));   // en mitad de una partida (con alguna jugada)
+function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()||casAway()){cas.cel=Math.max(cas.cel||0,s1);casSave();return}casCelShow(s1)}
 function casCelShow(s1){cas.cel=0;casSave();sfx('hatch');const N=mainName(),nx=CAS_ST[s1+1],cap=casCap();
   petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
     <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
     ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
     <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`)}
 // ventana del dragón (celebración y saludo): Escape o tocar fuera la cierra
-function petDlg(h){let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
+function petDlg(h){{const o=$('petDlg');if(o&&!o.hidden){(petDlg.q||(petDlg.q=[])).push(h);return}}petDlg.n=(petDlg.n||0)+1;let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
   $('petIn').innerHTML=h;el.hidden=false;document.body.classList.add('noscroll');const b=el.querySelector('[data-pd]');if(b)b.focus()}
 function petDlgClose(go){const el=$('petDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');
+  if(petDlg.q&&petDlg.q.length){const h=petDlg.q.shift();setTimeout(()=>{const o=$('petDlg');if(o&&!o.hidden)petDlg.q.unshift(h);else petDlg(h)},220)}
   if(go&&go.startsWith('comp-')){casCompSet(go.slice(5));return}
   if(go&&go.startsWith('cas-')){casTo(go.slice(4));rpgShow(true,'cas');return}
+  if(go&&go.startsWith('hist-')){histShow(+go.slice(5));return}
+  if(go==='mis'){rpgShow(true,'mis');return}
   if(go==='cas')rpgShow(true,'cas');else if(go&&go.startsWith('plan')){const t=document.createElement('button');t.dataset.a='plan';t.dataset.i=go.slice(4);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}else render()}
 document.addEventListener('click',e=>{const el=$('petDlg');if(!el||el.hidden)return;const b=e.target.closest('#petDlg [data-pd]');if(b){petDlgClose(b.dataset.pd);return}if(e.target===el)petDlgClose()});
 document.addEventListener('keydown',e=>{const el=$('petDlg');if(!el||el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();petDlgClose();return}
@@ -3962,7 +3976,7 @@ function casDrCelShow(id){const D=DRS.find(d=>d.id===id);cas.celD='';casSave();i
   petDlg(`<div class="hatch born">${casDragon(110,true,true,{st:3,col:D.col,dec:D.dec})}</div><h2 id="petT">¡Ha nacido ${D.nm}!</h2><p class="ln">Es un <b>${D.n.toLowerCase()}</b>, ${petChTxt(D.ch)}, y ya vive en tu castillo, con ${mainName()}. Si quieres, puede acompañarte en las partidas.</p><div class="lact"><button class="btn pri" data-pd="comp-${D.id}">Que me acompañe</button><button class="btn" data-pd="ok">¡Hola, ${D.nm}!</button></div>`)}
 function casDrSection(){const E=casEggs(),H=casDrs(),n=Object.keys(H).length;
   const C=petComp(),mini=o=>casDragon(22,false,true,o).replace('class="dragon','class="dragon dmini');
-  const who=n?`<p class="lab" style="margin:4px 0 6px">Te acompaña en las partidas</p><div class="chips" role="group" aria-label="Quién te acompaña">${[['',mainName(),undefined],...DRS.filter(D=>H[D.id]).map(D=>[D.id,D.nm,{st:3,col:D.col,dec:D.dec}])].map(([id,nm,o])=>{const on=(C?C.id:'')===id;return`<button class="chip pchip${on?' on':''}" data-a="cascomp" data-v="${id}" aria-pressed="${on}">${mini(o)}${nm}</button>`}).join('')}</div>`:'';
+  const who=n?`<p class="lab" style="margin:4px 0 6px">Te acompaña en las partidas</p><div class="chips" role="group" aria-label="Quién te acompaña">${[['',mainName()+(casAway()?' · explorando':''),undefined],...DRS.filter(D=>H[D.id]).map(D=>[D.id,D.nm,{st:3,col:D.col,dec:D.dec}])].map(([id,nm,o])=>{const on=(C?C.id:'')===id;return`<button class="chip pchip${on?' on':''}" data-a="cascomp" data-v="${id}" aria-pressed="${on}">${mini(o)}${nm}</button>`}).join('')}</div>`:'';
   return`<h3 class="lab">Tu colección de dragones <small>${n} de ${DRS.length}</small></h3>${who}<div class="drgrid">${DRS.map(D=>{
     if(H[D.id])return`<div class="drc on${C&&C.id===D.id?' comp':''}">${casDragon(54,false,true,{st:3,col:D.col,dec:D.dec})}<b>${D.nm}</b><small>${D.n} · ${PET_CH.find(c=>c[0]===D.ch)[1].toLowerCase()}</small>${C&&C.id===D.id?'<small class="drw">Te acompaña</small>':''}</div>`;
     if(E[D.id]){const p=casEggPct(D.id);return`<div class="drc egg">${casDragon(44,false,true,{st:0,col:D.col})}<b>Huevo</b><small>${D.n}</small><div class="xpb sm" role="progressbar" aria-label="Incubación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}"><i style="width:${Math.round(p*100)}%"></i></div></div>`}
@@ -3980,19 +3994,20 @@ const EXP_LUG=['el Bosque de las Tácticas','las cuevas del Desfiladero','las nu
 const casAway=()=>!!(cas.exp&&cas.exp.back),casBackOk=()=>casAway()&&Date.now()>=cas.exp.back;
 const rndI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function casHora(t){const d=new Date(t),h=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return new Date().toDateString()===d.toDateString()?`a las ${h}`:`mañana a las ${h}`}
-function casExpGo(h){const E=EXP.find(x=>x.h===h);if(!E||!casStage()||casAway())return;
+function casExpGo(h){const E=EXP.find(x=>x.h===h);if(!E||!casStage()||casAway())return;bondAdd('explora');
   cas.exp={h,t0:Date.now(),back:Date.now()+h*3600e3,lug:EXP_LUG[rndI(0,EXP_LUG.length-1)]};casSave();sfx('pet');casUI.tip='';render()}
 function casExpCall(){if(!casAway())return;if(casBackOk()){casExpBack();return}cas.exp=null;casSave();toast(`${cas.pet.n||'Tu dragón'} ha vuelto antes de tiempo, sin traer nada.`);render()}
 function casExpBack(){const E=EXP.find(x=>x.h===cas.exp.h)||EXP[0],lug=cas.exp.lug;cas.exp=null;
-  const m=rndI(...E.m),g=rndI(...E.g);cas.m+=m;cas.tot+=m;const add=casGrow(g);
+  const m=rndI(...E.m),g=rndI(...E.g),s0=casStage();cas.m+=m;cas.tot+=m;const add=casGrow(g),s1=casStage();
   let gift=null,egg=null;
-  if(Math.random()<E.gift){const L=CAS_SH.filter(x=>!x.tr&&!cas.own[x.id]&&x.c>0&&x.c<=70&&casReqOk(x.r));if(L.length){gift=L[rndI(0,L.length-1)];cas.own[gift.id]=1}}
+  if(Math.random()<E.gift){const L=CAS_SH.filter(x=>!x.tr&&!x.mer&&!x.rk&&!cas.own[x.id]&&x.c>0&&x.c<=70&&casReqOk(x.r));if(L.length){gift=L[rndI(0,L.length-1)];cas.own[gift.id]=1}}
   if(Math.random()<E.egg){const L=DRS.filter(d=>!d.leg&&!casDrHas(d.id));if(L.length){egg=L[rndI(0,L.length-1)];casEggGive(egg.id,true)}}
   casSave();sfx('hatch');
   const li=[`<li><span class="coin" aria-hidden="true"></span> ${m} monedas</li>`,`<li>${ico('apple')} Comida: ${add?`+${add} de crecimiento`:`+${g} de crecimiento, guardado hasta que tenga un nido más grande`}</li>`];
   if(gift)li.push(`<li>${ico('gift')} Un regalo: ${gift.n.toLowerCase()}</li>`);if(egg)li.push(`<li>${ico('egg')} ¡Un huevo de ${egg.n.toLowerCase()}!</li>`);
   petDlg(`<div class="hatch born">${casDragon(100,true)}</div><h2 id="petT">¡${mainName()} ha vuelto!</h2><p class="ln">Ha explorado ${lug} y trae:</p><ul class="explist">${li.join('')}</ul>
-    <div class="lact"><button class="btn pri" data-pd="ok">¡Gracias!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`)}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Gracias!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`);
+  if(s1>s0)casCelebrate(s1)}
 function casExpSection(){const N=mainName();if(!casStage())return'';
   if(casAway()){const left=Math.max(0,cas.exp.back-Date.now()),hh=Math.floor(left/3600e3),mm=Math.ceil(left%3600e3/60e3);
     return`<h3 class="lab">Expedición</h3><div class="expbox"><p class="ln">${N} está explorando ${cas.exp.lug}. Vuelve <b>${casHora(cas.exp.back)}</b> (${hh?`${hh} h `:''}${mm} min).</p><div class="lact"><button class="btn" data-a="casexpx">Llamarlo ya (vuelve sin nada)</button></div></div>`}
@@ -4001,6 +4016,7 @@ function casExpSection(){const N=mainName();if(!casStage())return'';
 function casTrofSection(){const l=casLv('trof');
   if(!l)return`<h3 class="lab">Sala de trofeos</h3><p class="sub">Constrúyela en «Construir» y aquí verás las regiones que conquistas y tus logros.</p>`;
   let x=`<h3 class="lab">Sala de trofeos</h3><p class="lab" style="margin-top:4px">Regiones</p><div class="trreg">${REG.map(J=>{const w=rpg&&rpg.jefes[J.n];return`<span class="trb${w?' on':''}" title="${escH(J.nm)}${w?': conquistada el '+fmtD(w):': sin conquistar'}">${ico('flag',w?'':'mut')} ${J.c}<span class="vh">${w?', conquistada':', sin conquistar'}</span></span>`}).join('')}</div>`;
+  {const L=ligSt();if(L&&L.n)x+=`<p class="lab" style="margin-top:10px">Liga de la semana</p><p class="sub trlig">${ico('trophy')} Mejor división: <b style="color:${LIG_DIV[L.best].c}">${LIG_DIV[L.best].n}</b> · ${L.top} ${L.top===1?'vez':'veces'} primero · ${L.n} ${L.n===1?'semana':'semanas'}</p>`}
   const got=logP||{};
   if(l>=2){const C={};for(const L of LOGROS){const c=C[L[1]]||(C[L[1]]={n:0,t:0});c.t++;if(got[L[0]])c.n++}
     x+=`<p class="lab" style="margin-top:10px">Medallas</p><div class="trmed">${Object.entries(C).map(([k,c])=>`<span class="trm" title="${c.n} de ${c.t}">${ico('med-'+(c.n>=c.t?'g':c.n*2>=c.t?'s':c.n?'b':'n'))}${k}<small>${c.n}/${c.t}</small></span>`).join('')}</div>`}
@@ -4010,7 +4026,7 @@ function casTrofSection(){const l=casLv('trof');
 // elegir quién te acompaña
 const petChTxt=c=>{const x=PET_CH.find(k=>k[0]===c);return x?x[1].toLowerCase():''};
 function casCompSet(id){id=id&&casDrs()[id]?id:'';if((cas.comp||'')===id)return;cas.comp=id;casSave();petUI.said='';sfx('pet');
-  const C=petComp();toast(C?`${C.nm} te acompaña ahora en las partidas.`:`${mainName()} vuelve a acompañarte.`);render()}
+  const C=petComp();toast(C?`${C.nm} te acompaña ahora en las partidas.`:casAway()?`${mainName()} está explorando: te acompañará cuando vuelva.`:`${mainName()} vuelve a acompañarte.`);render()}
 // ---------- hoja del personaje ----------
 let rpgUI={open:false,tab:'cas',eq:'tab',ret:null};
 const RPG_AB={tac:'TÁC',calc:'CÁL',vis:'VIS',juic:'JUI',aper:'APE',fin:'FIN'};
@@ -4042,7 +4058,7 @@ function rpgCard(){
   else if(t==='mis'){
     hoyGet();const R=rachaNow();
     x+=`<h3 class="lab">Misiones de hoy <span class="rch${R.cur?' on':''}"><b>${R.cur}</b> ${R.cur===1?'día':'días'} de racha</span></h3><div class="topics">${hoy.goals.map(g=>{const G=goalText(g);return`<button class="topic${G.s.ok?' hecho':''}" data-a="hoy" data-k="${g.k}"><span class="tick">${G.s.ok?'✓':G.s.v+'/'+G.s.n}</span><span class="tt">${G.t}<small>${G.d}</small></span><span class="xpt">${G.s.ok?'✓ ':''}+${RPG_MIS}</span></button>`}).join('')}</div>
-      <p class="sub" style="margin-top:6px">${hoy.done?'¡Todas cumplidas! Mañana, más.':`Si las cumples todas, ${RPG_MALL} XP más y un día más de racha.`}</p>${rpgWeekRow()}`}
+      <p class="sub" style="margin-top:6px">${hoy.done?'¡Todas cumplidas! Mañana, más.':`Si las cumples todas, ${RPG_MALL} XP más y un día más de racha.`}</p>${rpgWeekRow()}${rkLine()}${ligCard()}`}
   else if(t==='gri')x+=griTab();
   else{
     const k=rpgUI.eq,L=rwList(k),cur=k==='tit'?rpg.eq.tit:rwFind(k,rpg.eq[k]).id,B='r..k.pp..N..P..K'.split('');
@@ -4060,6 +4076,152 @@ function rpgShow(v,tab){if(tab)rpgUI.tab=tab;if(v===rpgUI.open){if(v)render();re
   if(v){if(hoyOpen)hoyOpen=false;rpgUI.ret=document.activeElement}render();
   if(v){const x=document.querySelector('#rpgIn .xbtn');if(x)x.focus()}else if(rpgUI.ret&&rpgUI.ret.isConnected&&rpgUI.ret.focus)rpgUI.ret.focus()}
 const rpgRefocus=sel=>{const b=document.querySelector(sel);if(b)b.focus()};
+// ---------- para volver cada día: liga de la semana, mercader, premios por racha, cariño y trucos, la historia ----------
+// Todo sale de cuentas que no necesitan servidor: un generador de números con semilla (la semana, el día).
+function engHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function engRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const engDlgOk=()=>rpgOn&&!rpgQuiet;
+// ===== cosas nuevas para tu dragón: del mercader (mer) y premios por racha (rk) =====
+CAS_SH.push(
+  {id:'m-turq',k:'col',n:'Turquesa',c:90,v:'#2bb3a8',mer:1},{id:'m-coral',k:'col',n:'Coral',c:90,v:'#f07a64',mer:1},{id:'m-noche',k:'col',n:'Azul noche',c:110,v:'#34407a',mer:1},
+  {id:'h-pirata',k:'hat',n:'Sombrero pirata',c:120,mer:1},{id:'h-lazo',k:'hat',n:'Lazo',c:60,mer:1},{id:'h-gafas',k:'hat',n:'Gafas de sol',c:80,mer:1},
+  {id:'m-negro',k:'ban',n:'Estandarte negro',c:70,v:'#2b2b33',mer:1},{id:'m-rosa',k:'ban',n:'Estandarte rosa',c:70,v:'#e27aa8',mer:1},
+  {id:'b-racha',k:'ban',n:'Estandarte de la racha',c:0,v:'#ff8a3d',rk:7},{id:'c-llama',k:'col',n:'Llama',c:0,v:'#f06a2b',rk:14},
+  {id:'h-laurel',k:'hat',n:'Corona de laurel',c:0,rk:30},{id:'h-halo',k:'hat',n:'Halo dorado',c:0,rk:100});
+
+// ===== liga de la semana =====
+// Tu experiencia de la semana contra 19 jugadores simulados de tu división. Los 3 primeros suben; los 3 últimos bajan,
+// pero solo si has jugado esa semana (si no juegas, no pierdes nada). Premio en monedas para los 10 primeros.
+const LIG_DIV=[{n:'Bronce',c:'#b87333',p:40},{n:'Plata',c:'#8f99a4',p:75},{n:'Oro',c:'#d9a520',p:120},{n:'Zafiro',c:'#2f62b8',p:175},{n:'Rubí',c:'#c8402f',p:240},{n:'Diamante',c:'#3fb5cf',p:320}];
+const LIG_N=20,LIG_ZONE=3,LIG_PR=[120,80,50],LIG_P10=20;
+const LIG_NM=['Lucía','Mateo','Sofía','Hugo','Martina','Leo','Valeria','Daniel','Paula','Álex','Carla','Pablo','Julia','Marcos','Irene','Bruno','Noa','Iker','Vega','Diego','Elsa','Nico','Alba','Gael','Lola','Óscar','Aitana','Rubén','Claudia','Adrián','Mía','Unai','Sara','Enzo','Olivia','Íñigo','Marta','Raúl','Nora','Teo'];
+const ligSt=()=>{if(!rpg)return null;if(!rpg.lg||typeof rpg.lg!=='object')rpg.lg={};const L=rpg.lg;
+  for(const[k,v]of[['wk',-1],['xp',0],['div',0],['best',0],['top',0],['ups',0],['n',0]])if(typeof L[k]!=='number'||!isFinite(L[k]))L[k]=v;
+  L.div=Math.max(0,Math.min(LIG_DIV.length-1,L.div|0));return L};
+function ligRivals(w,d){const R=engRng(engHash('liga'+w+'/'+d)),P=LIG_DIV[d].p,used=new Set(),L=[];
+  for(let i=0;i<LIG_N-1;i++){let nm;do nm=LIG_NM[Math.floor(R()*LIG_NM.length)];while(used.has(nm));used.add(nm);
+    const u=R(),pace=P*(u<.22?R()*.45:u<.86?.55+R()*.75:1.45+R()*.75),days=[];
+    for(let k=0;k<7;k++)days.push(R()<.16?0:Math.round(pace*(.35+R()*1.3)));
+    L.push({nm,h:Math.floor(R()*360),days})}
+  return L}
+const ligDay=()=>((dnum(today())+3)%7+7)%7;   // 0 = lunes
+const ligFrac=()=>{const d=new Date();return Math.min(1,(d.getHours()*60+d.getMinutes())/(22*60))};   // casi todo se juega antes de las 22 h
+const ligXpAt=(r,day,f)=>{let x=0;for(let k=0;k<Math.min(day,7);k++)x+=r.days[k];return x+(day<7?Math.round(r.days[day]*f):0)};
+// cierra la semana anterior (si jugaste) y empieza la nueva
+function ligSync(){const L=ligSt();if(!L)return;const w=wkNum();if(L.wk===w)return;
+  if(L.wk>=0&&L.xp>0){const R=ligRivals(L.wk,L.div),pos=1+R.filter(r=>ligXpAt(r,7,0)>L.xp).length,d0=L.div;
+    const up=pos<=LIG_ZONE&&L.div<LIG_DIV.length-1,dn=pos>LIG_N-LIG_ZONE&&L.div>0,m=pos<=3?LIG_PR[pos-1]:pos<=10?LIG_P10:0;
+    if(up){L.div++;L.ups++}else if(dn)L.div--;if(pos===1)L.top++;L.best=Math.max(L.best,L.div);L.n++;
+    if(m){cas.m+=m;cas.tot+=m;casSave()}
+    L.res={wk:L.wk,d0,div:L.div,pos,xp:L.xp,m,up,dn}}
+  L.wk=w;L.xp=0;rpgSave()}
+function ligGain(n){const L=ligSt();if(!L||!(n>0))return;ligSync();L.xp+=n}   // rpgGain guarda después
+function ligTable(){const L=ligSt();ligSync();const day=ligDay(),f=ligFrac();
+  const T=ligRivals(L.wk,L.div).map(r=>({nm:r.nm,h:r.h,xp:ligXpAt(r,day,f)}));T.push({me:1,nm:rpg.name?rpg.name.replace(/[<>&"]/g,''):'Tú',xp:L.xp});
+  T.sort((a,b)=>b.xp-a.xp||(a.me?-1:b.me?1:0));return T}
+function ligCard(){const L=ligSt();if(!L)return'';const T=ligTable(),D=LIG_DIV[L.div],me=T.findIndex(r=>r.me)+1,left=7-ligDay();
+  const top=L.div===LIG_DIV.length-1;
+  return`<div class="liga"><div class="ligh"><b>Liga de la semana</b><span class="ligd" style="--c:${D.c}">${ico('trophy')} División ${D.n}</span></div>
+    <p class="sub">Vas <b>${me}.º</b> de ${LIG_N} con ${L.xp} XP · ${left===1?'último día':`quedan ${left} días`}. ${top?'Estás en la división más alta: los 3 primeros ganan más monedas.':'Los 3 primeros suben de división'}; los 3 últimos bajan, solo si has jugado esta semana.</p>
+    <ol class="ligl">${T.map((r,i)=>{const z=i<LIG_ZONE&&!top?' up':i>=LIG_N-LIG_ZONE&&L.div>0?' dn':'';
+      return`<li class="${r.me?'me':''}${z}"><span class="lp">${i+1}</span><span class="la" style="background:${r.me?'var(--acc2)':`hsl(${r.h} 45% 52%)`}" aria-hidden="true">${r.nm[0]}</span><span class="lnm">${r.nm}${r.me?' (tú)':''}</span><span class="lx">${r.xp} XP</span></li>`}).join('')}</ol>
+    <p class="sub">Premios: 1.º, ${LIG_PR[0]} monedas; 2.º, ${LIG_PR[1]}; 3.º, ${LIG_PR[2]}; hasta el 10.º, ${LIG_P10}. Cuenta toda la experiencia que ganas.</p></div>`}
+function ligResShow(){const L=ligSt();const r=L&&L.res;if(!r)return;L.res=null;rpgSave();const D=LIG_DIV[r.div],D0=LIG_DIV[r.d0];sfx(r.up?'hatch':'pet');
+  petDlg(`<div class="hatch born"><span class="ligbig" style="--c:${D.c}">${ico('trophy')}</span></div><h2 id="petT">Liga de la semana: ${r.pos}.º puesto</h2>
+    <p class="ln">${r.up?`¡Subes a la <b>División ${D.n}</b>!`:r.dn?`Bajas a la División ${D.n}. Esta semana, a por todas.`:`Sigues en la División ${D0.n}.`} Hiciste ${r.xp} XP.${r.m?` Premio: <b>${r.m} monedas</b> para tu castillo.`:''}</p>
+    ${petLine(r.up||r.pos<=3?'¡Somos los mejores! Vamos a por la siguiente.':'La próxima semana, más. ¡Yo te ayudo!',r.up||r.pos<=3)}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Vamos!</button><button class="btn" data-pd="mis">Ver la liga</button></div>`)}
+
+// ===== mercader ambulante =====
+// Cada día trae tres cosas: una de las suyas (no se compran en la tienda) y dos de la tienda, un 30 % más baratas.
+const MER_OFF=.3;
+function merOffers(){const R=engRng(engHash('mer'+today())),ex=CAS_SH.filter(i=>i.mer),no=CAS_SH.filter(i=>!i.mer&&!i.tr&&!i.rk&&!i.r&&i.c>0);
+  const pick=L=>L.splice(Math.floor(R()*L.length),1)[0],O=[];O.push({it:pick(ex.slice()),c:0,ex:1});
+  for(let k=0;k<2;k++){const it=pick(no);O.push({it,c:Math.round(it.c*(1-MER_OFF)/5)*5})}
+  O[0].c=O[0].it.c;return O}
+function merBuy(id){const O=merOffers().find(o=>o.it.id===id);if(!O)return;const it=O.it;
+  if(cas.own[id]){casBuy(id);return}
+  if(cas.m<O.c){toast(`Te faltan ${O.c-cas.m} monedas.`);return}
+  cas.m-=O.c;cas.own[id]=1;sfx('end');
+  if(it.k==='col')cas.pet.col=id;else if(it.k==='ban')cas.ban=id;else if(it.k==='hat')cas.pet.hat=id;else if(it.k==='toy')cas.pet.toy=id;
+  casSave();casUI.tip=O.ex?'¡Esto no lo tiene nadie! ¿Me queda bien?':'¡Qué buena compra!';casUI.tipT=Date.now();render()}
+function merSection(){const O=merOffers(),nx=new Date();nx.setHours(24,0,0,0);const hh=Math.ceil((nx-Date.now())/3600e3);
+  const TOY={'t-pelota':'<circle cx="17" cy="17" r="12" fill="#e85d5d" stroke="#a83a3a" stroke-width="1.4"/><path d="M5 17h24M17 5q-7 12 0 24" stroke="#fff" stroke-width="2.4" fill="none"/>','t-cometa':'<path d="M17 3l10 13-10 13-10-13z" fill="#f2a53a" stroke="#b8701e" stroke-width="1.4"/><path d="M17 3v26M7 16h20" stroke="#b8701e" stroke-width="1"/>','t-tesoro':'<rect x="5" y="12" width="24" height="15" rx="2" fill="#9a5c2c" stroke="#5e3416" stroke-width="1.2"/><path d="M5 14q12-10 24 0v2H5z" fill="#c47a3a" stroke="#5e3416" stroke-width="1.2"/><rect x="15" y="17" width="4" height="5" rx="1" fill="#f2c230"/>'};
+  const pv=it=>it.k==='hat'?casDragon(40,false,true,{st:3,col:casCol(),hat:it.id}):it.k==='toy'?`<svg viewBox="0 0 34 34" width="34" height="34" style="margin:4px 0" aria-hidden="true">${TOY[it.id]||''}</svg>`:`<i class="sw big" style="background:${it.v}" aria-hidden="true"></i>`;
+  return`<div class="mer"><div class="merh"><span class="mert" aria-hidden="true"><svg viewBox="0 0 40 34" width="40" height="34"><path d="M4 14L20 3l16 11z" fill="#d4523f" stroke="#7a2a1f" stroke-width="1"/><path d="M8 14l4-8M16 14l2-10M24 14l-2-10M32 14l-4-8" stroke="#fff" stroke-width="2.4" opacity=".8"/><rect x="6" y="14" width="28" height="16" fill="#e9d8b4" stroke="#8c7a5a" stroke-width="1"/><rect x="6" y="20" width="28" height="3" fill="#a0612f"/><circle cx="14" cy="17" r="2" fill="#f2c230"/><circle cx="26" cy="17" r="2" fill="#6cbf4a"/></svg></span>
+    <div><b>El mercader ambulante</b><p class="sub">Hoy trae esto. En unas ${hh} h se va y mañana trae otras cosas.</p></div></div>
+    <div class="merl">${O.map(o=>{const own=!!cas.own[o.it.id];return`<button class="merit${own?' own':''}" data-a="merbuy" data-v="${o.it.id}"${!own&&cas.m<o.c?' aria-disabled="true"':''}>${pv(o.it)}<b>${o.it.n}</b><small>${own?'Ya es tuyo ✓':o.ex?'Solo del mercader':`<s>${o.it.c}</s> −30 %`}</small>${own?'':`<span class="merc"><span class="coin" aria-hidden="true"></span>${o.c}</span>`}</button>`}).join('')}</div></div>`}
+
+// ===== premios por racha =====
+const RK=[{d:3,m:30},{d:7,m:80,it:'b-racha'},{d:14,m:150,it:'c-llama'},{d:30,m:300,it:'h-laurel'},{d:60,m:500},{d:100,m:1000,it:'h-halo'}];
+const rkGot=()=>cas.rk||(cas.rk={});
+const rkNext=()=>RK.find(r=>!rkGot()[r.d]);
+function rkSync(quiet){const best=Math.max(rachaNow().cur|0,racha.best|0),L=RK.filter(r=>r.d<=best&&!rkGot()[r.d]);if(!L.length)return false;
+  let m=0;const its=[];for(const r of L){rkGot()[r.d]=today();m+=r.m;if(r.it){cas.own[r.it]=1;its.push(CAS_SH.find(x=>x.id===r.it))}}
+  cas.m+=m;cas.tot+=m;casSave();if(quiet)return true;sfx('hatch');const top=L[L.length-1].d;
+  petDlg(`<div class="hatch born">${ico('gift','rkbig')}</div><h2 id="petT">¡Premio de racha: ${top} días!</h2><p class="ln">${L.length>1?'Por la racha que ya llevabas: ':''}<b>${m} monedas</b>${its.length?` y ${its.map(i=>`<b>${i.n.toLowerCase()}</b>`).join(' y ')}, que no se consigue${its.length>1?'n':''} de otra forma`:''}.</p>
+    ${petLine(`¡${top} días seguidos! Somos imparables.`,true)}<div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button>${its.length?'<button class="btn" data-pd="cas-tien">Verlo en la tienda</button>':''}</div>`);return true}
+function rkLine(){const n=rkNext();if(!n)return'<p class="sub">Tienes todos los premios de racha. ¡Leyenda!</p>';const cur=rachaNow().cur|0,it=n.it&&CAS_SH.find(x=>x.id===n.it);
+  return`<p class="sub rkl">${ico('gift')} Próximo premio de racha: <b>${n.d} días</b> (${cur>=n.d?'¡ya!':`te falta${n.d-cur===1?'':'n'} ${n.d-cur}`}): ${n.m} monedas${it?` y ${it.n.toLowerCase()}`:''}.</p>`}
+
+// ===== cariño y trucos =====
+// Cuidarlo cada día sube su cariño (con un tope al día; nunca baja). Con cada nivel aprende un truco.
+const BOND_LV=[0,10,30,60,100,160,240],BOND_ACT={toca:[1,3],come:[2,2],juega:[3,1],explora:[2,1]};
+const TRICKS=[['saludo','Saludar'],['volt','Voltereta'],['fuego','Echar fuego'],['vuelo','Volar'],['baile','Bailar'],['estrellas','Lluvia de estrellas']];
+const bond=()=>{const b=cas.bond&&typeof cas.bond==='object'?cas.bond:(cas.bond={p:0,d:'',n:{}});if(!(b.p>=0))b.p=0;if(!b.n||typeof b.n!=='object')b.n={};return b};
+const bondLv=()=>{const p=bond().p;let l=0;while(l<BOND_LV.length-1&&p>=BOND_LV[l+1])l++;return l};
+function bondAdd(k){if(!casStage()||!BOND_ACT[k])return 0;const b=bond(),d=today();if(b.d!==d){b.d=d;b.n={}}const[pt,mx]=BOND_ACT[k];if((b.n[k]|0)>=mx)return 0;
+  const l0=bondLv();b.n[k]=(b.n[k]|0)+1;b.p+=pt;casSave();const l1=bondLv();
+  if(l1>l0&&!rpgQuiet){const T=TRICKS[l1-1];sfx('hatch');toastQ(`¡${cas.pet.n||'Tu dragón'} te quiere más y ha aprendido un truco: ${T[1].toLowerCase()}! Pruébalo en el castillo.`)}return pt}
+function casTrick(k){if(!TRICKS.slice(0,bondLv()).some(t=>t[0]===k)||casAway())return;casUI.trick={k,t:Date.now()};sfx(k==='fuego'?'hatch':'pet');render();setTimeout(()=>{if(casUI.trick&&Date.now()-casUI.trick.t>=1700){casUI.trick=null;render()}},1800)}
+const casTrickNow=()=>casUI.trick&&Date.now()-casUI.trick.t<1700?casUI.trick.k:'';
+function casTrickFx(k){if(k==='fuego')return`<svg class="trkfx fire" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C12 6 26 4 40 8c8 2 14 5 18 7-4 2-10 5-18 7-14 4-28 2-38-7z" fill="#f2a53a"/><path d="M10 15c8-5 18-6 28-4 4 1 8 3 10 4-2 1-6 3-10 4-10 2-20 1-28-4z" fill="#ffd54a"/><path d="M20 15c5-2 10-2 15 0-5 2-10 2-15 0z" fill="#fff6c4"/></svg>`;
+  if(k==='estrellas')return`<svg class="trkfx stars" viewBox="0 0 100 80" aria-hidden="true">${[[20,20],[50,8],[80,22],[30,50],[70,46],[55,30]].map(([x,y],i)=>`<path style="animation-delay:${i*.12}s" d="M${x} ${y-6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#ffe27a" stroke="#d9a520" stroke-width=".6"/>`).join('')}</svg>`;
+  return''}
+function bondSection(){const s=casStage();if(!s)return'';const l=bondLv(),p=bond().p,nx=BOND_LV[l+1],cur=BOND_LV[l];
+  return`<h3 class="lab">Cariño</h3><div class="bond"><span class="hearts" role="img" aria-label="Cariño: nivel ${l} de ${BOND_LV.length-1}">${BOND_LV.slice(1).map((_,i)=>ico('heart',i<l?'hon':'hoff')).join('')}</span>
+    ${nx!=null?`<div class="xpb sm" role="progressbar" aria-label="Cariño hasta el siguiente nivel" aria-valuemin="0" aria-valuemax="${nx-cur}" aria-valuenow="${p-cur}"><i style="width:${Math.round(100*(p-cur)/(nx-cur))}%"></i></div>`:'<p class="sub">¡Cariño al máximo!</p>'}
+    <p class="sub">Sube al cuidarlo cada día: tocarlo, darle de comer, jugar una partida con él al lado o mandarlo de expedición. Nunca baja.</p>
+    <p class="lab" style="margin:8px 0 6px">Trucos</p><div class="chips">${TRICKS.map(([k,t],i)=>i<l?`<button class="chip" data-a="castrick" data-v="${k}">${t}</button>`:`<span class="chip lk" aria-disabled="true">${ico('lock','mut')} ${t} <small>· nivel ${i+1}</small></span>`).join('')}</div></div>`}
+
+// ===== la historia de tu dragón =====
+const HIST=[
+ {t:'El huevo de la torre',ok:()=>casStage()>=1,how:'Cuando nazca',bg:'night',st:1,p:['Hace mucho tiempo, los dragones del tablero cuidaban las 64 casillas. Enseñaban a los peones a soñar con coronar y a los reyes a no quedarse solos.','Un día se marcharon todos. Solo quedó un huevo, escondido en lo alto de una torre vieja, esperando a alguien que jugara de verdad.','Lo encontraste tú. Con cada partida le diste calor, hasta que el huevo se abrió y salió {N}, que te miró como si te conociera de siempre.']},
+ {t:'Primeras alas',ok:()=>casStage()>=2,how:'Cuando sea pequeño',bg:'meadow',st:2,p:['A {N} le han salido alas. Todavía no vuela, pero da saltos de casilla en casilla, como un caballo con prisa.','Por las noches sueña con una montaña altísima con un tablero de piedra en la cima.','—Allí está mi familia —te dice—. Llévame contigo por la Ruta y la encontraremos.']},
+ {t:'El trozo de la Pradera',ok:()=>!!(rpg&&rpg.jefes[1]),how:'Conquista la Pradera (región 1)',bg:'meadow',p:['Después de vencer a Lucía, {N} encuentra entre la hierba un trozo de pergamino. Tiene dibujadas unas casillas y una flecha.','—¡Es parte de un mapa! —grita—. El Mapa de las 64 casillas. Mi abuela me lo contaba en el huevo.','En el borde se lee: «Cada pieza cuenta. Un peón que llega al final puede ser una dama».']},
+ {t:'El susurro del Bosque',ok:()=>!!(rpg&&rpg.jefes[2]),how:'Conquista el Bosque (región 2)',bg:'forest',p:['En el Bosque de las Tácticas los árboles hablan bajito. Uno le dice a {N}: «Una horquilla ataca dos cosas a la vez; una clavada no deja moverse».','Tras vencer al jefe, entre las raíces aparece el segundo trozo del mapa.','{N} aprende que la astucia vale más que la fuerza. Y tú también.']},
+ {t:'El eco del Desfiladero',ok:()=>!!(rpg&&rpg.jefes[3]),how:'Conquista el Desfiladero (región 3)',bg:'canyon',p:['En el Desfiladero del Cálculo hay que pensar varias jugadas por delante para no caer al vacío.','{N} vuela por primera vez de verdad, de un lado a otro del barranco, porque tú calculaste el camino.','El tercer trozo del mapa señala una fortaleza de muros altos.']},
+ {t:'Los muros de la Fortaleza',ok:()=>!!(rpg&&rpg.jefes[4]),how:'Conquista la Fortaleza (región 4)',bg:'fortress',p:['En la Fortaleza de la Estrategia nadie gana con prisas: aquí cuentan los planes, los peones bien colocados y las casillas débiles.','Detrás del último muro está el último trozo. {N} los junta todos y el mapa se ilumina.','El camino a la Cumbre está abierto.']},
+ {t:'En la Cumbre',ok:()=>!!(rpg&&rpg.jefes[5]),how:'Conquista la Cumbre (región 5)',bg:'summit',p:['En la cima hay un tablero de piedra enorme y, alrededor, las huellas de cientos de dragones. No hay nadie: se fueron por el mundo a enseñar ajedrez.','Pero dejaron un mensaje grabado: «Quien llegue hasta aquí con un amigo de verdad ya es uno de los nuestros».','{N} te mira. Ese amigo eres tú.']},
+ {t:'Guardián del tablero',ok:()=>casStage()>=5,how:'Cuando sea un gran dragón',bg:'castle',st:5,p:['{N} ya es un gran dragón. Las 64 casillas vuelven a tener guardián.','Desde lo alto de tu castillo mira cada partida que juegas y se le escapa una chispa de orgullo.','Esta historia no acaba aquí: sigue cada vez que abres el tablero. Es la vuestra.']}];
+const histSeen=()=>cas.hs||(cas.hs={});
+const histNew=()=>HIST.map((h,i)=>i).filter(i=>HIST[i].ok()&&!histSeen()[i]);
+const histNewN=()=>histNew().filter(i=>i>0);   // el primero se ve en el castillo: no hace falta otra ventana justo después de nacer
+function histArt(h){const bgs={night:['#1d2b52','#3a4f86'],meadow:['#9fd3f2','#e8f5e0'],forest:['#a9d7c4','#dff0e4'],canyon:['#f3c58c','#f8e6cc'],fortress:['#b9c6d6','#e9eef3'],summit:['#7fb7e6','#eef6fb'],castle:['#ffd9a8','#fff4e2']}[h.bg]||['#9fd3f2','#eef6fb'];
+  const id=artId();let x=`<svg class="hart" viewBox="0 0 300 130" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bgs[0]}"/><stop offset="1" stop-color="${bgs[1]}"/></linearGradient></defs><rect width="300" height="130" rx="12" fill="url(#${id})"/>`;
+  if(h.bg==='night')x+=`${[[30,20],[70,40],[120,15],[250,30],[200,50],[280,12]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.3" fill="#fff"/>`).join('')}<circle cx="250" cy="34" r="12" fill="#f4f0d0"/><rect x="40" y="30" width="44" height="100" fill="#6d6a80"/><rect x="36" y="24" width="52" height="8" fill="#5d5a70"/><path d="M54 60a8 8 0 0 1 16 0v14H54z" fill="#ffd877"/>`;
+  else if(h.bg==='forest')x+=`${[20,60,240,280].map((a,i)=>csTree(a,128,1.2-i%2*.25,'#5aa847','#3f7a2e')).join('')}<rect y="112" width="300" height="18" fill="#6aa64b"/>`;
+  else if(h.bg==='canyon')x+=`<path d="M0 50L60 60 90 130H0z" fill="#c9844a"/><path d="M300 40L230 56 200 130H300z" fill="#b87339"/><path d="M90 130q55-30 110 0z" fill="#8a5a2e" opacity=".5"/>`;
+  else if(h.bg==='fortress')x+=`<rect x="0" y="70" width="300" height="60" fill="#9aa6b4"/>${[0,40,80,120,160,200,240,280].map(a=>`<rect x="${a}" y="62" width="20" height="10" fill="#9aa6b4"/>`).join('')}<rect x="130" y="40" width="40" height="90" fill="#8592a2"/><rect y="118" width="300" height="12" fill="#7aa85a"/>`;
+  else if(h.bg==='summit')x+=`<path d="M0 130L90 50 150 90 210 30 300 130z" fill="#a9bed0"/><path d="M210 30l-14 14 8-2 6 6 6-8 8 2z" fill="#fff"/><g transform="translate(120 96) skewX(-20)"><rect width="60" height="22" fill="#d6d0c4" stroke="#8a8478"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*10}" y="${i%2?11:0}" width="10" height="11" fill="#8a8478"/>`).join('')}</g>`;
+  else if(h.bg==='castle')x+=`<rect x="130" y="40" width="40" height="90" fill="#e2d6bf" stroke="#8f7f63"/><path d="M126 42l24-28 24 28z" fill="#7d4b9c"/><rect y="118" width="300" height="12" fill="#79b257"/>`;
+  else x+=`<path d="M0 100q80-26 160-10t140 0v40H0z" fill="#8fc46a"/>`;
+  const st=h.st||casStage();x+=casDragon(76,true,false,{st:Math.max(1,Math.min(st,casStage()||1)),col:casCol()}).replace('<svg ','<svg x="196" y="46" ');
+  return x+'</svg>'}
+function histShow(i){const h=HIST[i];if(!h||!h.ok())return;histSeen()[i]=today();casSave();const nx=HIST[i+1],N=mainName();
+  const body=h.p.map(t=>`<p class="ln">${t.replace(/\{N\}/g,N)}</p>`).join('');
+  petDlg(`${histArt(h)}<h2 id="petT"><small class="hcap">Capítulo ${i+1}</small> ${h.t}</h2>${body}<div class="lact">${nx&&nx.ok()?`<button class="btn pri" data-pd="hist-${i+1}">Siguiente capítulo</button><button class="btn" data-pd="ok">Cerrar</button>`:`<button class="btn pri" data-pd="ok">Cerrar</button>${nx?`<p class="sub" style="width:100%;margin:6px 0 0">Siguiente capítulo: ${nx.how.toLowerCase()}.</p>`:''}`}</div>`)}
+function histNotify(){const L=histNewN();if(!L.length||casAway())return false;const N=mainName(),first=L[0];
+  if(cas.hn===L.join())return false;cas.hn=L.join();casSave();sfx('pet');
+  petDlg(`<div class="hrow">${casDragon(60,true)}<h2 id="petT">${L.length>1?`${L.length} capítulos nuevos`:'Un capítulo nuevo'} de la historia de ${N}</h2></div><p class="ln">«${HIST[first].t}»${L.length>1?' y más':''}. ¿Lo leemos?</p>
+    <div class="lact"><button class="btn pri" data-pd="hist-${first}">Leer ahora</button><button class="btn" data-pd="ok">Luego</button></div>`);return true}
+function histSection(){if(!casStage())return'';const S=histSeen();
+  return`<h3 class="lab">Su historia</h3><div class="topics">${HIST.map((h,i)=>{const ok=h.ok();return ok?`<button class="topic${S[i]?' hecho':''}" data-a="histcap" data-v="${i}"><span class="tick">${S[i]?'✓':i+1}</span><span class="tt">${h.t}<small>${S[i]?'Leído':'¡Nuevo! Tócalo para leerlo'}</small></span></button>`
+    :`<div class="topic prox" aria-disabled="true"><span class="tick">${ico('lock','mut')}</span><span class="tt">Capítulo ${i+1}<small>${h.how}</small></span></div>`}).join('')}</div>`}
+
+// ===== en orden, una cosa cada vez (la llama petSync) =====
+// como mucho dos ventanas del dragón al abrir la app: lo demás (premios, la liga, capítulos) espera a la próxima vez
+function engPending(){if(!engDlgOk()||(petDlg.n|0)>=2)return false;if(rkSync())return true;ligSync();const L=ligSt();if(L&&L.res){ligResShow();return true}return histNotify()}
 // ---------- ventana de «¡Subes de nivel!», bienvenida y región conquistada ----------
 let rpgMod=false,rpgModRet=null;
 function rpgIdle(){
@@ -4104,7 +4266,7 @@ function regMap(rec){
     <path d="M238 70 296 2 ${W} 52V70Z" class="mm"/><path d="M286 14 296 2 306 14l-5 4-5-5-5 6Z" class="ms"/>
     </g><path d="${all}" class="mp"/><path d="${dn}" class="mpd"/></svg>`;
   const nodes=REG.map((J,i)=>{const lv=LEVELS.find(l=>l.n===J.n);if(!lv)return'';const s=levelStats(lv),w=rpg&&rpg.jefes[J.n],cur=J.n===rec&&!w,boss=s.examOk&&!w;
-    const fly=J.n===rec&&rpgOn&&casStage()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true,petLook())}</span>`:'';
+    const fly=J.n===rec&&petOk()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true,petLook())}</span>`:'';
     return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}">${fly}<span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
   return `<div class="rmapv">${svg}${nodes}</div>`}
 function jefeBox(lv,s){
@@ -4362,7 +4524,7 @@ function resumH(){
   const G=cnt('grave'),E=cnt('error'),I=cnt('impre'),Bm=cnt('mejor'),acc=Math.round(g.an.acc[0]||0),accM=Math.round(g.an.acc[1]||0);
   const v=acc>=90?'¡Partidón!':acc>=80?'Muy bien jugada.':acc>=70?'Bien jugada, con algún despiste.':acc>=55?'Partida irregular.':'Partida difícil: mira tus errores con calma.';
   // lo dice tu dragón (si ya ha nacido y está el modo aventura)
-  const PV=rpgOn&&casStage()?`<span class="pm" aria-hidden="true">${casDragon(26,acc>=70?true:G?'sad':false,true,petLook())}</span><b>${petName()}:</b> `:'';
+  const PV=petOk()?`<span class="pm" aria-hidden="true">${casDragon(26,acc>=70?true:G?'sad':false,true,petLook())}</span><b>${petName()}:</b> `:'';
   let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-a="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-a="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub${PV?' petline':''}">${PV}${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
   const W=me.find(([c])=>c.c==='grave')||me.find(([c])=>c.c==='error');
   if(W){const i=W[1];let P;try{P=gamePos(g)}catch(e){P=null}
@@ -4554,7 +4716,7 @@ function renderMap(){
   let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Regiones</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
   if(rutaV==='fin'){M.innerHTML=x0+finMap();return}
   if(rutaV==='estr'){M.innerHTML=x0+estrMap();return}
-  const rec=recLevel(),Rg=REG[rec-1],fly=rpgOn&&casStage()&&Rg;let x=x0+ppCard()+regMap(rec)+(fly?`<p class="lead petline"><span class="pm" aria-hidden="true">${casDragon(26,false,true,petLook())}</span><span>De viaje con ${petComp()?petName():escH(cas.pet.n||'tu dragón')} por ${Rg.a==='el'?'el':'la'} <b>${Rg.nm}</b>. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla: cada jefe guarda un tesoro para tu castillo.</span></p>`:`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`);
+  const rec=recLevel(),Rg=REG[rec-1],fly=petOk()&&Rg;let x=x0+ppCard()+regMap(rec)+(fly?`<p class="lead petline"><span class="pm" aria-hidden="true">${casDragon(26,false,true,petLook())}</span><span>De viaje con ${petComp()?petName():escH(cas.pet.n||'tu dragón')} por ${Rg.a==='el'?'el':'la'} <b>${Rg.nm}</b>. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla: cada jefe guarda un tesoro para tu castillo.</span></p>`:`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`);
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
     const open=rutaAll||lv.n===rec||rutaOpen.has(lv.n),tg=lv.n===rec?'':`<button class="regtg" data-a="regop" data-v="${lv.n}" aria-expanded="${open}" aria-controls="regb-${lv.n}">${open?'Ocultar':'Ver temas'}</button>`;
@@ -5099,6 +5261,9 @@ document.addEventListener('click',e=>{
   if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
   if(a==='casch'){cas.pet.ch=t.dataset.v;casSave();casUI.tip=petT('start',0,null,petChMain());casUI.tipT=Date.now();sfx('pet');render();return}
   if(a==='casv'){if(CASV_K.includes(t.dataset.v)){casV=t.dataset.v;store.set('casV',casV)}render();rpgRefocus(`#rpgIn [data-a="casv"][data-v="${casV}"]`);const s=$('segCas');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});return}
+  if(a==='merbuy'){merBuy(t.dataset.v);return}
+  if(a==='castrick'){casTrick(t.dataset.v);return}
+  if(a==='histcap'){histShow(+t.dataset.v);return}
   if(a==='cascomp'){casCompSet(t.dataset.v);return}
   if(a==='casexp'){casExpGo(+t.dataset.v);return}
   if(a==='casexpx'){casExpCall();return}

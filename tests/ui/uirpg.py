@@ -12,7 +12,7 @@ async def main():
         J=lambda s:J0("s=>__cm.x(s)",s)
         # 1) sin nada hecho: nivel 1, sin ventana de bienvenida
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1200)
-        r=await J("[rpg.xp,rpgLv().lv,rpg.q.length,$('lvPill').hidden,$('lvPill').textContent]");print('nuevo:',r);assert r[:4]==[0,1,0,False] and r[4].startswith('1 nivel: tu personaje, Aprendiz')
+        r=await J("[rpg.xp,rpgLv().lv,rpg.q.length,$('lvPill').hidden,$('lvPill').textContent]");print('nuevo:',r);assert r[:4]==[0,1,0,False] and r[4].startswith('1 nivel: tu personaje y tu castillo, Aprendiz')
         # 2) curva y tope diario
         c=await J("[lvXP(2),lvXP(10),lvXP(50),rpgLv(lvXP(10)).lv,rpgLv(lvXP(10)-1).lv]");print('curva:',c);assert c[0]==80 and c[3]==10 and c[4]==9
         g=await J("rpg.dd=today();rpg.dx=0;const a=rpgGain(20,'t',1);rpg.dx=450;const b=rpgGain(20,'t',1);rpg.dx=900;const c=rpgGain(20,'t',1);const d=rpgGain(20,'t');[a,b,c,d]");print('tope:',g);assert g==[20,10,5,20]
@@ -34,7 +34,9 @@ async def main():
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);assert not await pg.locator('#lvDlg').is_visible()
         # 8) hoja del personaje desde la cabecera
         await J("window.scrollTo(0,0)");await pg.click('#lvPill');await pg.wait_for_timeout(300)
-        assert await pg.locator('#rpgDlg').is_visible();t=await pg.locator('#rpgIn').inner_text();assert 'Nivel 3' in t and 'Atributos' in t and 'Regiones' in t
+        assert await pg.locator('#rpgDlg').is_visible() and await pg.locator('#rpgIn .casview').is_visible()   # se abre en el castillo
+        await pg.click('#rpgIn [data-a="rpgtab"][data-v="ficha"]');await pg.wait_for_timeout(200)
+        t=await pg.locator('#rpgIn').inner_text();assert 'Nivel 3' in t and 'Atributos' in t and 'Regiones' in t
         await pg.screenshot(path='/tmp/rpg_ficha.png')
         await pg.fill('#rpgName','Isa');await pg.keyboard.press('Tab');await pg.wait_for_timeout(200);assert await J("rpg.name")=='Isa'
         await pg.click('#rpgIn [data-a="rpgtab"][data-v="mis"]');await pg.wait_for_timeout(200);t=await pg.locator('#rpgIn').inner_text();assert 'Misiones de hoy' in t and 'Misión de la semana' in t

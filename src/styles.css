@@ -584,3 +584,19 @@ details.more:not([open])>:not(summary){display:none}
 .rli .rr{flex:0 0 auto;max-width:38%;font-size:12.5px;font-weight:700;color:var(--mut);text-align:right}
 details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--acc2);padding:4px 0}details.how>p{margin:4px 0 0}
 .chip:disabled{opacity:.55;cursor:default}
+
+/* tu castillo y tu dragón */
+.coin{display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#e0ad2c 60%,#b8860b);box-shadow:inset 0 0 0 1.5px #a8790f;vertical-align:-.15em;margin-right:3px}
+.casbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.casm{font:800 22px Archivo,Inter,sans-serif;display:inline-flex;align-items:center;gap:2px}.casm span:last-child{font:600 13px Inter,sans-serif;color:var(--mut);margin-left:4px}
+.casview{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.casscene{display:block;width:100%;height:auto}
+.caspet{position:absolute;right:4%;bottom:2%;background:none;border:0;padding:0;cursor:pointer;line-height:0}.caspet:focus-visible{outline:3px solid var(--acc2);border-radius:12px}
+.dragon{animation:casBob 2.6s ease-in-out infinite;transform-origin:50% 100%}.dragon.happy{animation:casHop .5s ease-in-out 2}
+@keyframes casBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes casHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.castip{position:absolute;right:6%;top:8%;max-width:62%;margin:0;background:#fffdf6;color:#2a2118;border-radius:12px;padding:8px 10px;font:600 13.5px/1.35 Inter,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.caspc .xpb{margin:4px 0 8px}.casfood{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.casf{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer}.casf .e{font-size:22px}.casf small{color:var(--mut);font-size:11.5px;white-space:nowrap}
+.casf[aria-disabled=true],.casb[aria-disabled=true],.casshop .chip[aria-disabled=true]{opacity:.55}
+.casb .tick{font-size:12px;color:#8a6a12;background:#f6e7b8}.casb .tt{flex:1;min-width:0}.casb .rr{margin-left:auto;flex:none;display:inline-flex;align-items:center;font-weight:700;white-space:nowrap}.casb:disabled{opacity:.7;cursor:default}
+.casshop .chip{display:inline-flex;align-items:center;gap:6px}.casshop .sw{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.lvpill{position:relative}.pdot{position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 2px var(--bg)}
+@media(prefers-reduced-motion:reduce){.dragon,.dragon.happy{animation:none}}

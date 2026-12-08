@@ -1,5 +1,5 @@
 // ---------- hoja del personaje ----------
-let rpgUI={open:false,tab:'ficha',eq:'tab',ret:null};
+let rpgUI={open:false,tab:'cas',eq:'tab',ret:null};
 const RPG_AB={tac:'TÁC',calc:'CÁL',vis:'VIS',juic:'JUI',aper:'APE',fin:'FIN'};
 function rpgDay(d){const t=dnum(today()),x=dnum(d);return x===t?'hoy':x===t-1?'ayer':fmtD(d).replace(/ de \d{4}$/,'')}
 function rpgCard(){
@@ -7,8 +7,9 @@ function rpgCard(){
   let x=`<div class="rpgh">${rpgEmb(P.lv,60)}<div class="rpgw"><h2 id="rpgT">Tu personaje</h2><label class="vh" for="rpgName">Nombre de tu personaje</label><input id="rpgName" class="rpgnm" maxlength="20" placeholder="Ponle nombre" autocomplete="off" spellcheck="false"><p class="rpgt"><b>Nivel ${P.lv}</b> · ${rpgTitle()}</p></div><button class="xbtn" data-a="rpgclose" aria-label="Cerrar">✕</button></div>
     <div class="xpb" role="progressbar" aria-label="Experiencia para el nivel ${Math.min(RPG_MAX,P.lv+1)}" aria-valuemin="0" aria-valuemax="${P.need||1}" aria-valuenow="${P.need?P.in:1}"><i style="width:${(100*P.f).toFixed(1)}%"></i></div>
     <p class="xpl">${P.lv<RPG_MAX?`<span>${fmtN(P.in)} / ${fmtN(P.need)} XP</span><span>${fmtN(rpg.xp)} XP en total</span>`:`<span>Nivel máximo</span><span>${fmtN(rpg.xp)} XP en total</span>`}</p>
-    <div class="seg rpgtabs" role="group" aria-label="Secciones">${[['ficha','Ficha'],['mis','Misiones'],['eq','Equipo'],['gri','Grimorio']].map(([k,l])=>`<button data-a="rpgtab" data-v="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
-  if(t==='ficha'){
+    <div class="seg rpgtabs" role="group" aria-label="Secciones">${[['cas','Castillo'],['ficha','Ficha'],['mis','Misiones'],['eq','Equipo'],['gri','Grimorio']].map(([k,l])=>`<button data-a="rpgtab" data-v="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
+  if(t==='cas')x+=casTab();
+  else if(t==='ficha'){
     const D=perfData(),v=D.v;
     x+=`<h3 class="lab">Atributos</h3><div class="pfl rpga">${PERF_K.map(([k,n])=>`<div class="pfrow"><span class="pfn2"><abbr title="${n}" aria-hidden="true">${RPG_AB[k]}</abbr><span>${n}</span></span><span class="pfbar" aria-hidden="true"><i style="width:${v[k]||0}%"></i></span><b>${v[k]==null?'—':v[k]}</b></div>`).join('')}</div>
       <p class="note">Salen de cómo juegas y entrenas, como tu perfil del Entrenador: suben cuando mejoras de verdad, no con la experiencia. Tu fuerza la mide tu Elo${coach.elo!=null?` (${coach.elo})`:''}; el nivel mide tu constancia.</p>

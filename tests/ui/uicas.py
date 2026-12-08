@@ -1,0 +1,50 @@
+# Tu castillo y tu dragón: monedas con la experiencia, cofre del día, construir, dar de comer (con el nido como límite), tienda
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import launch
+import asyncio
+from playwright.async_api import async_playwright
+MV="['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6','d2d3','f8c5','c2c3','d7d6']"
+async def main():
+    async with async_playwright() as p:
+        b=await launch(p);c=await b.new_context(viewport={'width':390,'height':844});pg=await c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        J=lambda s:pg.evaluate("s=>__cm.x(s)",s)
+        await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1000)
+        await J("rpgOn=true;store.set('rpgOn',true);if(!rpg)rpg=rpgNew();rpgSave();render()")
+        toast=lambda:pg.locator('#toast').text_content()
+        # 1) la experiencia da monedas (1 por cada 4 XP) y abre el cofre del día (punto en el nivel)
+        await J("rpgGain(80,'prueba');render()");await pg.wait_for_timeout(500)
+        r=await J("[cas.m,cas.tot,casChestOk(),!!document.querySelector('#lvPill .pdot')]");print('monedas:',r);assert r==[20,20,True,True]
+        fx=await pg.evaluate("[...document.querySelectorAll('.xpfx')].map(e=>e.textContent).join('|')");print('fx:',fx);assert '+20 🪙' in fx
+        # 2) el nivel abre la hoja en «Castillo»
+        await pg.click('#lvPill');await pg.wait_for_timeout(400);assert await pg.locator('#rpgIn .casview').is_visible()
+        assert await J("document.querySelector('#rpgIn [data-a=rpgtab].on').dataset.v")=='cas'
+        # 3) cofre: de 15 a 40 monedas, una vez al día
+        await pg.click('#rpgIn [data-a=caschest]');await pg.wait_for_timeout(300);m=await J("cas.m");print('cofre:',m);assert 35<=m<=60
+        assert await pg.locator('#rpgIn [data-a=caschest]').count()==0 and not await J("casChestOk()") and await pg.locator('#lvPill .pdot').count()==0
+        # 4) comer: el huevo nace a los 10; sin nido no pasa de cría; mejorar el nido deja crecer
+        await J("cas.m=200;casSave();render()");await pg.click('#rpgIn [data-a=casfeed][data-v=pez]');await pg.wait_for_timeout(200)
+        r=await J("[casStage(),cas.m,cas.pet.g]");print('nace:',r,await pg.locator('#rpgIn .castip').text_content());assert r==[1,188,10]
+        assert not await J("document.getElementById('casName').disabled")
+        await pg.fill('#casName','Chispa');await pg.locator('#casName').press('Tab');await pg.wait_for_timeout(150);assert await J("cas.pet.n")=='Chispa'
+        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);t=await toast();print('tope:',t);assert 'nido' in t and await J("cas.pet.g")==10
+        await pg.click('#rpgIn [data-a=casup][data-v=nido]');await pg.wait_for_timeout(200);assert await J("[casLv('nido'),cas.m]")==[1,138]
+        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);r=await J("[casStage(),cas.pet.g,cas.m]");print('crece:',r);assert r==[2,65,78]
+        # 5) construir: la torre sube y se ve; sin monedas, te dice cuántas faltan
+        await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(200);assert await J("casLv('torre')")==1
+        assert 'torre nivel 1' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
+        await J("cas.m=3;casSave();render()");await pg.click('#rpgIn [data-a=casup][data-v=mur]',force=True);   # aria-disabled: se puede tocar y te dice cuánto falta
+        await pg.wait_for_timeout(200);t=await toast();assert 'Te faltan 37 monedas' in t and await J("casLv('mur')")==0
+        # 6) tienda: comprar y ponerse; tocar otra vez lo quita; lo comprado no se paga dos veces
+        await J("cas.m=100;casSave();render()");await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(200)
+        r=await J("[cas.pet.hat,cas.m,!!cas.own['h-mago']]");assert r==['h-mago',30,True]
+        await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(150);assert await J("[cas.pet.hat,cas.m]")==['',30]
+        await pg.click('#rpgIn [data-a=casbuy][data-v=c-azul]',force=True);await pg.wait_for_timeout(150);assert await J("[cas.pet.col,cas.m]")==['c-verde',30] and 'Te faltan 10' in await toast()
+        # 7) tocar al dragón: te habla
+        await pg.click('#rpgIn [data-a=caspet]');await pg.wait_for_timeout(150);assert len(await pg.locator('#rpgIn .castip').text_content())>5
+        # 8) al acabar una partida, las monedas salen junto a la experiencia
+        await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
+        await J("duo=false;rivOn=false;cfgPc='w';newGame();cancel();for(const u of "+MV+")applyMove(uciMove(u));busy=false;render()")
+        await J("resign()");await pg.wait_for_timeout(400);x=await pg.locator('.endb .xpd').inner_text();print('final:',x);assert 'XP' in x and '+2' in x
+        # 9) se guarda
+        await pg.reload();await pg.wait_for_timeout(900);r=await J("[cas.pet.n,casLv('nido'),casLv('torre'),cas.own['h-mago']]");print('guardado:',r);assert r==['Chispa',1,1,1]
+        print('errores JS:',errs);assert not errs
+asyncio.run(main())

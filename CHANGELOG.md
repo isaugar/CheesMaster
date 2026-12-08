@@ -4,6 +4,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Dragones y castillo redibujados**: los dragones tienen ahora sombreado, contorno, crestas, alas con membrana, cuernos y ojos con brillo, en todas sus etapas, caras, sombreros y especies; también el huevo y la cara de la cabecera. El castillo tiene cielo con sol y nubes, montañas al fondo, piedra con ladrillos y sombra, ventanas encendidas, tejados, cúpula, árboles, fuente, nido de ramas y un camino hasta la puerta. En la colección, los dragones que te faltan se ven como una silueta.
 - **La Ruta, más corta**: la región en la que estás se ve entera; las demás, cerradas con su resumen (temas hechos y examen). Se abren al tocarlas o al tocar su sitio en el mapa.
 - Los avisos de abajo se distinguen mejor en modo oscuro.
 - **Más cuidada**: iconos propios en lugar de emojis (se ven igual en todos los móviles); el castillo, en cinco partes (Dragón, Construir, Tienda, Colección y Trofeos) en vez de una página larguísima; los avisos de abajo ya no se parten en tres líneas; mejor contraste en las opciones de la partida.

@@ -96,62 +96,6 @@ function casPet(){if(casAway()){casUI.tip=`Está explorando ${cas.exp.lug}. Vuel
   casUI.tipT=Date.now();render()}
 // ---------- dibujo ----------
 const casCol=()=>(CAS_SH.find(x=>x.id===cas.pet.col)||CAS_SH[0]).v,casBan=()=>(CAS_SH.find(x=>x.id===cas.ban)||CAS_SH.find(x=>x.k==='ban')).v;
-// o: otro dragón (de tu colección): {st: etapa, col: color, dec: adorno de su especie}
-function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=o.col||casCol(),dk='rgba(0,0,0,.28)',H=o.st!=null?'':cas.pet.hat;
-  if(!s)return`<svg class="dragon egg" viewBox="0 0 60 60" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="30" cy="54" rx="15" ry="3.5" fill="rgba(0,0,0,.18)"/><path d="M30 8c11 0 18 18 18 29s-8 17-18 17-18-6-18-17S19 8 30 8z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="24" cy="26" r="4" fill="${c}" opacity=".8"/><circle cx="36" cy="38" r="5" fill="${c}" opacity=".8"/><circle cx="27" cy="44" r="3" fill="${c}" opacity=".8"/></svg>`;
-  const k=fit?1:[0,.62,.74,.86,.95,1][s],wing=s>=2,horn=s>=4,big=s>=5;   // fit: llena el sitio (el avatar pequeño)
-  const sad=happy==='sad';if(sad)happy=false;
-  const eye=happy?'<path d="M-4 -1q4-4 8 0" stroke="#1c1410" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="0" cy="0" r="3.2" fill="#1c1410"/><circle cx="1" cy="-1.2" r="1.1" fill="#fff"/>'+(sad?'<path d="M-6 -7l7 2" stroke="#1c1410" stroke-width="1.8" stroke-linecap="round"/>':'');
-  const hat=H==='h-gorro'?`<path d="M38 13q8-12 16 0z" fill="#d4523f"/><circle cx="46" cy="4" r="3" fill="#fff"/><rect x="37" y="11" width="18" height="4" rx="2" fill="#fff"/>`
-    :H==='h-mago'?`<path d="M36 15l10-22 10 22z" fill="#3b3fa3"/><circle cx="44" cy="5" r="1.4" fill="#ffd54a"/><circle cx="49" cy="10" r="1.1" fill="#ffd54a"/><ellipse cx="46" cy="15" rx="13" ry="3" fill="#2c2f80"/>`
-    :H==='h-corona'?`<path d="M37 14l2-10 5 6 3-8 3 8 5-6 2 10z" fill="#f2c230" stroke="#a87a12" stroke-width="1"/><circle cx="47" cy="9" r="1.5" fill="#d4523f"/>`
-    :H==='h-bufanda'?`<path d="M33 40q13 6 26 0l1 5q-14 6-28 0z" fill="#d4523f"/><path d="M52 44l3 10-5 1-2-10z" fill="#b8432f"/>`:'';
-  return`<svg class="dragon${happy?' happy':''}${sad?' sad':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><g transform="translate(50 76) scale(${k}) translate(-50 -76)">
-    <ellipse cx="50" cy="76" rx="${big?30:24}" ry="4" fill="rgba(0,0,0,.18)"/>
-    <path d="M30 60q-22 0-24-14q6 8 20 6z" fill="${c}"/><path d="M6 46l-4-6 8 2z" fill="${c}"/>
-    ${wing?`<path d="M44 36q-14-${big?26:18}-30-${big?16:10}q12 4 14 14q-8-4-14-2q12 6 18 12z" fill="${c}" stroke="${dk}" stroke-width="1"/>`:''}
-    <ellipse cx="46" cy="56" rx="${big?22:18}" ry="${big?17:15}" fill="${c}"/><ellipse cx="48" cy="61" rx="11" ry="9" fill="#f6e7b8"/>
-    <rect x="34" y="64" width="7" height="12" rx="3.5" fill="${c}"/><rect x="51" y="64" width="7" height="12" rx="3.5" fill="${c}"/>
-    <circle cx="57" cy="32" r="${s>=3?15:16}" fill="${c}"/><ellipse cx="68" cy="38" rx="9" ry="7" fill="${c}"/>
-    <circle cx="72" cy="36" r="1.3" fill="${dk}"/><circle cx="74" cy="39" r="1.3" fill="${dk}"/>
-    ${horn?'<path d="M48 20l-4-12 9 9zM60 18l2-13 5 12z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width=".8"/>':'<path d="M50 19l-1-6 5 4zM60 17l2-6 3 6z" fill="#f4ecd8"/>'}
-    <g transform="translate(60 30)">${eye}</g><path d="${sad?'M64 45q4-3 8 0':'M64 43q4 3 8 0'}" stroke="#1c1410" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <circle cx="54" cy="38" r="3" fill="#f28c8c" opacity=".55"/>${o.dec?casDec(o.dec):''}${hat}</g></svg>`}
-function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=casLv('bib'),J=casLv('jar'),Ba=casLv('band'),bc=casBan();
-  const flag=(x,y)=>Ba?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#5b4a3a" stroke-width="1.5"/><path d="M${x} ${y-18}l14 4-14 5z" fill="${bc}"/>`:'';
-  const cren=(x,w,y)=>{let h='';for(let i=0;i<w;i+=8)h+=`<rect x="${x+i}" y="${y-5}" width="5" height="5" fill="#b9ad9b"/>`;return h};
-  const th=70+T*22,tx=150,tw=46,ty=168-th;
-  let x=`<svg class="casscene" viewBox="0 0 340 220" role="img" aria-label="Tu castillo: torre nivel ${T}, murallas ${M}, nido ${N}, biblioteca ${Bi}, jardín ${J}, estandartes ${Ba}${casLv('trof')?', sala de trofeos '+casLv('trof'):''}${Object.keys(cas.drs||{}).length?', y '+Object.keys(cas.drs).length+' dragones de tu colección en el jardín':''}">
-    <defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eef6fb"/></linearGradient></defs>
-    <rect width="340" height="220" fill="url(#csky)"/><circle cx="292" cy="38" r="16" fill="#ffe38a"/>
-    <ellipse cx="80" cy="40" rx="26" ry="9" fill="#fff" opacity=".9"/><ellipse cx="210" cy="28" rx="20" ry="7" fill="#fff" opacity=".8"/>
-    <path d="M0 176q80-26 170-12t170 4v52H0z" fill="#8fc46a"/><path d="M0 196q90-16 170-6t170 0v30H0z" fill="#79b257"/>`;
-  // jardín (derecha)
-  if(J>=1)x+=`<circle cx="262" cy="188" r="3" fill="#f26d6d"/><circle cx="272" cy="192" r="3" fill="#ffd54a"/><circle cx="252" cy="194" r="3" fill="#c890f0"/><circle cx="284" cy="187" r="3" fill="#f26d6d"/>`;
-  if(J>=2)x+=`<rect x="296" y="150" width="5" height="22" fill="#7a5030"/><circle cx="298" cy="144" r="15" fill="#4f9a3e"/><rect x="318" y="158" width="4" height="16" fill="#7a5030"/><circle cx="320" cy="152" r="11" fill="#5aa847"/>`;
-  if(J>=3)x+=`<ellipse cx="40" cy="204" rx="16" ry="5" fill="#9ccfe8" stroke="#8a8478" stroke-width="2"/><rect x="38" y="190" width="4" height="12" fill="#a8a196"/><path d="M40 190q-6-8-10 0M40 190q6-8 10 0" stroke="#7fc3e6" stroke-width="2" fill="none"/>`;
-  // biblioteca (izquierda)
-  if(Bi>=1){x+=`<rect x="70" y="${150-(Bi>=3?14:0)}" width="52" height="${30+(Bi>=3?14:0)}" fill="#d8cdb9" stroke="#9b8f7c"/><rect x="88" y="164" width="14" height="16" rx="7" fill="#6d4a2e"/>`;
-    x+=Bi>=2?`<path d="M70 ${150-(Bi>=3?14:0)}q26-30 52 0z" fill="#5f87b8"/>`:`<path d="M66 ${150}l30-16 30 16z" fill="#a35b3e"/>`;
-    if(Bi>=3)x+=`<circle cx="96" cy="152" r="6" fill="#ffd54a" stroke="#9b8f7c"/><rect x="76" y="152" width="8" height="10" fill="#8fc0e8"/><rect x="108" y="152" width="8" height="10" fill="#8fc0e8"/>`}
-  x+=casTrofScene();
-  // torre del homenaje
-  x+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="#cfc4b2" stroke="#9b8f7c"/>${cren(tx,tw,ty)}<rect x="${tx+16}" y="${ty+18}" width="14" height="18" rx="7" fill="#4a3a2c"/>`;
-  if(T>=2)x+=`<rect x="${tx+8}" y="${ty+50}" width="8" height="12" rx="4" fill="#4a3a2c"/><rect x="${tx+30}" y="${ty+50}" width="8" height="12" rx="4" fill="#4a3a2c"/>`;
-  if(T>=3)x+=`<path d="M${tx-4} ${ty-5}l${tw/2+4} -26 ${tw/2+4} 26z" fill="#7d4b9c"/>`;
-  x+=flag(tx+tw/2,T>=3?ty-31:ty-5);
-  // murallas
-  if(M>=1)x+=`<rect x="108" y="170" width="130" height="${M>=2?22:12}" fill="#c4b8a4" stroke="#9b8f7c"/>${cren(108,130,170)}`;
-  if(M>=2){for(const wx of[100,230])x+=`<rect x="${wx}" y="146" width="18" height="46" fill="#c9bea9" stroke="#9b8f7c"/>${cren(wx,18,146)}`;if(Ba>=2)x+=flag(109,141)+flag(239,141)}
-  if(M>=3)x+=`<path d="M160 192v-14q13-14 26 0v14z" fill="#5a3d26"/><line x1="166" y1="180" x2="166" y2="192" stroke="#3a2718"/><line x1="173" y1="176" x2="173" y2="192" stroke="#3a2718"/><line x1="180" y1="180" x2="180" y2="192" stroke="#3a2718"/>`;
-  if(Ba>=3)x+=`<path d="M124 172v16l6-4 6 4v-16z" fill="${bc}"/><path d="M208 172v16l6-4 6 4v-16z" fill="${bc}"/>`;
-  // nido y dragón
-  const nx=270,ny=212;
-  if(N>=1)x+=`<ellipse cx="${nx}" cy="${ny-6}" rx="${18+N*6}" ry="${6+N}" fill="#8a6239"/><ellipse cx="${nx}" cy="${ny-9}" rx="${14+N*6}" ry="${4+N}" fill="#a87b4a"/>`;
-  if(cas.pet.toy==='t-pelota')x+=`<circle cx="228" cy="206" r="6" fill="#e85d5d"/><path d="M222 206h12" stroke="#fff" stroke-width="2"/>`;
-  if(cas.pet.toy==='t-cometa')x+=`<path d="M300 70l10 14-10 14-10-14z" fill="#f2a53a"/><path d="M300 98q-6 30 -30 80" stroke="#6b5a4a" fill="none" stroke-dasharray="3 3"/>`;
-  if(cas.pet.toy==='t-tesoro')x+=`<rect x="214" y="196" width="18" height="12" rx="2" fill="#a0612f"/><rect x="214" y="194" width="18" height="5" rx="2" fill="#c47a3a"/><rect x="221" y="198" width="4" height="4" fill="#f2c230"/>`;
-  x+=casDrScene()+`</svg>`;return x}
 // la pestaña «Castillo» de la hoja del personaje, en cinco partes (en las pruebas, todas a la vez)
 const CASV=[['drag','Dragón'],['cons','Construir'],['tien','Tienda'],['col','Colección'],['trof','Trofeos']],CASV_K=CASV.map(v=>v[0]);
 let casV=(()=>{const v=store.get('casV',null);return CASV_K.includes(v)?v:/[?&]test\b/.test(location.search)?'todo':'drag'})();
@@ -245,11 +189,6 @@ function casSync(){casEggSync();let n=0,why='';
   if(s1>s0){toastQ(`¡${N} ha crecido ${why}!`);casCelebrate(s1)}else if(add>=5)toastQ(`${N} crece ${why} (+${add}).`)}
 // ---------- tu dragón en toda la app ----------
 // La cabeza (para la cabecera): el huevo si aún no ha nacido.
-function casHead(sz){const P=petComp(),s=P?3:casStage(),c=P?P.col:casCol();
-  if(!s)return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M20 6c7 0 11 11 11 18s-5 11-11 11S9 31 9 24 13 6 20 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="16" cy="18" r="2.6" fill="${c}" opacity=".8"/><circle cx="24" cy="26" r="3.2" fill="${c}" opacity=".8"/></svg>`;
-  return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M11 13 8 3l8 6zM29 13l3-10-8 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1"/><circle cx="20" cy="20" r="13" fill="${c}"/><ellipse cx="20" cy="27" rx="8.5" ry="5.5" fill="#f6e7b8" opacity=".55"/>
-    <circle cx="15" cy="18" r="3.3" fill="#fff"/><circle cx="25" cy="18" r="3.3" fill="#fff"/><circle cx="15.7" cy="18.6" r="1.9" fill="#1c1410"/><circle cx="25.7" cy="18.6" r="1.9" fill="#1c1410"/>
-    <circle cx="17.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="22.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="10.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/><circle cx="29.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/></svg>`}
 // Lo que dice tu dragón en un panel (desafíos, temas, repaso): solo si ya ha nacido y está el modo aventura
 const petOk=()=>rpgOn&&casStage()>0;
 const mainName=()=>escH(cas.pet.n||'Tu dragón');

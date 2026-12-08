@@ -59,15 +59,6 @@ function petT(ctx,v,k,ch){const B=PET_TXT[ch||petCh()][ctx];if(!B)return'';if(ty
   let t=k==null?B[Math.floor(Math.random()*B.length)]:B[Math.abs(k|0)%B.length];v=v||{};
   const P=v.p?PET_PN[v.p]:'',f=v.p==='r'||v.p==='q',U=s=>s.charAt(0).toUpperCase()+s.slice(1);
   return t.replace(/\{(un|mi|su|n)\}/gi,(m,w)=>{const x=w.toLowerCase(),r=x==='n'?String(v.n):x==='un'?(f?'una ':'un ')+P:(x==='mi'?'mi ':'su ')+P;return w[0]===w[0].toUpperCase()&&x!=='n'?U(r):r})}
-// ---------- adornos de cada especie (en las coordenadas del dibujo del dragón) ----------
-function casDec(d){
-  if(d==='flame')return'<path d="M5 44q-7-9 1-16q0 6 5 5q-2 7-6 11z" fill="#f2a53a"/><path d="M6 41q-3-5 1-8q0 3 2 3q-1 3-3 5z" fill="#ffd54a"/>';
-  if(d==='ice')return'<path d="M34 45l4-9 3 9zM42 42l4-10 3 10zM50 44l4-8 3 8z" fill="#e8f7ff" stroke="#9ccbe8" stroke-width=".8"/>';
-  if(d==='leaf')return'<path d="M50 20q-8-10 2-16q3 9-2 16z" fill="#8fd16a" stroke="#4f8a3a" stroke-width=".8"/><path d="M58 18q-2-11 9-12q-2 9-9 12z" fill="#7cc35a" stroke="#4f8a3a" stroke-width=".8"/>';
-  if(d==='bolt')return'<path d="M47 50l-5 8h4l-2 8 8-11h-4l2-5z" fill="#ffd54a" stroke="#b8901a" stroke-width=".6"/>';
-  if(d==='rock')return'<circle cx="38" cy="52" r="3" fill="rgba(0,0,0,.18)"/><circle cx="52" cy="48" r="2.4" fill="rgba(0,0,0,.18)"/><circle cx="44" cy="62" r="2" fill="rgba(0,0,0,.14)"/><circle cx="60" cy="26" r="2" fill="rgba(0,0,0,.16)"/>';
-  if(d==='shine')return'<path d="M80 14l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff3a8"/><path d="M24 24l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff3a8"/><path d="M86 52l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff3a8"/>';
-  return''}
 // ---------- tu colección de dragones (huevos raros) ----------
 // Cada especie sale de un sitio (un tesoro de la Ruta, logros o una expedición). El huevo se incuba con la experiencia
 // que ganas (150 XP) y el dragón nace y vive en tu castillo. Tu compañero sigue siendo el primero.
@@ -97,10 +88,10 @@ function casDrSection(){const E=casEggs(),H=casDrs(),n=Object.keys(H).length;
   return`<h3 class="lab">Tu colección de dragones <small>${n} de ${DRS.length}</small></h3>${who}<div class="drgrid">${DRS.map(D=>{
     if(H[D.id])return`<div class="drc on${C&&C.id===D.id?' comp':''}">${casDragon(54,false,true,{st:3,col:D.col,dec:D.dec})}<b>${D.nm}</b><small>${D.n} · ${PET_CH.find(c=>c[0]===D.ch)[1].toLowerCase()}</small>${C&&C.id===D.id?'<small class="drw">Te acompaña</small>':''}</div>`;
     if(E[D.id]){const p=casEggPct(D.id);return`<div class="drc egg">${casDragon(44,false,true,{st:0,col:D.col})}<b>Huevo</b><small>${D.n}</small><div class="xpb sm" role="progressbar" aria-label="Incubación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}"><i style="width:${Math.round(p*100)}%"></i></div></div>`}
-    return`<div class="drc no"><span class="drq" aria-hidden="true">?</span><b>${D.leg?'Legendario':'¿?'}</b><small>Con ${D.how}</small></div>`}).join('')}</div>
+    return`<div class="drc no"><span class="drsil" aria-hidden="true">${casDragon(46,false,true,{st:D.leg?5:3,col:'#888888'})}</span><b>${D.leg?'Legendario':'¿?'}</b><small>Con ${D.how}</small></div>`}).join('')}</div>
     <p class="sub" style="margin-top:6px">Los huevos se incuban con la experiencia que ganas (${EGG_XP} XP) y nacen solos.</p>`}
 // los de tu colección, paseando por el jardín del castillo
-function casDrScene(){const P=[[196,190],[150,200],[226,184],[96,198],[318,196],[124,186]];let x='',i=0;
+function casDrScene(){const P=[[205,214],[128,215],[96,212],[72,216],[150,218],[184,219]];let x='',i=0;
   for(const D of DRS){if(!casDrs()[D.id])continue;const [px,py]=P[i++%P.length];x+=casDragon(30,false,true,{st:3,col:D.col,dec:D.dec}).replace('<svg ',`<svg x="${px-19}" y="${py-30}" `)}
   return x}
 // ---------- expediciones ----------
@@ -137,12 +128,6 @@ function casTrofSection(){const l=casLv('trof');
     x+=`<p class="lab" style="margin-top:10px">Medallas</p><div class="trmed">${Object.entries(C).map(([k,c])=>`<span class="trm" title="${c.n} de ${c.t}">${ico('med-'+(c.n>=c.t?'g':c.n*2>=c.t?'s':c.n?'b':'n'))}${k}<small>${c.n}/${c.t}</small></span>`).join('')}</div>`}
   const R=LOGROS.filter(L=>got[L[0]]).sort((a,b)=>String(got[b[0]]).localeCompare(String(got[a[0]]))),k=l>=3?R.length:l>=2?6:3;
   x+=`<p class="lab" style="margin-top:10px">${l>=3?'Todos tus logros':'Tus últimos logros'}</p>${R.length?`<div class="trlog">${R.slice(0,k).map(L=>`<span class="trl">${ico('trophy')}<b>${L[2]}</b><small>${fmtD(got[L[0]])}</small></span>`).join('')}</div>`:'<p class="sub">Aún no tienes logros: llegarán al jugar y aprender.</p>'}`;
-  return x}
-function casTrofScene(){const l=casLv('trof');if(!l)return'';
-  let x=`<rect x="8" y="152" width="52" height="30" fill="#e7dcc6" stroke="#9b8f7c"/><path d="M4 152l30-16 30 16z" fill="#b9a27a" stroke="#9b8f7c"/>`;
-  for(const cx of[16,28,40,52])x+=`<rect x="${cx-2}" y="156" width="4" height="24" fill="#fff8ea" stroke="#c9bba2" stroke-width=".6"/>`;
-  if(l>=2)x+=`<path d="M28 132h12l-2 8h-8z" fill="#f2c230" stroke="#a87a12" stroke-width=".8"/><rect x="32" y="140" width="4" height="4" fill="#a87a12"/>`;
-  if(l>=3)x+=`<line x1="34" y1="132" x2="34" y2="118" stroke="#5b4a3a" stroke-width="1.5"/><path d="M34 118l12 4-12 5z" fill="${casBan()}"/>`;
   return x}
 // elegir quién te acompaña
 const petChTxt=c=>{const x=PET_CH.find(k=>k[0]===c);return x?x[1].toLowerCase():''};

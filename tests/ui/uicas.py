@@ -33,21 +33,21 @@ async def main():
         # 5) construir: la torre sube y se ve; sin monedas, te dice cuántas faltan
         await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(200);assert await J("casLv('torre')")==1
         assert 'torre nivel 1' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
-        await J("cas.m=3;casSave();render()");await pg.click('#rpgIn [data-a=casup][data-v=mur]',force=True);   # aria-disabled: se puede tocar y te dice cuánto falta
+        await J("cas.m=3;casSave();render()");await pg.evaluate("document.querySelector('#rpgIn [data-a=casup][data-v=mur]').scrollIntoView({block:'center'})");await pg.click('#rpgIn [data-a=casup][data-v=mur]',force=True);   # aria-disabled: se puede tocar y te dice cuánto falta
         await pg.wait_for_timeout(200);t=await toast();assert 'Te faltan 37 monedas' in t and await J("casLv('mur')")==0
         # 5b) requisitos: la torre nivel 2 pide 5 partidas; con ellas, se puede
         await J("cas.m=500;casSave();render()");t=await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_text();assert 'ico mut' in await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_html() and 'juega 5 partidas' in t,t
-        await pg.click('#rpgIn [data-a=casup][data-v=torre]',force=True);await pg.wait_for_timeout(150);t=await toast();print('requisito:',t);assert 'juega 5 partidas contra la máquina' in t and await J("casLv('torre')")==1
+        await pg.evaluate("document.querySelector('#rpgIn [data-a=casup][data-v=torre]').scrollIntoView({block:'center'})");await pg.click('#rpgIn [data-a=casup][data-v=torre]',force=True);await pg.wait_for_timeout(150);t=await toast();print('requisito:',t);assert 'juega 5 partidas contra la máquina' in t and await J("casLv('torre')")==1
         await J("for(let i=0;i<5;i++)games.unshift({id:'cg'+i,date:today(),pc:'w',res:'l',opp:1000,moves:['e2e4','e7e5']});render()")
         await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(150);assert await J("[casLv('torre'),cas.m]")==[2,410]
         # 6) tienda: lo que pide algo, con candado; comprar y ponerse; tocar otra vez lo quita; lo comprado no se paga dos veces
         await J("cas.m=100;casSave();render()");assert 'ico mut' in await pg.locator('#rpgIn [data-a=casbuy][data-v=h-mago]').inner_html()
-        await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]',force=True);await pg.wait_for_timeout(150);assert 'completa 3 temas de la Ruta' in await toast() and not await J("cas.own['h-mago']")
+        await pg.evaluate("document.querySelector('#rpgIn [data-a=casbuy][data-v=h-mago]').scrollIntoView({block:'center'})");await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]',force=True);await pg.wait_for_timeout(150);assert 'completa 3 temas de la Ruta' in await toast() and not await J("cas.own['h-mago']")
         await J("prog.t.a1=1;prog.t.a2=1;prog.t.a3=1;render()");await pg.wait_for_timeout(200);await J("cas.m=100;casSave();render()")   # (los temas también dan experiencia y monedas)
         await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(200)
         r=await J("[cas.pet.hat,cas.m,!!cas.own['h-mago']]");print('sombrero:',r,await toast());assert r==['h-mago',30,True]
         await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(150);assert await J("[cas.pet.hat,cas.m]")==['',30]
-        await pg.click('#rpgIn [data-a=casbuy][data-v=c-azul]',force=True);await pg.wait_for_timeout(150);assert await J("[cas.pet.col,cas.m]")==['c-verde',30] and 'Te faltan 10' in await toast()
+        await pg.evaluate("document.querySelector('#rpgIn [data-a=casbuy][data-v=c-azul]').scrollIntoView({block:'center'})");await pg.click('#rpgIn [data-a=casbuy][data-v=c-azul]',force=True);await pg.wait_for_timeout(150);assert await J("[cas.pet.col,cas.m]")==['c-verde',30] and 'Te faltan 10' in await toast()
         # 7) tocar al dragón: te habla
         await pg.click('#rpgIn [data-a=caspet]');await pg.wait_for_timeout(150);assert len(await pg.locator('#rpgIn .castip').text_content())>5
         # 8) al acabar una partida, las monedas salen junto a la experiencia

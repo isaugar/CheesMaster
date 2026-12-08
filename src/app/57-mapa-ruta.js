@@ -14,7 +14,7 @@ function regMap(rec){
     <path d="M238 70 296 2 ${W} 52V70Z" class="mm"/><path d="M286 14 296 2 306 14l-5 4-5-5-5 6Z" class="ms"/>
     </g><path d="${all}" class="mp"/><path d="${dn}" class="mpd"/></svg>`;
   const nodes=REG.map((J,i)=>{const lv=LEVELS.find(l=>l.n===J.n);if(!lv)return'';const s=levelStats(lv),w=rpg&&rpg.jefes[J.n],cur=J.n===rec&&!w,boss=s.examOk&&!w;
-    const fly=J.n===rec&&rpgOn&&casStage()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true,petLook())}</span>`:'';
+    const fly=J.n===rec&&petOk()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true,petLook())}</span>`:'';
     return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}">${fly}<span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
   return `<div class="rmapv">${svg}${nodes}</div>`}
 function jefeBox(lv,s){

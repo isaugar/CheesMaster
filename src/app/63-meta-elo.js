@@ -45,7 +45,7 @@ function resumH(){
   const G=cnt('grave'),E=cnt('error'),I=cnt('impre'),Bm=cnt('mejor'),acc=Math.round(g.an.acc[0]||0),accM=Math.round(g.an.acc[1]||0);
   const v=acc>=90?'¡Partidón!':acc>=80?'Muy bien jugada.':acc>=70?'Bien jugada, con algún despiste.':acc>=55?'Partida irregular.':'Partida difícil: mira tus errores con calma.';
   // lo dice tu dragón (si ya ha nacido y está el modo aventura)
-  const PV=rpgOn&&casStage()?`<span class="pm" aria-hidden="true">${casDragon(26,acc>=70?true:G?'sad':false,true,petLook())}</span><b>${petName()}:</b> `:'';
+  const PV=petOk()?`<span class="pm" aria-hidden="true">${casDragon(26,acc>=70?true:G?'sad':false,true,petLook())}</span><b>${petName()}:</b> `:'';
   let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-a="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-a="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub${PV?' petline':''}">${PV}${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
   const W=me.find(([c])=>c.c==='grave')||me.find(([c])=>c.c==='error');
   if(W){const i=W[1];let P;try{P=gamePos(g)}catch(e){P=null}

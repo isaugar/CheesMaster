@@ -149,13 +149,13 @@ El montaje junta `src/app/`, mete los datos con `tools/update_data.js` y escribe
 ```bash
 node tests/engine.test.js          # motor: perft, mates, lecciones y desafíos legales
 pip install playwright==1.63.0     # una vez
-python3 tests/ui/run.py            # 91 pruebas de navegador (unos 40 minutos)
+python3 tests/ui/run.py            # 92 pruebas de navegador (unos 40 minutos)
 python3 tests/ui/run.py uiamz      # solo una
 ```
 
 Las de motor comprueban el generador de jugadas con *perft* (posición inicial, Kiwipete y las variantes), que el motor encuentra un mate en una, que todas las lecciones, ejercicios y desafíos son legales, que las soluciones están entre las jugadas aceptadas y que los mates acaban en mate.
 
-Las de navegador (`tests/ui/`, con Playwright y Chrome) juegan de verdad con la app: partidas, análisis, desafíos, entrenamientos, modo aventura, copias de seguridad, accesibilidad del tablero, móvil y escritorio. `uieco` prueba las monedas sin el modo de pruebas, tocando como una persona, con datos guardados rotos y con la app abierta en dos ventanas. `run.py` sirve la web en `http://127.0.0.1:8805/`, marca como fallo cualquier error de JavaScript, repite una vez las que fallan y deja los registros en `tests/ui/out/`.
+Las de navegador (`tests/ui/`, con Playwright y Chrome) juegan de verdad con la app: partidas, análisis, desafíos, entrenamientos, modo aventura, copias de seguridad, accesibilidad del tablero, móvil y escritorio. `uieco` prueba las monedas sin el modo de pruebas, tocando como una persona, con datos guardados rotos y con la app abierta en dos ventanas; `uiraro`, los casos raros del dragón (vuelve con la app cerrada, de expedición cambiando de compañero, vuelve en mitad de una partida). `run.py` sirve la web en `http://127.0.0.1:8805/`, marca como fallo cualquier error de JavaScript, repite una vez las que fallan y deja los registros en `tests/ui/out/`.
 
 ## Publicación
 

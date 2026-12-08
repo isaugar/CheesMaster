@@ -33,7 +33,7 @@ async def main():
         # 3) Primeros pasos: la instrucción la dice tu dragón
         await J("ppStart(0,0)");await pg.wait_for_timeout(200);assert 'Recoge las estrellas' in await pg.locator('#panel .petq .bub').inner_text()
         # 4) celebración al crecer: al comer, una ventana con su forma nueva; en medio de una partida, espera a que acabe
-        await J("act=null;tab='play';rpgQuiet=false;cas.m=100;cas.b.nido=1;casSave();loadStart();newGame();render()");await pg.wait_for_timeout(200)
+        await J("act=null;tab='play';rpgQuiet=false;cas.m=100;cas.b.nido=1;casSave();loadStart();newGame();render();cancel();applyMove(uciMove('e2e4'));busy=false;render()");await pg.wait_for_timeout(200)   # con una jugada: en partida
         await J("cas.pet.g=55;casSave();prog.t.zz1=1;render()");await pg.wait_for_timeout(300)   # +8: pasa a pequeño en plena partida
         r=await J("[casStage(),cas.cel,!!document.getElementById('petDlg')&&!document.getElementById('petDlg').hidden]");print('en partida:',r);assert r==[2,2,False]
         await J("over='Gana la máquina.';render()");await pg.wait_for_timeout(300)

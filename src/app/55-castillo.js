@@ -77,7 +77,7 @@ function casUp(id){const B=CAS_B.find(b=>b.id===id),l=casLv(id);if(!B||l>=3)retu
   if(!casReqOk(rq)){toast(`Para mejorarlo: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}.`);return}
   if(cas.m<c){toast(`Te faltan ${c-cas.m} monedas.`);return}
   cas.m-=c;cas.b[id]=l+1;casSave();sfx('end');casUI.tip=id==='nido'?'¡Nido más grande! Ahora puedo crecer más.':`¡${B.n}: nivel ${l+1}!`;casUI.tipT=Date.now();render()}
-function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
+function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(casAway()){toast(`${cas.pet.n||'Tu dragón'} está explorando: dale de comer cuando vuelva.`);return}if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
   if(s0>=casCap()&&(s0===CAS_ST.length-1||cas.pet.g+F.g>=CAS_ST[s0+1].g)){toast(s0===CAS_ST.length-1?'Tu dragón ya es un gran dragón.':'Para seguir creciendo necesita un nido más grande: mejóralo en «Construir».');return}
   if(cas.m<F.c){toast(`Te faltan ${F.c-cas.m} monedas.`);return}
   cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');if(s1>s0)later(()=>casCelebrate(s1),250);
@@ -162,8 +162,8 @@ function petPaint(){const b=$('petMini'),s=$('petSay'),row=$('evalrow');if(!b)re
   s.hidden=!petUI.said;if(petUI.said)s.textContent=petUI.said}
 function petAwayIco(){return'<svg viewBox="0 0 40 34" width="34" height="30" aria-hidden="true"><path d="M4 8l10-4 12 4 10-4v22l-10 4-12-4-10 4z" fill="#f3e4c7" stroke="#8c7a5a" stroke-width="1.5"/><path d="M14 4v22M26 8v22" stroke="#c9b48c" stroke-width="1.2"/><path d="M9 18l6-4 6 5 7-6" fill="none" stroke="#d4523f" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M27 10l3 3m0-3l-3 3" stroke="#d4523f" stroke-width="1.6"/></svg>'}
 function petSync(){casSync();const dlgOpen=($('petDlg')&&!$('petDlg').hidden)||($('helloDlg')&&!$('helloDlg').hidden);
-  if(!dlgOpen&&!casBusy()&&!rpgQuiet){if(casBackOk()){casExpBack();return}if(cas.celD){casDrCelShow(cas.celD);return}}
-  if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
+  if(rpgOn&&!dlgOpen&&!casBusy()){if(!rpgQuiet){if(casBackOk()){casExpBack();return}if(cas.celD){casDrCelShow(cas.celD);return}}if(cas.cel&&!casAway()){casCelShow(cas.cel);return}}
+  if(petShow())petWatch();petPaint()}
 function petPoke(){if(petAway()){petSay(`Estoy explorando ${cas.exp.lug}. ¡Vuelvo ${casHora(cas.exp.back)}!`);petPaint();return}if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petT('tip')+petPick(CAS_TIPS),'happy');petPaint()}
 
 // ---------- tu dragón crece con tu ajedrez ----------
@@ -190,7 +190,7 @@ function casSync(){casEggSync();let n=0,why='';
 // ---------- tu dragón en toda la app ----------
 // La cabeza (para la cabecera): el huevo si aún no ha nacido.
 // Lo que dice tu dragón en un panel (desafíos, temas, repaso): solo si ya ha nacido y está el modo aventura
-const petOk=()=>rpgOn&&casStage()>0;
+const petOk=()=>rpgOn&&!petAway()&&(!!petComp()||casStage()>0);
 const mainName=()=>escH(cas.pet.n||'Tu dragón');
 const petName=()=>{const C=petComp();return C?escH(C.nm):mainName()};
 function petLine(t,mood){return petOk()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,mood,true,petLook())}</span><b>${petName()}:</b> ${t}</p>`:''}
@@ -208,17 +208,18 @@ function petEx(e,ok){if(!petOk()||!act)return'';const k=(act.i||0)+(e&&e.r||0)+(
 // ---------- celebración cuando crece ----------
 // Al pasar de etapa: una ventana con su forma nueva y lo que le falta para la siguiente. Si estás en medio de una partida,
 // espera a que acabe. En las pruebas (rpgQuiet) no sale sola.
-const casBusy=()=>tab==='play'&&!act&&game&&!over;
-function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()){cas.cel=s1;casSave();return}casCelShow(s1)}
+const casBusy=()=>!!(tab==='play'&&!act&&game&&!over&&moves.length>(game.base||0));   // en mitad de una partida (con alguna jugada)
+function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()||casAway()){cas.cel=Math.max(cas.cel||0,s1);casSave();return}casCelShow(s1)}
 function casCelShow(s1){cas.cel=0;casSave();sfx('hatch');const N=mainName(),nx=CAS_ST[s1+1],cap=casCap();
   petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
     <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
     ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
     <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`)}
 // ventana del dragón (celebración y saludo): Escape o tocar fuera la cierra
-function petDlg(h){let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
+function petDlg(h){{const o=$('petDlg');if(o&&!o.hidden){(petDlg.q||(petDlg.q=[])).push(h);return}}let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
   $('petIn').innerHTML=h;el.hidden=false;document.body.classList.add('noscroll');const b=el.querySelector('[data-pd]');if(b)b.focus()}
 function petDlgClose(go){const el=$('petDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');
+  if(petDlg.q&&petDlg.q.length){const h=petDlg.q.shift();setTimeout(()=>{const o=$('petDlg');if(o&&!o.hidden)petDlg.q.unshift(h);else petDlg(h)},220)}
   if(go&&go.startsWith('comp-')){casCompSet(go.slice(5));return}
   if(go&&go.startsWith('cas-')){casTo(go.slice(4));rpgShow(true,'cas');return}
   if(go==='cas')rpgShow(true,'cas');else if(go&&go.startsWith('plan')){const t=document.createElement('button');t.dataset.a='plan';t.dataset.i=go.slice(4);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}else render()}

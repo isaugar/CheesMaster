@@ -640,3 +640,6 @@ p.lead.petline{display:flex;gap:8px;align-items:flex-start}p.lead.petline .pm{fl
 .trreg,.trmed,.trlog{display:flex;flex-wrap:wrap;gap:6px}.trb{padding:5px 10px;border-radius:20px;border:1px solid var(--line);font:600 13px Inter,sans-serif;color:var(--mut)}.trb.on{background:#fff4d6;border-color:#e0ad2c;color:#7a5a12}
 .trm{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);font:600 13px Inter,sans-serif}.trm small{color:var(--mut)}
 .trl{display:grid;grid-template-columns:auto 1fr;column-gap:6px;padding:6px 10px;border-radius:10px;border:1px solid #e0ad2c;background:#fffaf0;min-width:46%}.trl i{grid-row:span 2}.trl b{font-size:13px}.trl small{font-size:11px;color:var(--mut)}
+
+.pchip{display:inline-flex;align-items:center;gap:4px}.pchip .dmini{animation:none;flex:none}
+.drc.comp{border-color:var(--acc,#2f6fe4);box-shadow:0 0 0 1px var(--acc,#2f6fe4) inset}.drc .drw{color:var(--acc,#2f6fe4);font-weight:700}

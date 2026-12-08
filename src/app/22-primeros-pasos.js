@@ -79,7 +79,7 @@ function ppSqClick(sq){if(!act||act.type!=='pp'||act.st!=='run'||!act.sqs)return
 function ppPanel(){const L=PP[act.i],S=L.S[act.s],N=L.S.length,last=act.s>=N-1,lastL=act.i>=PP.length-1;
   let x=`<button class="back" data-a="ruta">← Volver a la ruta</button><p class="lg">Primeros pasos · ${act.i+1} de ${PP.length}${N>1?` · prueba ${act.s+1} de ${N}`:''}</p><h2>${L.t}</h2>`;
   x+=`<p class="ln">${L.d}</p>`;
-  x+=petOk()?`<div class="petq"><span class="pm" aria-hidden="true">${casDragon(40,act.st==='done',true)}</span><p class="bub"><b>${S.q}</b></p></div>`:`<p class="ln"><b>${S.q}</b></p>`;
+  x+=petOk()?`<div class="petq"><span class="pm" aria-hidden="true">${casDragon(40,act.st==='done',true,petLook())}</span><p class="bub"><b>${S.q}</b></p></div>`:`<p class="ln"><b>${S.q}</b></p>`;
   if(S.g==='sq'&&act.st==='run')x+=`<p class="ppask">Toca la casilla <b>${act.sqs[0]}</b></p><p class="sub">${S.s.length-act.sqs.length} de ${S.s.length}</p>`;
   if(S.g==='san'){if(act.st==='run'&&act.k<S.mv.length&&T==='w')x+=`<p class="ppask">Juega <b>${S.mv[act.k]}</b></p><p class="sub">Es decir: ${ppSanHelp(S.mv[act.k])}.</p>`;
     else if(act.st==='run')x+=`<p class="sub">Las negras juegan ${S.mv[act.k]||''}…</p>`;

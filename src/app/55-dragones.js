@@ -48,9 +48,14 @@ const PET_TXT={
   puzFail:['Uy, esa no. ¡Prueba otra!','Casi… le has dado al de al lado.','Esa no era. ¡Pero me encanta tu valor!'],
   exOk:['¡Eso es!','¡Genial!','¡Bravo!'],exBad:['No pasa nada: yo también me equivoco… a veces… mucho.'],
   plan:'si haces esto hoy, te invito a tarta.',tip:'Psst… '}};
-const petCh=()=>PET_TXT[cas.pet.ch]?cas.pet.ch:'valiente';
+const petChMain=()=>PET_TXT[cas.pet.ch]?cas.pet.ch:'valiente';
+// quién te acompaña (en la cabecera, junto al tablero, en los desafíos…): tu primer dragón o uno de tu colección
+const petComp=()=>{const id=cas.comp;return id&&cas.drs&&cas.drs[id]?DRS.find(d=>d.id===id)||null:null};
+const petLook=()=>{const C=petComp();return C?{st:3,col:C.col,dec:C.dec}:undefined};
+const petAway=()=>casAway()&&!petComp();
+const petCh=()=>{const C=petComp();return C?C.ch:petChMain()};
 // una frase del carácter de tu dragón; k: para que no cambie mientras no cambia lo que pasa (render pinta muchas veces)
-function petT(ctx,v,k){const B=PET_TXT[petCh()][ctx];if(!B)return'';if(typeof B==='string')return B;
+function petT(ctx,v,k,ch){const B=PET_TXT[ch||petCh()][ctx];if(!B)return'';if(typeof B==='string')return B;
   let t=k==null?B[Math.floor(Math.random()*B.length)]:B[Math.abs(k|0)%B.length];v=v||{};
   const P=v.p?PET_PN[v.p]:'',f=v.p==='r'||v.p==='q',U=s=>s.charAt(0).toUpperCase()+s.slice(1);
   return t.replace(/\{(un|mi|su|n)\}/gi,(m,w)=>{const x=w.toLowerCase(),r=x==='n'?String(v.n):x==='un'?(f?'una ':'un ')+P:(x==='mi'?'mi ':'su ')+P;return w[0]===w[0].toUpperCase()&&x!=='n'?U(r):r})}
@@ -66,12 +71,12 @@ function casDec(d){
 // ---------- tu colección de dragones (huevos raros) ----------
 // Cada especie sale de un sitio (un tesoro de la Ruta, logros o una expedición). El huevo se incuba con la experiencia
 // que ganas (150 XP) y el dragón nace y vive en tu castillo. Tu compañero sigue siendo el primero.
-const DRS=[{id:'bosque',n:'Dragón del bosque',nm:'Musgo',col:'#3f7d3a',dec:'leaf',how:'el tesoro del Bosque (región 2) o una expedición'},
-  {id:'roca',n:'Dragón de roca',nm:'Pedrusco',col:'#a07850',dec:'rock',how:'el tesoro del Desfiladero (región 3) o una expedición'},
-  {id:'hielo',n:'Dragón de hielo',nm:'Escarcha',col:'#7fc0e8',dec:'ice',how:'el tesoro de la Fortaleza (región 4) o una expedición'},
-  {id:'fuego',n:'Dragón de fuego',nm:'Brasa',col:'#d9542f',dec:'flame',how:'conseguir 10 logros o una expedición'},
-  {id:'tormenta',n:'Dragón de tormenta',nm:'Trueno',col:'#7a5cc9',dec:'bolt',how:'conseguir 25 logros o una expedición'},
-  {id:'dorado',n:'Dragón dorado',nm:'Oro',col:'#e0ad2c',dec:'shine',leg:1,how:'conquistar la Cumbre (región 5)'}];
+const DRS=[{id:'bosque',n:'Dragón del bosque',nm:'Musgo',col:'#3f7d3a',dec:'leaf',ch:'sabio',how:'el tesoro del Bosque (región 2) o una expedición'},
+  {id:'roca',n:'Dragón de roca',nm:'Pedrusco',col:'#a07850',dec:'rock',ch:'valiente',how:'el tesoro del Desfiladero (región 3) o una expedición'},
+  {id:'hielo',n:'Dragón de hielo',nm:'Escarcha',col:'#7fc0e8',dec:'ice',ch:'sabio',how:'el tesoro de la Fortaleza (región 4) o una expedición'},
+  {id:'fuego',n:'Dragón de fuego',nm:'Brasa',col:'#d9542f',dec:'flame',ch:'valiente',how:'conseguir 10 logros o una expedición'},
+  {id:'tormenta',n:'Dragón de tormenta',nm:'Trueno',col:'#7a5cc9',dec:'bolt',ch:'bromista',how:'conseguir 25 logros o una expedición'},
+  {id:'dorado',n:'Dragón dorado',nm:'Oro',col:'#e0ad2c',dec:'shine',ch:'sabio',leg:1,how:'conquistar la Cumbre (región 5)'}];
 const EGG_XP=150,DR_REG={2:'bosque',3:'roca',4:'hielo',5:'dorado'};
 const casEggs=()=>cas.eggs||(cas.eggs={}),casDrs=()=>cas.drs||(cas.drs={});
 const casDrHas=id=>!!(casEggs()[id]||casDrs()[id]);
@@ -85,10 +90,12 @@ function casEggSync(){if(!rpg)return;let got=0;
   if(got)toastQ(got===1?'¡Tienes un huevo raro! Míralo en tu castillo.':`¡Tienes ${got} huevos raros! Míralos en tu castillo.`);
   for(const id in casEggs())if(casEggPct(id)>=1){delete cas.eggs[id];casDrs()[id]={d:today()};casSave();cas.celD=id}}
 function casDrCelShow(id){const D=DRS.find(d=>d.id===id);cas.celD='';casSave();if(!D)return;sfx('hatch');
-  petDlg(`<div class="hatch born">${casDragon(110,true,true,{st:3,col:D.col,dec:D.dec})}</div><h2 id="petT">¡Ha nacido ${D.nm}!</h2><p class="ln">Es un <b>${D.n.toLowerCase()}</b> y ya vive en tu castillo, con ${petName()}.</p><div class="lact"><button class="btn pri" data-pd="ok">¡Hola, ${D.nm}!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
+  petDlg(`<div class="hatch born">${casDragon(110,true,true,{st:3,col:D.col,dec:D.dec})}</div><h2 id="petT">¡Ha nacido ${D.nm}!</h2><p class="ln">Es un <b>${D.n.toLowerCase()}</b>, ${petChTxt(D.ch)}, y ya vive en tu castillo, con ${mainName()}. Si quieres, puede acompañarte en las partidas.</p><div class="lact"><button class="btn pri" data-pd="comp-${D.id}">Que me acompañe</button><button class="btn" data-pd="ok">¡Hola, ${D.nm}!</button></div>`)}
 function casDrSection(){const E=casEggs(),H=casDrs(),n=Object.keys(H).length;
-  return`<h3 class="lab">Tu colección de dragones <small>${n} de ${DRS.length}</small></h3><div class="drgrid">${DRS.map(D=>{
-    if(H[D.id])return`<div class="drc on">${casDragon(54,false,true,{st:3,col:D.col,dec:D.dec})}<b>${D.nm}</b><small>${D.n}</small></div>`;
+  const C=petComp(),mini=o=>casDragon(22,false,true,o).replace('class="dragon','class="dragon dmini');
+  const who=n?`<p class="lab" style="margin:4px 0 6px">Te acompaña en las partidas</p><div class="chips" role="group" aria-label="Quién te acompaña">${[['',mainName(),undefined],...DRS.filter(D=>H[D.id]).map(D=>[D.id,D.nm,{st:3,col:D.col,dec:D.dec}])].map(([id,nm,o])=>{const on=(C?C.id:'')===id;return`<button class="chip pchip${on?' on':''}" data-a="cascomp" data-v="${id}" aria-pressed="${on}">${mini(o)}${nm}</button>`}).join('')}</div>`:'';
+  return`<h3 class="lab">Tu colección de dragones <small>${n} de ${DRS.length}</small></h3>${who}<div class="drgrid">${DRS.map(D=>{
+    if(H[D.id])return`<div class="drc on${C&&C.id===D.id?' comp':''}">${casDragon(54,false,true,{st:3,col:D.col,dec:D.dec})}<b>${D.nm}</b><small>${D.n} · ${PET_CH.find(c=>c[0]===D.ch)[1].toLowerCase()}</small>${C&&C.id===D.id?'<small class="drw">Te acompaña</small>':''}</div>`;
     if(E[D.id]){const p=casEggPct(D.id);return`<div class="drc egg">${casDragon(44,false,true,{st:0,col:D.col})}<b>Huevo</b><small>${D.n}</small><div class="xpb sm" role="progressbar" aria-label="Incubación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}"><i style="width:${Math.round(p*100)}%"></i></div></div>`}
     return`<div class="drc no"><span class="drq" aria-hidden="true">?</span><b>${D.leg?'Legendario':'¿?'}</b><small>Con ${D.how}</small></div>`}).join('')}</div>
     <p class="sub" style="margin-top:6px">Los huevos se incuban con la experiencia que ganas (${EGG_XP} XP) y nacen solos.</p>`}
@@ -115,9 +122,9 @@ function casExpBack(){const E=EXP.find(x=>x.h===cas.exp.h)||EXP[0],lug=cas.exp.l
   casSave();sfx('hatch');
   const li=[`<li><span class="coin" aria-hidden="true"></span>${m} monedas</li>`,`<li>🍎 Comida: ${add?`+${add} de crecimiento`:`+${g} de crecimiento, guardado hasta que tenga un nido más grande`}</li>`];
   if(gift)li.push(`<li>🎁 Un regalo: ${gift.n.toLowerCase()}</li>`);if(egg)li.push(`<li>🥚 ¡Un huevo de ${egg.n.toLowerCase()}!</li>`);
-  petDlg(`<div class="hatch born">${casDragon(100,true)}</div><h2 id="petT">¡${petName()} ha vuelto!</h2><p class="ln">Ha explorado ${lug} y trae:</p><ul class="explist">${li.join('')}</ul>
+  petDlg(`<div class="hatch born">${casDragon(100,true)}</div><h2 id="petT">¡${mainName()} ha vuelto!</h2><p class="ln">Ha explorado ${lug} y trae:</p><ul class="explist">${li.join('')}</ul>
     <div class="lact"><button class="btn pri" data-pd="ok">¡Gracias!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
-function casExpSection(){const N=petName();if(!casStage())return'';
+function casExpSection(){const N=mainName();if(!casStage())return'';
   if(casAway()){const left=Math.max(0,cas.exp.back-Date.now()),hh=Math.floor(left/3600e3),mm=Math.ceil(left%3600e3/60e3);
     return`<h3 class="lab">Expedición</h3><div class="expbox"><p class="ln">${N} está explorando ${cas.exp.lug}. Vuelve <b>${casHora(cas.exp.back)}</b> (${hh?`${hh} h `:''}${mm} min).</p><div class="lact"><button class="btn" data-a="casexpx">Llamarlo ya (vuelve sin nada)</button></div></div>`}
   return`<h3 class="lab">Expedición</h3><div class="expbox"><p class="sub">Manda a ${N} a explorar. Vuelve con monedas, comida y, a veces, un regalo o un huevo raro. Cuanto más tiempo, más trae.</p><div class="chips">${EXP.map(E=>`<button class="chip" data-a="casexp" data-v="${E.h}">${E.h===1?'1 hora':E.h+' horas'}</button>`).join('')}</div></div>`}
@@ -137,3 +144,7 @@ function casTrofScene(){const l=casLv('trof');if(!l)return'';
   if(l>=2)x+=`<path d="M28 132h12l-2 8h-8z" fill="#f2c230" stroke="#a87a12" stroke-width=".8"/><rect x="32" y="140" width="4" height="4" fill="#a87a12"/>`;
   if(l>=3)x+=`<line x1="34" y1="132" x2="34" y2="118" stroke="#5b4a3a" stroke-width="1.5"/><path d="M34 118l12 4-12 5z" fill="${casBan()}"/>`;
   return x}
+// elegir quién te acompaña
+const petChTxt=c=>{const x=PET_CH.find(k=>k[0]===c);return x?x[1].toLowerCase():''};
+function casCompSet(id){id=id&&casDrs()[id]?id:'';if((cas.comp||'')===id)return;cas.comp=id;casSave();petUI.said='';sfx('pet');
+  const C=petComp();toast(C?`${C.nm} te acompaña ahora en las partidas.`:`${mainName()} vuelve a acompañarte.`);render()}

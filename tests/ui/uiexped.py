@@ -58,6 +58,19 @@ async def main():
         await J("cas.b.trof=2;casSave();render()");t=await pg.locator('#rpgIn').inner_text();assert 'Medallas' in t
         assert await pg.locator('#rpgIn .trb.on').count()==await J("Object.keys(rpg.jefes).length")
         assert 'sala de trofeos 2' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
+        # 6) quién te acompaña: uno de tu colección (con su cara, su color y su carácter) o tu primer dragón
+        await J("render()");await pg.click('#rpgIn [data-a=cascomp][data-v=fuego]');await pg.wait_for_timeout(100)
+        r=await J("[cas.comp,petName(),petCh(),petChMain()]");print('acompaña:',r);assert r==['fuego','Brasa','valiente','bromista']
+        assert await pg.locator('#rpgIn [data-a=cascomp][data-v=fuego]').get_attribute('aria-pressed')=='true' and await pg.locator('#rpgIn .drc.comp').count()==1
+        assert await J("document.querySelector('.ph').innerHTML.includes('#d9542f')")
+        await J("rpgShow(false);newGame();render()");await pg.wait_for_timeout(100)
+        assert await J("document.getElementById('petMini').innerHTML.includes('#d9542f')") and await J("PET_TXT.valiente.start.includes(petUI.said)")
+        await J("casExpGo(1);render()");await pg.wait_for_timeout(100)   # tu primer dragón se va; Brasa sigue contigo
+        assert await pg.locator('#petMini .dragon').count()==1 and await J("petAway()")==False
+        await J("casExpCall();rpgShow(true,'cas')");await pg.wait_for_timeout(100)
+        await pg.click('#rpgIn [data-a=cascomp][data-v=""]');await pg.wait_for_timeout(100);assert await J("[cas.comp,petName()]")==['','Chispa']
+        await J("casDrCelShow('roca')");await pg.click('#petDlg [data-pd=comp-roca]');await pg.wait_for_timeout(100)
+        assert await J("[cas.comp,petName(),$('petDlg').hidden]")==['roca','Pedrusco',True]
         print('errores:',errs);assert not errs
         await b.close();print('OK uiexped')
 asyncio.run(main())

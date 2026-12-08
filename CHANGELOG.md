@@ -4,6 +4,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Elige quién te acompaña**: en tu colección, tu primer dragón o cualquiera de los que han nacido. El que elijas sale en la cabecera, junto al tablero, en los desafíos y en la Ruta, con su color y su forma de hablar (cada especie tiene su carácter). Si tu primer dragón está de expedición, el otro sigue contigo.
 - **Elige su carácter**: valiente, sabio o bromista (en el castillo o al ponerle nombre). Cambia cómo te habla en las partidas, los desafíos, los ejercicios y los consejos.
 - **Expediciones**: mándalo a explorar 1, 4 u 8 horas; vuelve con monedas, comida y, a veces, un regalo o un huevo raro. Si lo llamas antes, vuelve sin nada. Mientras está fuera, en su sitio ves un mapa.
 - **Huevos raros y tu colección de dragones**: seis especies (bosque, roca, hielo, fuego, tormenta y el dorado, legendario) que salen de los tesoros de la Ruta, de los logros o de las expediciones. Se incuban con lo que juegas y aprendes (150 XP), nacen solos y viven en el jardín de tu castillo. Quien ya había vencido jefes o tenía logros recibe sus huevos.

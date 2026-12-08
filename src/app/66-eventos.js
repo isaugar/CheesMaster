@@ -351,7 +351,8 @@ document.addEventListener('click',e=>{
   if(a==='coach'){cancel();act=null;tab='coach';setHash('entrenador');render();return}
   if(a==='gf'){const k=t.dataset.k;gF[k]=k==='na'?!!t.dataset.v:t.dataset.v;render();return}
   if(a==='gall'){gAll=!gAll;render();if(!gAll){const h=[...document.querySelectorAll('#coach h2')].find(x=>x.textContent==='Tus partidas');if(h)h.scrollIntoView({block:'start'})}return}
-  if(a==='casch'){cas.pet.ch=t.dataset.v;casSave();casUI.tip=petT('start');casUI.tipT=Date.now();sfx('pet');render();return}
+  if(a==='casch'){cas.pet.ch=t.dataset.v;casSave();casUI.tip=petT('start',0,null,petChMain());casUI.tipT=Date.now();sfx('pet');render();return}
+  if(a==='cascomp'){casCompSet(t.dataset.v);return}
   if(a==='casexp'){casExpGo(+t.dataset.v);return}
   if(a==='casexpx'){casExpCall();return}
   if(a==='caschest'){casChest();return}

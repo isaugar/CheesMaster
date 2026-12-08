@@ -25,6 +25,8 @@ async def main():
         r=await J("[casStage(),cas.m,cas.pet.g]");print('nace:',r,await pg.locator('#rpgIn .castip').text_content());assert r==[1,188,10]
         assert not await J("document.getElementById('casName').disabled")
         await pg.fill('#casName','Chispa');await pg.locator('#casName').press('Tab');await pg.wait_for_timeout(150);assert await J("cas.pet.n")=='Chispa'
+        assert '🔒' in await pg.locator('#rpgIn [data-a=casfeed][data-v=oro]').inner_text()
+        await J("ppP={torre:1,alfil:1,dama:1};render()")
         await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);t=await toast();print('tope:',t);assert 'nido' in t and await J("cas.pet.g")==10
         await pg.click('#rpgIn [data-a=casup][data-v=nido]');await pg.wait_for_timeout(200);assert await J("[casLv('nido'),cas.m]")==[1,138]
         await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);r=await J("[casStage(),cas.pet.g,cas.m]");print('crece:',r);assert r==[2,65,78]
@@ -33,9 +35,17 @@ async def main():
         assert 'torre nivel 1' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
         await J("cas.m=3;casSave();render()");await pg.click('#rpgIn [data-a=casup][data-v=mur]',force=True);   # aria-disabled: se puede tocar y te dice cuánto falta
         await pg.wait_for_timeout(200);t=await toast();assert 'Te faltan 37 monedas' in t and await J("casLv('mur')")==0
-        # 6) tienda: comprar y ponerse; tocar otra vez lo quita; lo comprado no se paga dos veces
-        await J("cas.m=100;casSave();render()");await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(200)
-        r=await J("[cas.pet.hat,cas.m,!!cas.own['h-mago']]");assert r==['h-mago',30,True]
+        # 5b) requisitos: la torre nivel 2 pide 5 partidas; con ellas, se puede
+        await J("cas.m=500;casSave();render()");t=await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_text();assert '🔒' in t and 'juega 5 partidas' in t,t
+        await pg.click('#rpgIn [data-a=casup][data-v=torre]',force=True);await pg.wait_for_timeout(150);t=await toast();print('requisito:',t);assert 'juega 5 partidas contra la máquina' in t and await J("casLv('torre')")==1
+        await J("for(let i=0;i<5;i++)games.unshift({id:'cg'+i,date:today(),pc:'w',res:'l',opp:1000,moves:['e2e4','e7e5']});render()")
+        await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(150);assert await J("[casLv('torre'),cas.m]")==[2,410]
+        # 6) tienda: lo que pide algo, con candado; comprar y ponerse; tocar otra vez lo quita; lo comprado no se paga dos veces
+        await J("cas.m=100;casSave();render()");assert '🔒' in await pg.locator('#rpgIn [data-a=casbuy][data-v=h-mago]').inner_text()
+        await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]',force=True);await pg.wait_for_timeout(150);assert 'completa 3 temas de la Ruta' in await toast() and not await J("cas.own['h-mago']")
+        await J("prog.t.a1=1;prog.t.a2=1;prog.t.a3=1;render()");await pg.wait_for_timeout(200);await J("cas.m=100;casSave();render()")   # (los temas también dan experiencia y monedas)
+        await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(200)
+        r=await J("[cas.pet.hat,cas.m,!!cas.own['h-mago']]");print('sombrero:',r,await toast());assert r==['h-mago',30,True]
         await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(150);assert await J("[cas.pet.hat,cas.m]")==['',30]
         await pg.click('#rpgIn [data-a=casbuy][data-v=c-azul]',force=True);await pg.wait_for_timeout(150);assert await J("[cas.pet.col,cas.m]")==['c-verde',30] and 'Te faltan 10' in await toast()
         # 7) tocar al dragón: te habla
@@ -45,6 +55,6 @@ async def main():
         await J("duo=false;rivOn=false;cfgPc='w';newGame();cancel();for(const u of "+MV+")applyMove(uciMove(u));busy=false;render()")
         await J("resign()");await pg.wait_for_timeout(400);x=await pg.locator('.endb .xpd').inner_text();print('final:',x);assert 'XP' in x and '+2' in x
         # 9) se guarda
-        await pg.reload();await pg.wait_for_timeout(900);r=await J("[cas.pet.n,casLv('nido'),casLv('torre'),cas.own['h-mago']]");print('guardado:',r);assert r==['Chispa',1,1,1]
+        await pg.reload();await pg.wait_for_timeout(900);r=await J("[cas.pet.n,casLv('nido'),casLv('torre'),cas.own['h-mago']]");print('guardado:',r);assert r==['Chispa',1,2,1]
         print('errores JS:',errs);assert not errs
 asyncio.run(main())

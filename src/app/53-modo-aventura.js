@@ -134,7 +134,7 @@ function jefeGo(n){
 function rpgJefe(n,res,clean){
   const J=REG[n-1];if(!J||!rpg)return;const won=res==='w'&&clean,first=won&&!rpg.jefes[n];
   game.jefeEnd={n,res,won,first};
-  if(first){rpg.jefes[n]=today();rpgGain(RPG_JEFE,'Jefe vencido: '+J.c);rpg.q.push({k:'jefe',n});rpgSave()}}
+  if(first){rpg.jefes[n]=today();rpgGain(RPG_JEFE,'Jefe vencido: '+J.c);rpg.q.push({k:'jefe',n});rpgSave();if(typeof casTreasure==='function')casTreasure(n)}}
 // novedades que trae subir del nivel «a» al «b»
 function rpgUnl(a,b){const out=[];for(const k of['tab','pcs','frm'])for(const it of RWD[k])if(!it.reg&&!it.maz&&it.lv>a&&it.lv<=b)out.push([k,it]);
   for(const it of rpgTits())if(!it.reg&&!it.maz&&!it.auto&&it.lv>a&&it.lv<=b)out.push(['tit',it]);return out}

@@ -14,11 +14,12 @@ function regMap(rec){
     <path d="M238 70 296 2 ${W} 52V70Z" class="mm"/><path d="M286 14 296 2 306 14l-5 4-5-5-5 6Z" class="ms"/>
     </g><path d="${all}" class="mp"/><path d="${dn}" class="mpd"/></svg>`;
   const nodes=REG.map((J,i)=>{const lv=LEVELS.find(l=>l.n===J.n);if(!lv)return'';const s=levelStats(lv),w=rpg&&rpg.jefes[J.n],cur=J.n===rec&&!w,boss=s.examOk&&!w;
-    return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}"><span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
+    const fly=J.n===rec&&rpgOn&&casStage()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true)}</span>`:'';
+    return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}">${fly}<span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
   return `<div class="rmapv">${svg}${nodes}</div>`}
 function jefeBox(lv,s){
   const J=REG[lv.n-1],R=J&&RIVM[J.jefe];if(!R)return'';const w=rpg&&rpg.jefes[J.n],f=RIV_F[R.id],rk=J.rw[0],ri=RWD[rk].find(x=>x.id===J.rw[1]);
-  const rw=`título «${J.tit[rpgGi()]}»${ri?`, ${RWK[rk].toLowerCase()} ${ri.n}`:''} y ${RPG_JEFE} XP`;
+  const tr=typeof casTr==='function'&&casTr(J.n),rw=`título «${J.tit[rpgGi()]}»${ri?`, ${RWK[rk].toLowerCase()} ${ri.n}`:''}, ${RPG_JEFE} XP${tr?` y, para tu castillo, el tesoro: ${tr.n.toLowerCase()} y ${CAS_TRM(J.n)} monedas`:''}`;
   return `<div class="jefe${w?' won':''}">${rivAv(R,'')}<div class="jt"><p class="lab">${f?'Jefa':'Jefe'} de la región</p><b>${R.n} · ${R.elo} Elo</b><small>${w?`Conquistada el ${fmtD(w)}. Recompensa: ${rw}.`:s.examOk?`Gána${f?'la':'le'} sin deshacer ni pistas para conquistar la región. Recompensa: ${rw}.`:`Aprueba el examen para desafiar${f?'la':'le'}. Recompensa: ${rw}.`}</small></div>${w?'<span class="jok" aria-hidden="true">⚑</span>':`<button class="btn${s.examOk?' pri':''}" data-a="jefe" data-v="${J.n}"${s.examOk?'':' aria-disabled="true"'}>Desafiar</button>`}</div>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='rpgName'&&rpg){rpg.name=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,20);rpgSave();render()}});
 rpgApply();

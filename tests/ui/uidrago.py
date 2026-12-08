@@ -49,6 +49,23 @@ async def main():
         await pg.click('#petBtn');await pg.wait_for_timeout(100);assert await pg.locator('#petMini').is_visible()
         # el rival se sigue llamando en la barra de evaluación
         assert await pg.locator('#eOpp').inner_text()=='Máquina' and await pg.locator('#efill').count()==1
+        # 3b) crece con tu ajedrez: temas (+8); si el nido no deja, se guarda y llega al mejorarlo; el récord de Elo también
+        await J("cas.pet.g=12;cas.pr=casPts();cas.pend=0;cas.epk=null;casSave();render()")
+        await J("prog.t.q1=1;prog.t.q2=1;render()");r=await J("[cas.pet.g,cas.pend]");print('temas:',r);assert r==[28,0]
+        await J("for(let i=3;i<10;i++)prog.t['q'+i]=1;render()");r=await J("[cas.pet.g,cas.pend,casStage()]");print('tope del nido:',r);assert r==[59,25,1]   # 28+56: caben 31
+        await J("cas.b.nido=1;casSave();render()");r=await J("[cas.pet.g,cas.pend,casStage()]");print('nido nuevo:',r);assert r==[84,0,2]
+        await J("coach.elo=1200;render();coach.elo=1240;render()");assert await J("cas.pet.g")==104   # +20 por 40 puntos de récord
+        # 3c) cada jefe guarda un tesoro (color o estandarte que no se compra, y monedas); el de un jefe ya vencido llega solo
+        m0=await J("cas.m");await J("rpgJefe(2,'w',true);render()");r=await J("[!!cas.own['x-bosq'],cas.m-"+str(m0)+">=80,!!cas.trs[2]]");print('tesoro:',r);assert r==[True,True,True]
+        await J("rpg.jefes[3]=today();rpgSave();render()");assert await J("!!cas.own['x-cobre']")
+        await J("rpgShow(true,'cas')");await pg.wait_for_timeout(200)
+        t=await pg.locator('#rpgIn [data-a=casbuy][data-v=x-hielo]').inner_text();assert '🔒' in t and 'tesoro' in t
+        await pg.click('#rpgIn [data-a=casbuy][data-v=x-hielo]',force=True);await pg.wait_for_timeout(100);t=await pg.locator('#toast').text_content();print('tesoro bloqueado:',t);assert 'vence a su jefe' in t
+        await pg.keyboard.press('Escape');await pg.wait_for_timeout(150)
+        # 3d) el dragón en la Ruta y en tu plan
+        await J("tab='ruta';act=null;render()");await pg.wait_for_timeout(200)
+        assert await pg.locator('#rmap .rdrag').count()==1 and 'De viaje con Chispa' in await pg.locator('#rmap').inner_text()
+        await J("tab='coach';coachV='hoy';render()");await pg.wait_for_timeout(200);assert 'Chispa: esto es lo que más te ayudará hoy' in await pg.locator('#coach').inner_text()
         # 4) las copias de antes (y las nuevas) se leen
         for app in ['cheesmaster','ajedraco']:
             r=await J(f"bkParse(JSON.stringify({{app:'{app}',v:1,date:'x',data:{{'cm-snd':'true'}}}})).then(o=>!!o).catch(e=>String(e))");assert r is True,(app,r)

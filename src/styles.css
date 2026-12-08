@@ -511,7 +511,7 @@ body.wrapon{overflow:hidden}
 .ghost .pc{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 .sq.dragfrom .pc{opacity:.28}
 .opn{color:var(--acc2);font-weight:600}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#1f1b16;color:#f6ecda;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,520px);font-size:15px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#1f1b16;color:#f6ecda;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:min(92vw,520px);font-size:15px}
 .dlg{position:fixed;inset:0;z-index:80;background:rgba(15,10,6,.55);display:grid;place-items:center;padding:16px}
 .dlg>div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:min(560px,100%);display:grid;gap:10px}
 .dlg textarea{width:100%;min-height:200px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
@@ -619,3 +619,7 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
 .petsay::before{content:'';position:absolute;left:14px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#fffdf6}
 @keyframes petIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.petmini .dragon.happy,.petmini .dragon.sad,.petsay{animation:none}}
+
+.petline .pm{display:inline-block;vertical-align:-8px;margin-right:4px;line-height:0}.petline .pm .dragon{animation:none}
+p.lead.petline{display:flex;gap:8px;align-items:flex-start}p.lead.petline .pm{flex:none;margin-top:-2px}
+.rdrag{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);line-height:0;pointer-events:none}.rdrag .dragon{animation:casBob 2.6s ease-in-out infinite}

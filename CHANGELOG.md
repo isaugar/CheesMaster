@@ -6,6 +6,10 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 - **Ahora se llama Ajedraco** (antes Cheesmaster): logo nuevo (un dragoncito sobre una torre), iconos e imagen para compartir. La dirección de la web y tu progreso no cambian; las copias de seguridad antiguas se siguen leyendo.
 - **Nace tu dragón**: la bienvenida empieza con un huevo que se abre; le pones nombre y luego te pregunta cuánto sabes. A quien ya usaba la app se lo cuenta una vez.
+- **Tu dragón crece con tu ajedrez**: además de comiendo, con cada tema de la Ruta, examen, región conquistada, lección de Primeros pasos y récord de Elo. Si el nido no le deja, lo guarda para cuando lo mejores.
+- **Tu dragón te habla**: dice el resumen al acabar la partida y te propone el plan de hoy en el Entrenador.
+- **La Ruta, un viaje con tu dragón**: vuela contigo en el mapa y cada jefe guarda un tesoro para tu castillo (un color o un estandarte que no se compran, y monedas). Quien ya había vencido jefes recibe sus tesoros.
+- Los avisos de abajo ya no tapan lo que hay debajo: se puede tocar a través de ellos.
 - **Tu dragón junto al tablero**: reacciona a lo que pasa en la partida (capturas, enroque, jaque, coronación, una jugada tuya que empeora mucho la posición, el final) y, si lo tocas, te da un consejo. Se quita en «Más opciones».
 
 ## 2026.12.7

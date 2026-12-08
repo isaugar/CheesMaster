@@ -26,10 +26,10 @@ async def main():
         assert not await J("document.getElementById('casName').disabled")
         await pg.fill('#casName','Chispa');await pg.locator('#casName').press('Tab');await pg.wait_for_timeout(150);assert await J("cas.pet.n")=='Chispa'
         assert '🔒' in await pg.locator('#rpgIn [data-a=casfeed][data-v=oro]').inner_text()
-        await J("ppP={torre:1,alfil:1,dama:1};render()")
-        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);t=await toast();print('tope:',t);assert 'nido' in t and await J("cas.pet.g")==10
+        await J("ppP={torre:1,alfil:1,dama:1};render()");g0=await J("cas.pet.g");print('crece con Primeros pasos:',g0);assert g0==25   # 3 lecciones × 5
+        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);t=await toast();print('tope:',t);assert 'nido' in t and await J("cas.pet.g")==g0
         await pg.click('#rpgIn [data-a=casup][data-v=nido]');await pg.wait_for_timeout(200);assert await J("[casLv('nido'),cas.m]")==[1,138]
-        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);r=await J("[casStage(),cas.pet.g,cas.m]");print('crece:',r);assert r==[2,65,78]
+        await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);r=await J("[casStage(),cas.pet.g,cas.m]");print('crece:',r);assert r==[2,g0+55,78]
         # 5) construir: la torre sube y se ve; sin monedas, te dice cuántas faltan
         await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(200);assert await J("casLv('torre')")==1
         assert 'torre nivel 1' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')

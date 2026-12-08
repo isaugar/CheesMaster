@@ -18,6 +18,7 @@ const CAS_B=[  // edificios: tres mejoras cada uno (r: requisito de cada mejora)
   {id:'nido',n:'Nido del dragón',d:'Cuanto más grande el nido, más puede crecer tu dragón.',c:[50,140,300],r:[null,['ana',3,'Analiza 3 de tus partidas'],['reg',1,'Conquista una región de la Ruta (vence a su jefe)']]},
   {id:'bib',n:'Biblioteca',d:'Donde se guardan tus lecciones: crece con cúpula y vidrieras.',c:[35,100,240],r:[['learn',1,'Completa un tema de la Ruta o una lección de Primeros pasos'],['topics',5,'Completa 5 temas de la Ruta'],['exam',1,'Aprueba el examen de una región']]},
   {id:'jar',n:'Jardín',d:'Hierba, árboles y una fuente para que juegue tu dragón.',c:[25,80,200],r:[null,['racha',3,'Consigue una racha de 3 días'],['racha',7,'Consigue una racha de 7 días']]},
+  {id:'trof',n:'Sala de trofeos',d:'Donde se ven tus logros y las regiones que conquistas.',c:[60,150,320],r:[['logros',5,'Consigue 5 logros'],['reg',1,'Conquista una región de la Ruta'],['reg',3,'Conquista tres regiones']]},
   {id:'band',n:'Estandartes',d:'Banderas en las torres, del color que elijas.',c:[20,60,150],r:[null,['logros',10,'Consigue 10 logros'],['logros',25,'Consigue 25 logros']]}];
 const CAS_F=[{id:'manz',n:'Manzana',c:5,g:4,e:'🍎'},{id:'pez',n:'Pescado',c:12,g:10,e:'🐟'},{id:'tarta',n:'Tarta',c:25,g:22,e:'🍰'},{id:'oro',n:'Fruta dorada',c:60,g:55,e:'✨',r:['learn',3,'Completa 3 temas de la Ruta o lecciones de Primeros pasos']}];
 const CAS_ST=[{n:'Huevo',g:0},{n:'Cría',g:10},{n:'Pequeño',g:60},{n:'Joven',g:160},{n:'Adulto',g:350},{n:'Gran dragón',g:700}];
@@ -35,7 +36,8 @@ const CAS_TRM=n=>40+n*20;   // monedas del tesoro de la región n
 const casTr=n=>CAS_SH.find(x=>x.tr===n);
 // al vencer a un jefe por primera vez (y, para quien ya los había vencido, la primera vez que abre esta versión)
 function casTreasure(n,quiet){if(!cas.trs)cas.trs={};if(cas.trs[n])return;const it=casTr(n),m=CAS_TRM(n),J=REG[n-1];cas.trs[n]=today();if(it)cas.own[it.id]=1;cas.m+=m;cas.tot+=m;casSave();
-  if(!quiet)toastQ(`¡Tesoro ${J?regDe(J):''}! ${it?it.n+' y ':''}${m} monedas para tu castillo.`)}
+  const eg=DR_REG[n]&&casEggGive(DR_REG[n],true);
+  if(!quiet)toastQ(`¡Tesoro ${J?regDe(J):''}! ${it?it.n+', ':''}${eg?'un huevo raro y ':''}${m} monedas para tu castillo.`)}
 const CAS_TIPS=['¿Sabías que el caballo es la única pieza que salta?','Antes de mover, mira qué amenaza tu rival.','Saca los caballos y los alfiles antes que la dama.',
   'Enroca pronto: tu rey estará más seguro.','Una pieza sin defender es una pieza en peligro.','En el final, el rey también ataca: ¡úsalo!',
   'Si no sabes qué hacer, mejora tu peor pieza.','Jaques, capturas y amenazas: míralos siempre, los tuyos y los del rival.'];
@@ -71,22 +73,23 @@ function casBuy(id){const it=CAS_SH.find(x=>x.id===id);if(!it)return;
   // comprar o tocar algo tuyo: te lo pones (tocar lo que llevas puesto en sombreros o juguetes: te lo quitas)
   if(it.k==='col')cas.pet.col=id;else if(it.k==='ban')cas.ban=id;else if(it.k==='hat')cas.pet.hat=cas.pet.hat===id?'':id;else if(it.k==='toy')cas.pet.toy=cas.pet.toy===id?'':id;
   casSave();render()}
-function casPet(){const s=casStage();if(!s){casUI.tip='Todavía es un huevo: dale de comer para que nazca.';casUI.tipT=Date.now();render();return}
+function casPet(){if(casAway()){casUI.tip=`Está explorando ${cas.exp.lug}. Vuelve ${casHora(cas.exp.back)}.`;casUI.tipT=Date.now();render();return}const s=casStage();if(!s){casUI.tip='Todavía es un huevo: dale de comer para que nazca.';casUI.tipT=Date.now();render();return}
   // tocarlo: te cuenta algo; con un juguete, juega (y crece un poquito, una vez al día)
   if(cas.pet.toy&&cas.pd!==today()&&s<casCap()+1){cas.pd=today();cas.pet.g+=2;casSave();casUI.tip='¡Qué bien lo paso jugando contigo!'}
   else casUI.tip=CAS_TIPS[Math.floor(Math.random()*CAS_TIPS.length)];
   casUI.tipT=Date.now();render()}
 // ---------- dibujo ----------
 const casCol=()=>(CAS_SH.find(x=>x.id===cas.pet.col)||CAS_SH[0]).v,casBan=()=>(CAS_SH.find(x=>x.id===cas.ban)||CAS_SH.find(x=>x.k==='ban')).v;
-function casDragon(sz,happy,fit){const s=casStage(),c=casCol(),dk='rgba(0,0,0,.28)';
+// o: otro dragón (de tu colección): {st: etapa, col: color, dec: adorno de su especie}
+function casDragon(sz,happy,fit,o){o=o||{};const s=o.st!=null?o.st:casStage(),c=o.col||casCol(),dk='rgba(0,0,0,.28)',H=o.st!=null?'':cas.pet.hat;
   if(!s)return`<svg class="dragon egg" viewBox="0 0 60 60" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="30" cy="54" rx="15" ry="3.5" fill="rgba(0,0,0,.18)"/><path d="M30 8c11 0 18 18 18 29s-8 17-18 17-18-6-18-17S19 8 30 8z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="24" cy="26" r="4" fill="${c}" opacity=".8"/><circle cx="36" cy="38" r="5" fill="${c}" opacity=".8"/><circle cx="27" cy="44" r="3" fill="${c}" opacity=".8"/></svg>`;
   const k=fit?1:[0,.62,.74,.86,.95,1][s],wing=s>=2,horn=s>=4,big=s>=5;   // fit: llena el sitio (el avatar pequeño)
   const sad=happy==='sad';if(sad)happy=false;
   const eye=happy?'<path d="M-4 -1q4-4 8 0" stroke="#1c1410" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="0" cy="0" r="3.2" fill="#1c1410"/><circle cx="1" cy="-1.2" r="1.1" fill="#fff"/>'+(sad?'<path d="M-6 -7l7 2" stroke="#1c1410" stroke-width="1.8" stroke-linecap="round"/>':'');
-  const hat=cas.pet.hat==='h-gorro'?`<path d="M38 13q8-12 16 0z" fill="#d4523f"/><circle cx="46" cy="4" r="3" fill="#fff"/><rect x="37" y="11" width="18" height="4" rx="2" fill="#fff"/>`
-    :cas.pet.hat==='h-mago'?`<path d="M36 15l10-22 10 22z" fill="#3b3fa3"/><circle cx="44" cy="5" r="1.4" fill="#ffd54a"/><circle cx="49" cy="10" r="1.1" fill="#ffd54a"/><ellipse cx="46" cy="15" rx="13" ry="3" fill="#2c2f80"/>`
-    :cas.pet.hat==='h-corona'?`<path d="M37 14l2-10 5 6 3-8 3 8 5-6 2 10z" fill="#f2c230" stroke="#a87a12" stroke-width="1"/><circle cx="47" cy="9" r="1.5" fill="#d4523f"/>`
-    :cas.pet.hat==='h-bufanda'?`<path d="M33 40q13 6 26 0l1 5q-14 6-28 0z" fill="#d4523f"/><path d="M52 44l3 10-5 1-2-10z" fill="#b8432f"/>`:'';
+  const hat=H==='h-gorro'?`<path d="M38 13q8-12 16 0z" fill="#d4523f"/><circle cx="46" cy="4" r="3" fill="#fff"/><rect x="37" y="11" width="18" height="4" rx="2" fill="#fff"/>`
+    :H==='h-mago'?`<path d="M36 15l10-22 10 22z" fill="#3b3fa3"/><circle cx="44" cy="5" r="1.4" fill="#ffd54a"/><circle cx="49" cy="10" r="1.1" fill="#ffd54a"/><ellipse cx="46" cy="15" rx="13" ry="3" fill="#2c2f80"/>`
+    :H==='h-corona'?`<path d="M37 14l2-10 5 6 3-8 3 8 5-6 2 10z" fill="#f2c230" stroke="#a87a12" stroke-width="1"/><circle cx="47" cy="9" r="1.5" fill="#d4523f"/>`
+    :H==='h-bufanda'?`<path d="M33 40q13 6 26 0l1 5q-14 6-28 0z" fill="#d4523f"/><path d="M52 44l3 10-5 1-2-10z" fill="#b8432f"/>`:'';
   return`<svg class="dragon${happy?' happy':''}${sad?' sad':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><g transform="translate(50 76) scale(${k}) translate(-50 -76)">
     <ellipse cx="50" cy="76" rx="${big?30:24}" ry="4" fill="rgba(0,0,0,.18)"/>
     <path d="M30 60q-22 0-24-14q6 8 20 6z" fill="${c}"/><path d="M6 46l-4-6 8 2z" fill="${c}"/>
@@ -97,12 +100,12 @@ function casDragon(sz,happy,fit){const s=casStage(),c=casCol(),dk='rgba(0,0,0,.2
     <circle cx="72" cy="36" r="1.3" fill="${dk}"/><circle cx="74" cy="39" r="1.3" fill="${dk}"/>
     ${horn?'<path d="M48 20l-4-12 9 9zM60 18l2-13 5 12z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width=".8"/>':'<path d="M50 19l-1-6 5 4zM60 17l2-6 3 6z" fill="#f4ecd8"/>'}
     <g transform="translate(60 30)">${eye}</g><path d="${sad?'M64 45q4-3 8 0':'M64 43q4 3 8 0'}" stroke="#1c1410" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <circle cx="54" cy="38" r="3" fill="#f28c8c" opacity=".55"/>${hat}</g></svg>`}
+    <circle cx="54" cy="38" r="3" fill="#f28c8c" opacity=".55"/>${o.dec?casDec(o.dec):''}${hat}</g></svg>`}
 function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=casLv('bib'),J=casLv('jar'),Ba=casLv('band'),bc=casBan();
   const flag=(x,y)=>Ba?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#5b4a3a" stroke-width="1.5"/><path d="M${x} ${y-18}l14 4-14 5z" fill="${bc}"/>`:'';
   const cren=(x,w,y)=>{let h='';for(let i=0;i<w;i+=8)h+=`<rect x="${x+i}" y="${y-5}" width="5" height="5" fill="#b9ad9b"/>`;return h};
   const th=70+T*22,tx=150,tw=46,ty=168-th;
-  let x=`<svg class="casscene" viewBox="0 0 340 220" role="img" aria-label="Tu castillo: torre nivel ${T}, murallas ${M}, nido ${N}, biblioteca ${Bi}, jardín ${J}, estandartes ${Ba}">
+  let x=`<svg class="casscene" viewBox="0 0 340 220" role="img" aria-label="Tu castillo: torre nivel ${T}, murallas ${M}, nido ${N}, biblioteca ${Bi}, jardín ${J}, estandartes ${Ba}${casLv('trof')?', sala de trofeos '+casLv('trof'):''}${Object.keys(cas.drs||{}).length?', y '+Object.keys(cas.drs).length+' dragones de tu colección en el jardín':''}">
     <defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eef6fb"/></linearGradient></defs>
     <rect width="340" height="220" fill="url(#csky)"/><circle cx="292" cy="38" r="16" fill="#ffe38a"/>
     <ellipse cx="80" cy="40" rx="26" ry="9" fill="#fff" opacity=".9"/><ellipse cx="210" cy="28" rx="20" ry="7" fill="#fff" opacity=".8"/>
@@ -115,6 +118,7 @@ function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=cas
   if(Bi>=1){x+=`<rect x="70" y="${150-(Bi>=3?14:0)}" width="52" height="${30+(Bi>=3?14:0)}" fill="#d8cdb9" stroke="#9b8f7c"/><rect x="88" y="164" width="14" height="16" rx="7" fill="#6d4a2e"/>`;
     x+=Bi>=2?`<path d="M70 ${150-(Bi>=3?14:0)}q26-30 52 0z" fill="#5f87b8"/>`:`<path d="M66 ${150}l30-16 30 16z" fill="#a35b3e"/>`;
     if(Bi>=3)x+=`<circle cx="96" cy="152" r="6" fill="#ffd54a" stroke="#9b8f7c"/><rect x="76" y="152" width="8" height="10" fill="#8fc0e8"/><rect x="108" y="152" width="8" height="10" fill="#8fc0e8"/>`}
+  x+=casTrofScene();
   // torre del homenaje
   x+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="#cfc4b2" stroke="#9b8f7c"/>${cren(tx,tw,ty)}<rect x="${tx+16}" y="${ty+18}" width="14" height="18" rx="7" fill="#4a3a2c"/>`;
   if(T>=2)x+=`<rect x="${tx+8}" y="${ty+50}" width="8" height="12" rx="4" fill="#4a3a2c"/><rect x="${tx+30}" y="${ty+50}" width="8" height="12" rx="4" fill="#4a3a2c"/>`;
@@ -131,24 +135,27 @@ function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=cas
   if(cas.pet.toy==='t-pelota')x+=`<circle cx="228" cy="206" r="6" fill="#e85d5d"/><path d="M222 206h12" stroke="#fff" stroke-width="2"/>`;
   if(cas.pet.toy==='t-cometa')x+=`<path d="M300 70l10 14-10 14-10-14z" fill="#f2a53a"/><path d="M300 98q-6 30 -30 80" stroke="#6b5a4a" fill="none" stroke-dasharray="3 3"/>`;
   if(cas.pet.toy==='t-tesoro')x+=`<rect x="214" y="196" width="18" height="12" rx="2" fill="#a0612f"/><rect x="214" y="194" width="18" height="5" rx="2" fill="#c47a3a"/><rect x="221" y="198" width="4" height="4" fill="#f2c230"/>`;
-  x+=`</svg>`;return x}
+  x+=casDrScene()+`</svg>`;return x}
 // la pestaña «Castillo» de la hoja del personaje
 function casTab(){const s=casStage(),cap=casCap(),nx=CAS_ST[s+1],P=cas.pet,tip=casUI.tip&&Date.now()-casUI.tipT<6000?casUI.tip:'';
   const coin=n=>`<span class="coin" aria-hidden="true"></span><b>${fmtN(n)}</b>`;
   let x=`<div class="casbar"><span class="casm" aria-label="${cas.m} monedas">${coin(cas.m)} <span>monedas</span></span>${casChestOk()?'<button class="btn pri" data-a="caschest">🎁 Abrir el cofre del día</button>':cas.chest===today()?'<span class="sub">Cofre de hoy abierto ✓</span>':'<span class="sub">Haz algo hoy y abrirás el cofre del día</span>'}</div>`;
-  x+=`<div class="casview">${casScene()}<button class="caspet" data-a="caspet" aria-label="Tocar a tu dragón">${casDragon(s>=4?86:72,!!tip)}</button>${tip?`<p class="castip" role="status">${escH(tip)}</p>`:''}</div>`;
+  x+=`<div class="casview">${casScene()}<button class="caspet" data-a="caspet" aria-label="Tocar a tu dragón">${casAway()?petAwayIco().replace('width="34" height="30"','width="64" height="56"'):casDragon(s>=4?86:72,!!tip)}</button>${tip?`<p class="castip" role="status">${escH(tip)}</p>`:''}</div>`;
   // el dragón
   x+=`<h3 class="lab">Tu dragón</h3><div class="caspc"><label class="vh" for="casName">Nombre de tu dragón</label><input id="casName" class="rpgnm" maxlength="16" placeholder="${s?'Ponle nombre':'(cuando nazca, ponle nombre)'}" autocomplete="off" spellcheck="false" value="${escH(P.n||'')}"${s?'':' disabled'}>
+    ${s?`<div class="chips" role="group" aria-label="Su carácter" style="margin:2px 0 8px">${PET_CH.map(([c,t,d])=>`<button class="chip${petCh()===c?' on':''}" data-a="casch" data-v="${c}" aria-pressed="${petCh()===c}" title="Habla ${d}">${t}</button>`).join('')}</div>`:''}
     <p class="sub">${CAS_ST[s].n}${nx?` · ${fmtN(Math.max(0,nx.g-P.g))} de comida para ${nx.n.toLowerCase()}`:' · ¡ya no puede crecer más!'}</p>
     ${nx?`<div class="xpb"><i style="width:${Math.min(100,(P.g-CAS_ST[s].g)/(nx.g-CAS_ST[s].g)*100).toFixed(0)}%"></i></div>`:''}
     ${s>=cap&&nx?`<p class="warn">Para que siga creciendo, mejora el nido del dragón.${cas.pend>0?` Tiene guardados ${fmtN(cas.pend)} de crecimiento para entonces.`:''}</p>`:''}</div>
     <div class="casfood">${CAS_F.map(f=>{const lk=!casReqOk(f.r);return`<button class="casf${lk?' lk':''}" data-a="casfeed" data-v="${f.id}"${cas.m<f.c||lk?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(f.r))}"`:''}><span class="e" aria-hidden="true">${lk?'🔒':f.e}</span><span>${f.n}</span><small>${coin(f.c)} · +${f.g}</small></button>`}).join('')}</div>`;
+  x+=casExpSection()+casDrSection();
   // construir
   x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`🔒 Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
   // tienda
   const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
     if(i.tr&&!own){const J=REG[i.tr-1];return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true" title="Tesoro ${J?regDe(J):''}">🔒 ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · tesoro</button>`}
     const lk=!own&&!casReqOk(i.r);return`<button class="chip${on?' on':''}" data-a="casbuy" data-v="${i.id}" aria-pressed="${on}"${!own&&(cas.m<i.c||lk)?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(i.r))}"`:''}>${lk?'🔒 ':''}${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n}${own?'':` · ${coin(i.c)}`}</button>`}).join('')}</div>`;
+  x+=casTrofSection();
   x+=`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
   x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva 🔒 pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Tu dragón crece comiendo y también con tu ajedrez: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros pasos (+5) y cada récord de Elo.</li><li>Cada jefe de la Ruta guarda un tesoro para tu castillo: un color o un estandarte que no se compran, y monedas.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
   return x}
@@ -161,35 +168,38 @@ let petOn=store.get('petOn',true)!==false;
 const petUI={n:-1,g:null,ev:null,last:-9,cast:false,said:'',mood:'',t:0,over:''};
 const PET_PN={p:'peón',n:'caballo',b:'alfil',r:'torre',q:'dama'},PET_V={p:1,n:3,b:3,r:5,q:9};
 const petShow=()=>!!(rpgOn&&petOn&&tab==='play'&&!act&&game);
-function petSay(t,mood){petUI.said=t;petUI.mood=mood||'';petUI.t=Date.now();petUI.last=moves.length;
+function petSay(t,mood){petUI.said=t;petUI.mood=mood||'';petUI.t=Date.now();petUI.last=moves.length;sfx(mood==='sad'?'petsad':'pet');
   clearTimeout(petSay.h);petSay.h=setTimeout(()=>{petUI.said='';petUI.mood='';const e=$('petSay');if(e)e.hidden=true;petPaint()},3800)}
 const petPick=L=>L[Math.floor(Math.random()*L.length)];
 // mira qué ha cambiado desde el último pintado (una vez por jugada) y elige qué decir
-function petWatch(){
+function petWatch(){if(casAway())return;
   if(!game||game!==petUI.g){petUI.g=game;petUI.n=moves.length;petUI.ev=null;petUI.cast=false;petUI.over='';petUI.last=-9;
-    if(game&&casStage()&&!over&&moves.length<=(game.base||0)+1)petSay(petPick([cas.pet.n?`¡A jugar! Estoy contigo.`:'¡A jugar!','¡Vamos allá!','Esta la ganamos.']),'happy');return}
+    if(game&&casStage()&&!over&&moves.length<=(game.base||0)+1)petSay(petT('start'),'happy');return}
   if(over&&petUI.over!==over){petUI.over=over;const w=over.indexOf('Has ganado')>=0,l=over.indexOf('Gana la máquina')>=0||/rendido|abandonado/.test(over);
-    petSay(w?petPick(['¡Hemos ganado! ¡Bien jugado!','¡Victoria! ¡Qué partidón!']):l?petPick(['La próxima la ganamos.','Ánimo: mira tus fallos y lo hacemos mejor.']):petPick(['Tablas. ¡Bien defendido!','Tablas: nadie ha podido con nadie.']),w?'happy':l?'sad':'');return}
+    petSay(petT(w?'win':l?'lose':'draw'),w?'happy':l?'sad':'');return}
   if(over||moves.length===petUI.n)return;
   const n=moves.length,m=moves[n-1],mine=m&&cOf(m.p)===pc,duoG=!!game.duo;petUI.n=n;if(!m||duoG)return;
   const cap=m.c?m.c.toLowerCase():'',cv=PET_V[cap]||0,yev=e=>e==null?null:(pc==='w'?e:-e);
   let say=null,mood='',hi=false;
   if(!mine&&T===pc){const ev=yev(evalW);   // ya ha respondido la máquina: ¿tu jugada anterior era mala?
-    if(petUI.ev!=null&&ev!=null&&petUI.ev-ev>=250&&petUI.ev>-600&&Math.abs(ev)<MATE/2){say=petPick(['Uf… esa jugada tuya no me ha gustado.','Ay… creo que ahí nos hemos equivocado.','Hmm, eso nos ha costado algo. ¡Concéntrate!']);mood='sad';hi=true}
+    if(petUI.ev!=null&&ev!=null&&petUI.ev-ev>=250&&petUI.ev>-600&&Math.abs(ev)<MATE/2){say=petT('blunder');mood='sad';hi=true}
     petUI.ev=ev}
-  if(!say&&!mine&&cv>=3){say=petPick([`¡Ay, mi ${PET_PN[cap]}!`,`Nos ha comido un${cap==='r'||cap==='q'?'a':''} ${PET_PN[cap]}…`]);mood='sad';hi=true}
-  if(!say&&mine&&cv>=3){say=petPick([`¡Ñam! Un${cap==='r'||cap==='q'?'a':''} ${PET_PN[cap]}.`,`¡Bien! Nos llevamos su ${PET_PN[cap]}.`]);mood='happy';hi=cv>=5}
-  if(!say&&mine&&(m.fl===3||m.fl===4)&&!petUI.cast){petUI.cast=true;say='¡Bien enrocado! Tu rey está a salvo.';mood='happy'}
-  if(!say&&mine&&m.pr){say='¡Coronación! ¡Qué bien!';mood='happy';hi=true}
-  if(!say&&mine&&/[+]$/.test(m.san||'')&&Math.random()<.5){say='¡Jaque!';mood='happy'}
+  if(!say&&!mine&&cv>=3){say=petT('lost',{p:cap});mood='sad';hi=true}
+  if(!say&&mine&&cv>=3){say=petT('cap',{p:cap});mood='happy';hi=cv>=5}
+  if(!say&&mine&&(m.fl===3||m.fl===4)&&!petUI.cast){petUI.cast=true;say=petT('castle');mood='happy'}
+  if(!say&&mine&&m.pr){say=petT('promo');mood='happy';hi=true}
+  if(!say&&mine&&/[+]$/.test(m.san||'')&&Math.random()<.5){say=petT('check');mood='happy'}
   if(say&&(hi||n-petUI.last>=4))petSay(say,mood)}
 function petPaint(){const b=$('petMini'),s=$('petSay'),row=$('evalrow');if(!b)return;const on=petShow();b.hidden=!on;row.classList.toggle('pet',on);
   if(!on){s.hidden=true;return}
-  const mood=petUI.said?petUI.mood:'';b.innerHTML=casDragon(30,mood==='happy'?true:mood==='sad'?'sad':false,true);
+  const mood=petUI.said?petUI.mood:'';b.innerHTML=casAway()?petAwayIco():casDragon(30,mood==='happy'?true:mood==='sad'?'sad':false,true);
   b.setAttribute('aria-label',`${cas.pet.n||'Tu dragón'}: tócalo y te da un consejo`);
   s.hidden=!petUI.said;if(petUI.said)s.textContent=petUI.said}
-function petSync(){casSync();if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
-function petPoke(){if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petPick(CAS_TIPS),'happy');petPaint()}
+function petAwayIco(){return'<svg viewBox="0 0 40 34" width="34" height="30" aria-hidden="true"><path d="M4 8l10-4 12 4 10-4v22l-10 4-12-4-10 4z" fill="#f3e4c7" stroke="#8c7a5a" stroke-width="1.5"/><path d="M14 4v22M26 8v22" stroke="#c9b48c" stroke-width="1.2"/><path d="M9 18l6-4 6 5 7-6" fill="none" stroke="#d4523f" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M27 10l3 3m0-3l-3 3" stroke="#d4523f" stroke-width="1.6"/></svg>'}
+function petSync(){casSync();const dlgOpen=($('petDlg')&&!$('petDlg').hidden)||($('helloDlg')&&!$('helloDlg').hidden);
+  if(!dlgOpen&&!casBusy()&&!rpgQuiet){if(casBackOk()){casExpBack();return}if(cas.celD){casDrCelShow(cas.celD);return}}
+  if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
+function petPoke(){if(casAway()){petSay(`Estoy explorando ${cas.exp.lug}. ¡Vuelvo ${casHora(cas.exp.back)}!`);petPaint();return}if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petT('tip')+petPick(CAS_TIPS),'happy');petPaint()}
 
 // ---------- tu dragón crece con tu ajedrez ----------
 // Además de la comida: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros
@@ -198,7 +208,7 @@ function petPoke(){if(!casStage()){petSay('¡Dame de comer en el castillo y nace
 const casPts=()=>Object.keys(prog.t).filter(k=>prog.t[k]).length*8+Object.values(prog.ex).filter(e=>e&&e.p&&e.g).length*25+(rpg?Object.keys(rpg.jefes).filter(k=>rpg.jefes[k]).length:0)*40+(typeof ppDone==='function'?ppDone():0)*5;
 const casMaxG=()=>{const c=casCap();return c>=CAS_ST.length-1?Infinity:CAS_ST[c+1].g-1};
 function casGrow(n){if(!(n>0))return 0;const room=Math.max(0,casMaxG()-cas.pet.g),add=Math.min(n,room);cas.pet.g+=add;cas.pend=(cas.pend||0)+n-add;return add}
-function casSync(){let n=0,why='';
+function casSync(){casEggSync();let n=0,why='';
   if(rpg){const L=REG.filter(J=>rpg.jefes[J.n]&&!(cas.trs&&cas.trs[J.n]));   // tesoros de jefes que ya habías vencido
     if(L.length){for(const J of L)casTreasure(J.n,true);toastQ(`Tesoros de ${L.length===1?'la región que ya conquistaste':'las regiones que ya conquistaste'}: míralos en tu castillo.`)}}
   const P=casPts();if(cas.pr==null)cas.pr=0;
@@ -226,20 +236,20 @@ function petLine(t,mood){return petOk()?`<p class="sub petline"><span class="pm"
 // la misma frase mientras no cambia el ejercicio (render pinta muchas veces)
 const petPickS=(L,k)=>L[Math.abs(k|0)%L.length];
 function petEx(e,ok){if(!petOk()||!act)return'';const k=(act.i||0)+(e&&e.r||0)+(pst.n||0);
-  if(act.st==='ok'){if(act.kind==='reto'){if(act.shown)return petLine(petPickS(['Mírala bien: la próxima la vemos a la primera.','Esta era difícil. Fíjate en la primera jugada: es la clave.'],k),false);
-      if(act.hinted)return petLine('Con pista también se aprende. La próxima, sin ella.',true);
-      if(ok&&pst.st>=3)return petLine(`¡${pst.st} seguidos! ¡Qué racha llevamos!`,true);
-      return petLine(ok?petPickS(['¡Bien visto!','¡Eso es! Lo has visto rápido.','¡Toma ya!'],k):'Resuelto. A la próxima, a la primera.',ok)}
-    return petLine(ok?petPickS(['¡Eso es!','¡Muy bien!','¡Así se hace!'],k):'Resuelto. ¡Bien!',ok)}
-  if(act.st==='ask'&&act.msg)return petLine(petPickS(['Casi… mira otra vez qué amenaza el rival.','Hmm, esa no. Busca jaques, capturas y amenazas.','No pasa nada: vuelve a mirarlo con calma.'],k),'sad');
-  if(act.st==='bad')return petLine('No te preocupes: con la flecha lo ves. Seguimos.','sad');
+  if(act.st==='ok'){if(act.kind==='reto'){if(act.shown)return petLine(petT('puzShown',0,k),false);
+      if(act.hinted)return petLine(petT('puzHint',0,k),true);
+      if(ok&&pst.st>=3)return petLine(petT('puzStreak',{n:pst.st},k),true);
+      return petLine(petT(ok?'puzOk':'puzSlow',0,k),ok)}
+    return petLine(petT('exOk',0,k),true)}
+  if(act.st==='ask'&&act.msg)return petLine(petT('puzFail',0,k),'sad');
+  if(act.st==='bad')return petLine(petT('exBad',0,k),'sad');
   return''}
 // ---------- celebración cuando crece ----------
 // Al pasar de etapa: una ventana con su forma nueva y lo que le falta para la siguiente. Si estás en medio de una partida,
 // espera a que acabe. En las pruebas (rpgQuiet) no sale sola.
 const casBusy=()=>tab==='play'&&!act&&game&&!over;
 function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()){cas.cel=s1;casSave();return}casCelShow(s1)}
-function casCelShow(s1){cas.cel=0;casSave();const N=petName(),nx=CAS_ST[s1+1],cap=casCap();
+function casCelShow(s1){cas.cel=0;casSave();sfx('hatch');const N=petName(),nx=CAS_ST[s1+1],cap=casCap();
   petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
     <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
     ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
@@ -254,7 +264,7 @@ document.addEventListener('keydown',e=>{const el=$('petDlg');if(!el||el.hidden)r
   if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-pd]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 // ---------- saludo del día ----------
 // La primera vez que abres la app cada día: te saluda, te recuerda la racha y te propone por dónde empezar (tu plan).
-const greetNeed=()=>!rpgQuiet&&petOk()&&store.get('greet','')!==today()&&!location.hash&&!helloNeed()&&!ajdNeed();
+const greetNeed=()=>!rpgQuiet&&petOk()&&!casAway()&&store.get('greet','')!==today()&&!location.hash&&!helloNeed()&&!ajdNeed();
 function greetShow(){store.set('greet',today());const h=new Date().getHours(),R=rachaNow(),P=plan()[0];
   const hola=h<6?'¡Buenas noches!':h<13?'¡Buenos días!':h<21?'¡Buenas tardes!':'¡Buenas noches!';
   const rt=R.cur>0?(R.today?`Hoy ya llevamos racha: ${R.cur} ${R.cur===1?'día':'días'}.`:`Llevamos ${R.cur} ${R.cur===1?'día':'días'} seguidos: ¡hoy no la rompamos!`):'Hoy empezamos racha nueva.';

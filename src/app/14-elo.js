@@ -23,15 +23,17 @@ function helloStep(k){const I=$('helloIn'),old=helloMode==='old',nm=cas.pet.n||'
   if(k==='name'){I.innerHTML=`<div class="hatch born">${casDragon(casStage()<=1?150:110,true)}</div><h2 id="helloT">${old&&nm?`¡Hola otra vez! Soy ${escH(nm)}`:'¡Hola! Soy tu dragón'}</h2>
       <p class="sub" style="margin:4px 0 10px">${old?'Desde ahora juego a tu lado, te enseño y crezco contigo: cuando aprendes, cuando subes de Elo y cuando cuidas el castillo.':'Voy a jugar a tu lado, enseñarte y crecer contigo.'} ${nm?'':'¿Cómo me llamas?'}</p>
       <label class="vh" for="helloNm">Nombre de tu dragón</label><input id="helloNm" class="rpgnm" maxlength="16" placeholder="Ponme nombre" autocomplete="off" spellcheck="false" value="${escH(nm)}">
+      <p class="lab" style="margin:0 0 6px">¿Cómo soy?</p><div class="chips" role="group" aria-label="Su carácter" style="margin-bottom:12px">${PET_CH.map(([c,t,d])=>`<button class="chip${petCh()===c?' on':''}" data-hello="ch-${c}" aria-pressed="${petCh()===c}">${t}<small>&nbsp;· ${d}</small></button>`).join('')}</div>
       <div class="lact"><button class="btn pri" data-hello="nm">${old?'¡Vamos!':'Seguir'}</button></div>`;
     const f=$('helloNm');f.focus();f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();helloClose('nm')}});return}
   if(k==='elo'){const N=cas.pet.n?escH(cas.pet.n):'tu dragón';I.innerHTML=`<div class="hrow">${casDragon(56,true)}<h2 id="helloT">¿Cuánto sabes de ajedrez?</h2></div><p class="sub" style="margin:4px 0 12px">Así ${cas.pet.n?N+' y la máquina':'la máquina'} jugarán a tu nivel desde la primera partida. Después tu Elo sube o baja solo con cada partida.</p>
     <div class="topics elo0">${ELO0.map(([v,t])=>`<button class="topic" data-hello="${v}"><span class="tick">${v}</span><span class="tt">${t}</span></button>`).join('')}</div>
     <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
     <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;I.querySelector('[data-hello]').focus()}}
-function helloHatch(){clearTimeout(helloStep.t);if(cas.pet.g<CAS_ST[1].g){cas.pet.g=CAS_ST[1].g;casSave()}sfx('lv');helloStep('name')}
+function helloHatch(){clearTimeout(helloStep.t);if(cas.pet.g<CAS_ST[1].g){cas.pet.g=CAS_ST[1].g;casSave()}sfx('hatch');helloStep('name')}
 function helloClose(v){
   if(v==='hatch'){helloHatch();return}
+  if(v&&v.startsWith('ch-')){const f=$('helloNm');if(f)cas.pet.n=f.value.replace(/[<>&"]/g,'').trim().slice(0,16);cas.pet.ch=v.slice(3);casSave();sfx('pet');helloStep('name');return}
   if(v==='nm'){const f=$('helloNm');if(f){cas.pet.n=f.value.replace(/[<>&"]/g,'').trim().slice(0,16);casSave()}
     if(helloMode==='new'){helloStep('elo');return}v=0;store.set('hello',1)}
   if(v==='pp'||v==='go'){const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(v==='pp')ppStart(0,0);else render();return}

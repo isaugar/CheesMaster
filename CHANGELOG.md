@@ -4,6 +4,11 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Elige su carácter**: valiente, sabio o bromista (en el castillo o al ponerle nombre). Cambia cómo te habla en las partidas, los desafíos, los ejercicios y los consejos.
+- **Expediciones**: mándalo a explorar 1, 4 u 8 horas; vuelve con monedas, comida y, a veces, un regalo o un huevo raro. Si lo llamas antes, vuelve sin nada. Mientras está fuera, en su sitio ves un mapa.
+- **Huevos raros y tu colección de dragones**: seis especies (bosque, roca, hielo, fuego, tormenta y el dorado, legendario) que salen de los tesoros de la Ruta, de los logros o de las expediciones. Se incuban con lo que juegas y aprendes (150 XP), nacen solos y viven en el jardín de tu castillo. Quien ya había vencido jefes o tenía logros recibe sus huevos.
+- **Sala de trofeos**: un edificio nuevo del castillo con las regiones conquistadas, medallas por tipo de logro y tus logros.
+- **Sonidos de tu dragón**: un gorjeo cuando está contento, otro cuando está triste y uno al nacer (con el sonido activado).
 - **Tu dragón en toda la app**: su cara en la cabecera (en el círculo del nivel); te dice algo al acertar o fallar desafíos, ejercicios de la Ruta y repasos (y celebra las rachas); te explica Primeros pasos con su bocadillo.
 - **Celebración cuando crece**: al pasar de etapa, una ventana con su forma nueva y lo que le falta para la siguiente (si estás jugando, espera a que acabe la partida).
 - **Saludo del día**: la primera vez que abres la app cada día te saluda, te recuerda la racha y te propone por dónde empezar.

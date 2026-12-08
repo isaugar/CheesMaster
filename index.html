@@ -658,6 +658,16 @@ p.lead.petline{display:flex;gap:8px;align-items:flex-start}p.lead.petline .pm{fl
 .petq .bub{position:relative;margin:0;background:#fffdf6;color:#2a2118;border-radius:12px;padding:8px 11px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:15px;line-height:1.4}
 .petq .bub::before{content:'';position:absolute;left:-6px;top:12px;border:6px solid transparent;border-left:0;border-right-color:#fffdf6}
 #petIn .hatch{height:150px}
+
+/* colección, expediciones y sala de trofeos */
+.drgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+.drc{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:center;min-height:118px;align-content:start}
+.drc .dragon{animation:none}.drc b{font-size:13px}.drc small{font-size:11px;color:var(--mut);line-height:1.25}.drc .xpb{width:80%;margin-top:4px}
+.drc.no{opacity:.75}.drq{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--line);color:var(--mut);font:800 22px Archivo,sans-serif;margin:4px 0}
+.expbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.expbox .lact{margin-top:6px}.explist{margin:4px 0 10px;padding-left:20px;line-height:1.6}.explist .coin{margin-right:6px}
+.trreg,.trmed,.trlog{display:flex;flex-wrap:wrap;gap:6px}.trb{padding:5px 10px;border-radius:20px;border:1px solid var(--line);font:600 13px Inter,sans-serif;color:var(--mut)}.trb.on{background:#fff4d6;border-color:#e0ad2c;color:#7a5a12}
+.trm{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);font:600 13px Inter,sans-serif}.trm small{color:var(--mut)}
+.trl{display:grid;grid-template-columns:auto 1fr;column-gap:6px;padding:6px 10px;border-radius:10px;border:1px solid #e0ad2c;background:#fffaf0;min-width:46%}.trl i{grid-row:span 2}.trl b{font-size:13px}.trl small{font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -953,6 +963,6 @@ function rootHuman(o){
   return {f:best.f,t:best.t,pr:best.pr||'',s:0,d:1,h:1}}
 </script>
 
-<script src="app.abaeacc884.js" defer></script>
+<script src="app.67c8ee64e5.js" defer></script>
 </body>
 </html>

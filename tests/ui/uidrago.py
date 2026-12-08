@@ -20,6 +20,8 @@ async def main():
         await pg.click('#helloDlg [data-hello=hatch]');await pg.wait_for_timeout(200)
         t=await pg.locator('#helloIn').inner_text();assert 'Soy tu dragón' in t and 'Cómo me llamas' in t
         assert (await st(pg,'cas'))['pet']['g']>=10
+        await pg.fill('#helloNm','Chis');await pg.click('#helloDlg [data-hello=ch-sabio]');await pg.wait_for_timeout(100)   # su carácter: no borra lo escrito
+        assert await pg.locator('#helloNm').input_value()=='Chis' and await pg.locator('#helloDlg [data-hello=ch-sabio]').get_attribute('aria-pressed')=='true' and (await st(pg,'cas'))['pet']['ch']=='sabio'
         await pg.fill('#helloNm','Chispa');await pg.locator('#helloNm').press('Enter');await pg.wait_for_timeout(200)
         t=await pg.locator('#helloIn').inner_text();print('pregunta:',t[:70]);assert 'Cuánto sabes' in t and 'Chispa' in t and (await st(pg,'cas'))['pet']['n']=='Chispa'
         await pg.click('#helloDlg [data-hello="1000"]');await pg.wait_for_timeout(300);assert not await vis(pg)
@@ -38,7 +40,7 @@ async def main():
         assert await pg.locator('#petMini').is_visible() and await pg.locator('#petSay').is_visible()   # «¡A jugar!»
         for u in ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5c6']:
             await J(f"cancel();applyMove(uciMove('{u}'));busy=false;render()");await pg.wait_for_timeout(40)
-        r=await J("[petUI.said,petUI.mood]");print('come:',r);assert r==['¡Ñam! Un caballo.','happy'] or (r[0].startswith('¡Bien! Nos llevamos') and r[1]=='happy')
+        r=await J("[petUI.said,petUI.mood]");print('come:',r);assert 'caballo' in r[0].lower() and r[1]=='happy'
         await J("cancel();applyMove(uciMove('d7c6'));busy=false;render()");await pg.wait_for_timeout(60)
         r=await J("[petUI.said,petUI.mood]");print('le comen:',r);assert 'alfil' in r[0] and r[1]=='sad'
         assert await pg.locator('#petSay').inner_text()==r[0]

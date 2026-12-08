@@ -25,15 +25,23 @@ for (const f of files) for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
 // dificultad aproximada a escala humana (tipo de problema + profundidad que necesita Stockfish + longitud)
 const { rateOf, depthFromLegacy } = require('./rating');
 for (const p of puz) { const d = p.d || depthFromLegacy(p); p.r = rateOf(p.th, Math.ceil(p.sol.length / 2), d); }
-// equilibrar: los mates en 1 salen muchísimo; nos quedamos con un máximo
-const MAX_MATE1 = 70;
-let m1 = puz.filter(p => p.th.includes('mate1'));
-if (m1.length > MAX_MATE1) { m1.sort((a, b) => a.fen < b.fen ? -1 : 1); const keep = new Set(m1.filter((_, i) => i % Math.ceil(m1.length / MAX_MATE1) === 0)); puz = puz.filter(p => !p.th.includes('mate1') || keep.has(p)); }
-// las piezas colgadas también abundan: dejamos un máximo para que no dominen
-const MAX_COLGADA = 90;
-let cg = puz.filter(p => p.th.includes('colgada'));
-if (cg.length > MAX_COLGADA) { cg.sort((a, b) => a.fen < b.fen ? -1 : 1); const keep = new Set(cg.filter((_, i) => i % Math.ceil(cg.length / MAX_COLGADA) === 0)); puz = puz.filter(p => !p.th.includes('colgada') || keep.has(p)); }
+// cada desafío tiene una clave fija (su posición y la jugada del rival): así lo que ya has hecho no se pierde al añadir más
+const fenN = p => p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1';
+const puzKey = p => { let h = 2166136261; for (const ch of fenN(p) + ' ' + p.om) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+// los que ya estaban publicados (puzzles_v1.txt, en su orden de entonces) se quedan siempre
+const V1 = new Set(fs.existsSync(path.join(__dirname, 'puzzles_v1.txt')) ? fs.readFileSync(path.join(__dirname, 'puzzles_v1.txt'), 'utf8').trim().split(',') : []);
+// equilibrar: los mates en 1 y las piezas colgadas salen muchísimo; nos quedamos con un máximo de cada
+function cap(th, MAX) {
+  const L = puz.filter(p => p.th.includes(th)); if (L.length <= MAX) return;
+  const keep = new Set(L.filter(p => V1.has(puzKey(p)))), rest = L.filter(p => !keep.has(p)).sort((a, b) => a.fen < b.fen ? -1 : 1), room = Math.max(0, MAX - keep.size);
+  if (room) { const st = Math.max(1, Math.floor(rest.length / room)); rest.filter((_, i) => i % st === 0).slice(0, room).forEach(p => keep.add(p)); }
+  puz = puz.filter(p => !p.th.includes(th) || keep.has(p));
+}
+cap('mate1', 150);
+cap('colgada', 180);
 puz.sort((a, b) => a.r - b.r);
+{ const K = new Set(); for (const p of puz) { const k = puzKey(p); if (K.has(k)) throw new Error('dos desafíos con la misma clave: ' + k); K.add(k); }
+  const lost = [...V1].filter(k => !K.has(k)); if (lost.length) console.log(`aviso: ${lost.length} desafíos publicados ya no están`); }
 // otras primeras jugadas que también ganan (comprobadas con Stockfish en puzzles_alt.json): la app las da por buenas
 const ALTJ = path.join(__dirname, 'puzzles_alt.json'), ALT = fs.existsSync(ALTJ) ? JSON.parse(fs.readFileSync(ALTJ, 'utf8')) : {};
 const arr = puz.map(p => { const f = p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1', a = [f, p.om, p.sol.join(' '), p.r, p.th.join(' ')]; const alt = ALT[f + ' ' + p.om]; if (alt && alt.length) a.push(alt.join(' ')); return a; });

@@ -11,7 +11,10 @@ const PROF=[{elo:400,lab:'Principiante absoluto',h:1,blunder:.30,d:0,noise:100,s
 const FALLBACK={d:40,ms:1800,noise:0};
 @@LES@@
 const RUTA=/*RUTA*/@@RUTA@@/*FINRUTA*/;
-const PUZ=/*PUZ*/@@PUZ@@/*FINPUZ*/.map((a,i)=>({id:i,fen:a[0],om:a[1],sol:a[2].split(' '),r:a[3],th:a[4].split(' '),ok1:a[5]?a[5].split(' '):null}));
+// la clave de cada desafío no cambia aunque se añadan más (la usan tus desafíos hechos y tu historial)
+const puzKey=(fen,om)=>{let h=2166136261;for(const ch of fen+' '+om){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const PUZ=/*PUZ*/@@PUZ@@/*FINPUZ*/.map(a=>({id:puzKey(a[0],a[1]),fen:a[0],om:a[1],sol:a[2].split(' '),r:a[3],th:a[4].split(' '),ok1:a[5]?a[5].split(' '):null}));
+const PUZ_BY=Object.fromEntries(PUZ.map(p=>[p.id,p]));
 const MORE=[];
 const LEVELS=RUTA.concat(MORE);
 const THN={mate1:'Mate en 1',mate2:'Mate en 2',mate3:'Mate en 3',mate4:'Mate en 4',mate5:'Mate en 5',horquilla:'Horquilla',clavada:'Clavada',enfilada:'Enfilada',descubierta:'Descubierta',sacrificio:'Sacrificio',colgada:'Pieza colgada',material:'Ganar material',final:'Final',coronacion:'Coronación'};

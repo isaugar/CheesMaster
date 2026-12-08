@@ -46,7 +46,7 @@ function statsCard(){
       x+=`<p class="note">Errores (y errores graves) cada 10 jugadas tuyas, en tus ${A.length===1?'partida analizada':A.length+' partidas analizadas'}.${worst&&rate(worst)>0?` Donde más fallas: <b>${worst.t.toLowerCase()}</b>.`:''}</p>`}}
   // desafíos: los temas en los que más fallas al primer intento
   const S={};let sn=0,sok=0;
-  for(const id in pst.seen){const p=PUZ[id];if(!p)continue;sn++;const ok=pst.seen[id]>0;if(ok)sok++;for(const t of p.th){if(!THN[t])continue;const s=S[t]||(S[t]={n:0,ok:0});s.n++;if(ok)s.ok++}}
+  for(const id in pst.seen){const p=PUZ_BY[id];if(!p)continue;sn++;const ok=pst.seen[id]>0;if(ok)sok++;for(const t of p.th){if(!THN[t])continue;const s=S[t]||(S[t]={n:0,ok:0});s.n++;if(ok)s.ok++}}
   if(sn){x+=`<p class="lab st-h">Desafíos por tema</p><p class="sub">A la primera aciertas el <b>${pctOf(sok,sn)} %</b> (${sn} ${sn===1?'desafío':'desafíos'}).</p>`;
     const TL=Object.entries(S).filter(([,s])=>s.n>=3).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n||b[1].n-a[1].n).slice(0,4);
     if(TL.length){for(const[t,s]of TL)x+=`<div class="strow"><div class="strow-t"><span>${THN[t]}</span><b>${pctOf(s.ok,s.n)} %</b></div>${stMtr(pctOf(s.ok,s.n),100,THN[t]+': '+pctOf(s.ok,s.n)+' % de aciertos')}<small>${s.ok} de ${s.n} a la primera</small></div>`;

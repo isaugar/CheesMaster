@@ -3,9 +3,9 @@
 // - La aplicación (app.<huella>.js), Stockfish, letras, iconos y logo salen de la caché: el nombre de la app cambia
 //   con cada versión, así que nunca se mezcla una página nueva con una app vieja.
 // VERSION la actualiza tools/sw_version.js con una huella de los archivos: al cambiar, se borra la caché antigua.
-const VERSION = '930ec044c6';
+const VERSION = 'a11f9350a6';
 const CACHE = 'cheesmaster-' + VERSION;
-const APP = './app.3e0fec6aef.js';
+const APP = './app.dfc55c65ba.js';
 const CORE = [
   './', APP, './manifest.webmanifest', './logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

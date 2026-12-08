@@ -4,6 +4,8 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Más contenido para no quedarse sin nada que hacer**: 922 desafíos (214 más, sobre todo para quien empieza y nuevos de nivel medio); **decoraciones** para el castillo (farolas, estanque con patos, columpio, estatua del caballo, arco de flores, globo, molino, tablero gigante y arcoíris), que se ven en la escena y se pueden quitar y poner; el mercader trae 19 cosas suyas en vez de 8 (con corona de flores y sombrero vaquero); 40 consejos del dragón en vez de 8, 18 sitios para explorar en vez de 6 y más frases para cada carácter.
+- Los desafíos que ya habías hecho se guardan ahora por una clave fija de cada uno: al añadir desafíos no se pierde tu historial ni se mezcla.
 - **Liga de la semana** (en Misiones): tu experiencia de la semana contra 19 jugadores de tu división. Los 3 primeros suben (Bronce, Plata, Oro, Zafiro, Rubí y Diamante) y ganan monedas; los 3 últimos bajan, pero solo si has jugado esa semana. Tu mejor división y tus primeros puestos, en la sala de trofeos; dos logros nuevos.
 - **Mercader ambulante** (en la Tienda del castillo): cada día trae tres cosas, una suya que no se vende en la tienda (colores, sombreros y estandartes nuevos) y dos de la tienda un 30 % más baratas.
 - **Premios por racha**: a los 3, 7, 14, 30, 60 y 100 días seguidos, monedas y cosas que solo se consiguen así (estandarte de la racha, color llama, corona de laurel y halo dorado). En Misiones ves cuánto te falta para el siguiente.

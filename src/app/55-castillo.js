@@ -9,7 +9,7 @@ function casReqVal(k){try{switch(k){
   case'puz':return pst.ok|0;case'ana':return games.filter(g=>g.an&&g.an.done).length;
   case'topics':return Object.keys(prog.t).filter(k=>prog.t[k]).length;case'learn':return Object.keys(prog.t).filter(k=>prog.t[k]).length+ppDone();
   case'exam':return Object.values(prog.ex).filter(e=>e&&e.p&&e.g).length;case'reg':return rpg?Object.keys(rpg.jefes).filter(k=>rpg.jefes[k]).length:0;
-  case'racha':return Math.max(racha.best|0,racha.cur|0);case'logros':return Object.keys(logP||{}).length}}catch(e){}return 0}
+  case'racha':return Math.max(racha.best|0,racha.cur|0);case'logros':return Object.keys(logP||{}).length;case'jar':return casLv('jar')}}catch(e){}return 0}
 const casReqOk=r=>!r||casReqVal(r[0])>=r[1];
 const casReqTxt=r=>`${r[2]} (${Math.min(casReqVal(r[0]),r[1])} de ${r[1]})`;
 const CAS_B=[  // edificios: tres mejoras cada uno (r: requisito de cada mejora)
@@ -40,13 +40,14 @@ function casTreasure(n,quiet){if(!cas.trs)cas.trs={};if(cas.trs[n])return;const 
   if(!quiet)toastQ(`¡Tesoro ${J?regDe(J):''}! ${it?it.n+', ':''}${eg?'un huevo raro y ':''}${m} monedas para tu castillo.`)}
 const CAS_TIPS=['¿Sabías que el caballo es la única pieza que salta?','Antes de mover, mira qué amenaza tu rival.','Saca los caballos y los alfiles antes que la dama.',
   'Enroca pronto: tu rey estará más seguro.','Una pieza sin defender es una pieza en peligro.','En el final, el rey también ataca: ¡úsalo!',
-  'Si no sabes qué hacer, mejora tu peor pieza.','Jaques, capturas y amenazas: míralos siempre, los tuyos y los del rival.'];
+  'Si no sabes qué hacer, mejora tu peor pieza.','Jaques, capturas y amenazas: míralos siempre, los tuyos y los del rival.',
+  'Controla el centro: e4, d4, e5 y d5 son las mejores casillas.','No muevas la misma pieza dos veces en la apertura si no hace falta.','Un caballo en el borde se aburre: llévalo al centro.','Las torres quieren columnas abiertas.','Dos torres en la séptima fila son un peligro para el rival.','Cambia piezas cuando vas ganando material; evítalo cuando vas perdiendo.','El alfil y el caballo valen más o menos lo mismo: unos 3 peones.','La dama vale como nueve peones: no la saques demasiado pronto.','Un peón pasado hay que empujarlo.','En los finales, el rey va al centro.','Antes de capturar, mira si te pueden devolver la captura.','Si el rival hace una jugada rara, pregúntate qué amenaza.','Una horquilla ataca dos piezas a la vez con una sola.','Una pieza clavada no puede moverse sin perder algo detrás.','Los peones no vuelven atrás: piensa antes de moverlos.','Un rey sin enrocar en el centro es un blanco fácil.','Si tienes ventaja, simplifica; si vas perdiendo, complica.','La pareja de alfiles es muy fuerte en posiciones abiertas.','No regales tiempo: cada jugada de apertura debe sacar una pieza.','Mira el tablero entero, no solo donde está la acción.','Rey y dama contra rey: empuja al rey rival al borde.','Para dar mate con torre y rey, el rey también ayuda.','Una amenaza bien hecha obliga al rival a contestar.','Si no hay nada urgente, mejora tu posición poco a poco.','Los peones doblados suelen ser débiles.','Un peón aislado necesita que lo defiendan piezas.','Cuando ganes material, no te relajes: mira si el rival tiene contragolpe.','El enroque largo es más agresivo, pero el rey queda más expuesto.','Juega rápido las jugadas que conoces; piensa en las que no.','Si dudas entre dos jugadas, elige la que deja tus piezas mejor coordinadas.','Revisa tus partidas perdidas: ahí está lo que más aprendes.','Respira antes de una jugada importante.'];
 const casNew=()=>({m:0,tot:0,b:{},pet:{n:'',g:0,col:'c-verde',hat:'',toy:''},own:{'c-verde':1,'b-rojo':1},ban:'b-rojo',chest:'',act:'',pd:'',pr:null,epk:null,pend:0});
 // lo guardado, saneado: números de verdad (no texto), nada negativo ni roto, y lo que lleva puesto, suyo
 function casFix(c){const N=casNew(),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.floor(v):0};
   if(!obj(c))return N;const r=Object.assign(N,c);
   r.m=num(r.m);r.tot=Math.max(num(r.tot),r.m);r.pend=num(r.pend);
-  if(r.bond!=null&&!obj(r.bond))delete r.bond;if(typeof r.hn!=='string')r.hn='';
+  if(r.bond!=null&&!obj(r.bond))delete r.bond;if(r.dec!=null&&!obj(r.dec))delete r.dec;if(typeof r.hn!=='string')r.hn='';
   for(const k of['b','own','trs','eggs','drs','rk','hs'])if(!obj(r[k]))r[k]=k==='own'?casNew().own:{};
   for(const k in r.b)r.b[k]=Math.min(3,num(r.b[k]));
   r.own['c-verde']=1;r.own['b-rojo']=1;
@@ -119,6 +120,7 @@ function casTab(){const on=k=>casV==='todo'||casV===k;const s=casStage(),cap=cas
   if(on('drag'))x+=bondSection()+casExpSection()+histSection();if(on('col'))x+=casDrSection();
   // construir
   if(on('cons'))x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`${ico('lock','mut')} Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
+  if(on('cons'))x+=decoSection();
   // tienda
   const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k&&(!i.mer||cas.own[i.id])).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
     if(i.rk&&!own)return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true">${ico('lock','mut')} ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · racha de ${i.rk} días</button>`;

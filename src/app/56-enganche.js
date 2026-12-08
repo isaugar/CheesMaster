@@ -8,6 +8,10 @@ CAS_SH.push(
   {id:'m-turq',k:'col',n:'Turquesa',c:90,v:'#2bb3a8',mer:1},{id:'m-coral',k:'col',n:'Coral',c:90,v:'#f07a64',mer:1},{id:'m-noche',k:'col',n:'Azul noche',c:110,v:'#34407a',mer:1},
   {id:'h-pirata',k:'hat',n:'Sombrero pirata',c:120,mer:1},{id:'h-lazo',k:'hat',n:'Lazo',c:60,mer:1},{id:'h-gafas',k:'hat',n:'Gafas de sol',c:80,mer:1},
   {id:'m-negro',k:'ban',n:'Estandarte negro',c:70,v:'#2b2b33',mer:1},{id:'m-rosa',k:'ban',n:'Estandarte rosa',c:70,v:'#e27aa8',mer:1},
+  {id:'m-menta',k:'col',n:'Menta',c:90,v:'#5fc7a5',mer:1},{id:'m-lavanda',k:'col',n:'Lavanda',c:100,v:'#a38fd6',mer:1},{id:'m-cereza',k:'col',n:'Cereza',c:110,v:'#b8304f',mer:1},
+  {id:'m-arena',k:'col',n:'Arena',c:90,v:'#d4b47e',mer:1},{id:'m-grafito',k:'col',n:'Grafito',c:120,v:'#5b6270',mer:1},{id:'m-oceano',k:'col',n:'Océano',c:120,v:'#1f7fa6',mer:1},
+  {id:'m-turqb',k:'ban',n:'Estandarte turquesa',c:70,v:'#2bb3a8',mer:1},{id:'m-lila',k:'ban',n:'Estandarte lila',c:70,v:'#a38fd6',mer:1},{id:'m-bosqueb',k:'ban',n:'Estandarte musgo',c:80,v:'#4f7a3a',mer:1},
+  {id:'h-flores',k:'hat',n:'Corona de flores',c:110,mer:1},{id:'h-vaquero',k:'hat',n:'Sombrero vaquero',c:130,mer:1},
   {id:'b-racha',k:'ban',n:'Estandarte de la racha',c:0,v:'#ff8a3d',rk:7},{id:'c-llama',k:'col',n:'Llama',c:0,v:'#f06a2b',rk:14},
   {id:'h-laurel',k:'hat',n:'Corona de laurel',c:0,rk:30},{id:'h-halo',k:'hat',n:'Halo dorado',c:0,rk:100});
 
@@ -144,3 +148,21 @@ function histSection(){if(!casStage())return'';const S=histSeen();
 // ===== en orden, una cosa cada vez (la llama petSync) =====
 // como mucho dos ventanas del dragón al abrir la app: lo demás (premios, la liga, capítulos) espera a la próxima vez
 function engPending(){if(!engDlgOk()||(petDlg.n|0)>=2)return false;if(rkSync())return true;ligSync();const L=ligSt();if(L&&L.res){ligResShow();return true}return histNotify()}
+
+// ===== decoraciones del castillo =====
+// Para gastar monedas cuando ya has construido mucho: cada una aparece en la escena. Tocar una tuya la quita o la pone.
+const DECO=[{id:'farol',n:'Farolas',d:'A los lados del camino.',c:120},{id:'estanque',n:'Estanque con patos',d:'En la esquina del jardín.',c:300},
+  {id:'columpio',n:'Columpio',d:'Colgado del árbol, para tu dragón.',c:250,r:['jar',2,'Mejora el jardín al nivel 2']},{id:'estatua',n:'Estatua del caballo',d:'La pieza que salta, en piedra.',c:320,r:['wins',10,'Gana 10 partidas']},
+  {id:'arco',n:'Arco de flores',d:'En la entrada del castillo.',c:280,r:['racha',7,'Consigue una racha de 7 días']},{id:'globo',n:'Globo',d:'Sobre el castillo, de colores.',c:400,r:['reg',1,'Conquista una región de la Ruta']},
+  {id:'molino',n:'Molino',d:'En la colina, al fondo.',c:450,r:['topics',10,'Completa 10 temas de la Ruta']},{id:'tablero',n:'Tablero gigante',d:'En la hierba, para tus dragones.',c:600,r:['wins',25,'Gana 25 partidas']},
+  {id:'arcoiris',n:'Arcoíris',d:'Siempre encima de tu castillo.',c:800,r:['racha',30,'Consigue una racha de 30 días']}];
+const decos=()=>cas.dec&&typeof cas.dec==='object'?cas.dec:(cas.dec={});
+function decoBuy(id){const D=DECO.find(d=>d.id===id);if(!D)return;const o=decos();
+  if(o[id]){o[id]=o[id]===1?2:1;casSave();casUI.tip=o[id]===1?`${D.n}: otra vez en su sitio.`:`${D.n}: guardado. Tócalo para volver a ponerlo.`;casUI.tipT=Date.now();render();return}
+  if(!casReqOk(D.r)){toast(`Para conseguirlo: ${casReqTxt(D.r).replace(/^./,m=>m.toLowerCase())}.`);return}
+  if(cas.m<D.c){toast(`Te faltan ${D.c-cas.m} monedas.`);return}
+  cas.m-=D.c;o[id]=1;casSave();sfx('end');casUI.tip=`¡${D.n} nuevo! Míralo en tu castillo.`;casUI.tipT=Date.now();render()}
+function decoSection(){const o=decos(),n=DECO.filter(d=>o[d.id]).length;
+  return`<h3 class="lab" style="margin-top:14px">Decoraciones <small>${n} de ${DECO.length}</small></h3><p class="sub" style="margin:-2px 0 8px">Cosas para tu castillo. Tocar una que ya tienes la quita o la vuelve a poner.</p>
+    <div class="decg">${DECO.map(D=>{const own=o[D.id],lk=!own&&!casReqOk(D.r);return`<button class="decc${own?' own':''}${own===2?' off':''}${lk?' lk':''}" data-a="decbuy" data-v="${D.id}"${!own&&(lk||cas.m<D.c)?' aria-disabled="true"':''}${own?` aria-pressed="${own===1}"`:''}>
+      ${decoPrev(D.id)}<b>${D.n}</b><small>${own?(own===1?'En tu castillo ✓':'Guardado'):lk?`${ico('lock','mut')} ${casReqTxt(D.r)}`:D.d}</small>${own?'':`<span class="merc"><span class="coin" aria-hidden="true"></span>${D.c}</span>`}</button>`}).join('')}</div>`}

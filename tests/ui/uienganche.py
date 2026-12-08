@@ -59,6 +59,19 @@ async def main():
         await pg.click('#petDlg [data-pd=ok]');await pg.wait_for_timeout(300);assert await pg.locator('#petDlg').is_hidden()   # «Luego»: no vuelve a avisar del mismo
         await J("render()");await pg.wait_for_timeout(300);assert await pg.locator('#petDlg').is_hidden()
         await J("rpgQuiet=true")
+        # 6) decoraciones: piden monedas (y a veces algo más); salen en la escena; tocar una tuya la guarda o la vuelve a poner
+        await J("cas.m=1000;cas.dec={};prog.t={};casSave();rpgShow(true,'cas');casV='cons';render()");await pg.wait_for_timeout(150)
+        assert await pg.locator('#rpgIn .decc').count()==9
+        await J("decoBuy('molino')");assert await J("!cas.dec.molino") and 'temas de la Ruta' in await pg.locator('#toast').inner_text()
+        await J("decoBuy('columpio')");assert await J("!cas.dec.columpio") and 'jardín' in await pg.locator('#toast').inner_text()
+        m0=await J("cas.m");await pg.click('#rpgIn [data-a=decbuy][data-v=farol]');await pg.wait_for_timeout(150)
+        assert await J("[cas.m,cas.dec.farol]")==[m0-120,1] and 'decoraciones' in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
+        await pg.click('#rpgIn [data-a=decbuy][data-v=farol]');await pg.wait_for_timeout(150)
+        assert await J("[cas.m,cas.dec.farol]")==[m0-120,2] and 'decoraciones' not in await pg.locator('#rpgIn .casscene').get_attribute('aria-label')
+        assert await pg.locator('#rpgIn [data-a=decbuy][data-v=farol]').get_attribute('aria-pressed')=='false'
+        # 7) variedad: consejos, sitios para explorar, cosas del mercader y frases por situación
+        r=await J("[CAS_TIPS.length,EXP_LUG.length,CAS_SH.filter(i=>i.mer).length,Math.min(...Object.values(PET_TXT).flatMap(o=>Object.values(o).filter(Array.isArray).map(a=>a.length)))]")
+        print('variedad:',r);assert r[0]>=40 and r[1]>=18 and r[2]>=19 and r[3]>=2
         print('errores:',errs);assert not errs
         await b.close();print('OK uienganche')
 asyncio.run(main())

@@ -1,6 +1,6 @@
 # Desafíos con otra jugada que también gana: se da por buena y se explica cuál era la del problema
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from cfg import CHROME,FIX,launch
-import asyncio
+import asyncio,json
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
@@ -19,7 +19,7 @@ async def main():
                 await pg.wait_for_timeout(150)
         done=0
         for pid,th,n,alt,sol in L:
-            await J(f"__cm.retoId({pid})");await wait_ask()
+            await J(f"__cm.retoId({json.dumps(pid)})");await wait_ask()
             u=alt.split(' ')[0];await play(u)
             if len(u)==5:await pg.wait_for_timeout(200)
             st=await J("__cm.exSt()");txt=await pg.locator('#panel').inner_text()
@@ -30,7 +30,7 @@ async def main():
         print('alternativas aceptadas:',done)
         # la jugada principal sigue funcionando como siempre en un desafío con alternativas de varias jugadas
         for pid,th,n,alt,sol in [x for x in L if x[2]>1][:3]:
-            await J(f"__cm.retoId({pid})");await wait_ask()
+            await J(f"__cm.retoId({json.dumps(pid)})");await wait_ask()
             S=sol.split(' ')
             for k in range(0,len(S),2):
                 await wait_ask();await play(S[k])

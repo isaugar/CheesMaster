@@ -1,0 +1,93 @@
+name: Generar desafíos difíciles
+
+# Stockfish busca desafíos nuevos en partidas entre jugadores fuertes. Es lento (los difíciles salen pocos por hora),
+# así que se reparte entre varias máquinas a la vez. No toca la app: deja un archivo `desafios-nuevos` con los
+# desafíos (uno por línea, como tools/puzzles.jsonl) para revisarlos y añadirlos con tools/update_data.js.
+on:
+  workflow_dispatch:
+    inputs:
+      maquinas:
+        description: 'Cuántas máquinas a la vez (1-16)'
+        default: '12'
+      horas:
+        description: 'Horas por máquina (máximo 5)'
+        default: '5'
+      dificultad:
+        description: 'Dificultad mínima de los desafíos'
+        default: '1600'
+
+permissions:
+  contents: read
+
+jobs:
+  preparar:
+    name: Preparar
+    runs-on: ubuntu-latest
+    outputs:
+      trozos: ${{ steps.t.outputs.trozos }}
+    steps:
+      - id: t
+        run: |
+          n=$(( ${{ github.event.inputs.maquinas }} ))
+          [ "$n" -lt 1 ] && n=1; [ "$n" -gt 16 ] && n=16
+          echo "trozos=$(seq -s, 1 $n | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  generar:
+    name: Generar ${{ matrix.trozo }}
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    strategy:
+      fail-fast: false
+      matrix:
+        trozo: ${{ fromJSON(needs.preparar.outputs.trozos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Stockfish
+        working-directory: tools
+        run: npm ci
+      - name: Buscar desafíos (una búsqueda por procesador)
+        working-directory: tools
+        env:
+          MAXM: '5'
+          MIN_R: ${{ github.event.inputs.dificultad }}
+        run: |
+          h=$(( ${{ github.event.inputs.horas }} )); [ "$h" -gt 5 ] && h=5; [ "$h" -lt 1 ] && h=1
+          n=$(nproc); pids=""
+          for i in $(seq 1 $n); do
+            # la mitad, con jugadores de 1900 a 2300; la otra, de 1320 a 2300
+            F=$(( i % 2 == 0 ? 2 : 1 ))
+            seed=$(( ${{ github.run_id }} % 100000 * 100 + ${{ matrix.trozo }} * 10 + i ))
+            FUERTES=$F timeout ${h}h node gen_puzzles.js 100000 "out-$i.jsonl" $seed > "log-$i.txt" 2>&1 &
+            pids="$pids $!"
+          done
+          for p in $pids; do wait $p || true; done
+          cat out-*.jsonl > "trozo-${{ matrix.trozo }}.jsonl" 2>/dev/null || touch "trozo-${{ matrix.trozo }}.jsonl"
+          echo "Desafíos encontrados: $(wc -l < trozo-${{ matrix.trozo }}.jsonl)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trozo-${{ matrix.trozo }}
+          path: tools/trozo-${{ matrix.trozo }}.jsonl
+
+  juntar:
+    name: Juntar
+    needs: generar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: trozo-*
+          merge-multiple: true
+      - name: Juntar sin repetidos
+        run: |
+          cat trozo-*.jsonl | awk 'NF && !seen[$0]++' > desafios-nuevos.jsonl
+          echo "Desafíos nuevos: $(wc -l < desafios-nuevos.jsonl)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desafios-nuevos
+          path: desafios-nuevos.jsonl
+          retention-days: 30

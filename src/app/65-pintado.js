@@ -99,7 +99,7 @@ function renderPanel(){
     if(act.st==='intro')x+=`<p class="ask">Mira la última jugada del rival…</p>`;
     else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;x+=petEx(e,false);
       x+='<div class="lact">';
-      if(act.kind!=='examen')x+=btn('hint',act.kind==='reto'?'Pista':'Ver flecha')+btn('show','Ver solución');
+      if(act.kind!=='examen')x+=(act.hinted?'':btn('hint',act.kind==='reto'?'Pista':'Ver flecha'))+btn('show','Ver solución');   // una pista por problema
       x+='</div>'}
     else if(act.st==='play')x+='<p class="ask">Así se resolvía…</p>';
     else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p>${petEx(e,false)}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}

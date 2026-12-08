@@ -22,6 +22,7 @@ node ../tests/engine.test.js       # y comprueba que todo sigue siendo correcto
 | `rating.js` | Fórmula de dificultad de los desafíos. |
 | `update_data.js` | Valida los desafíos, equilibra los temas y los escribe en `index.html`. |
 | `puzzles.jsonl` | Los desafíos generados, uno por línea. |
+| `../.github/workflows/desafios.yml` | **Generar desafíos difíciles** en GitHub (Actions → «Generar desafíos difíciles» → *Run workflow*): reparte la búsqueda con Stockfish entre varias máquinas a la vez durante unas horas (los difíciles salen pocos por hora) y deja el archivo `desafios-nuevos` con lo encontrado. Para añadirlos: `gh run download <id> -n desafios-nuevos`, añadir las líneas a `puzzles.jsonl` y montar. |
 | `puzzles_v1.txt` | Las claves de los 708 desafíos publicados hasta la versión 2026.12.8, en su orden de entonces: `update_data.js` no los quita nunca al equilibrar, y la app pasa con ellas lo que cada persona había hecho (que antes se guardaba por número) a la clave fija de cada desafío. |
 | `build_valor.js` | Elige y valora con Stockfish las posiciones de «Adivina la valoración» (`valor.json`), repartidas por igual entre cinco franjas. |
 | `build_historia.js` | Busca en cada partida de maestros el error que decidió la derrota, para «Reescribe la historia». |

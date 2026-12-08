@@ -399,7 +399,7 @@ document.addEventListener('click',e=>{
     if(a==='free'){abandon();act=null;tab='play';gameExam=0;hint=null;setHash('');game=newRecord(PROF[prof].elo,toFen(),moves.length);render();if(!over&&T!==pc)engineMove()}
     return}
   if(act.type==='ej'){const ex=act.list[act.i];
-    if(a==='hint'&&act.st==='ask'){act.hinted=true;const m=act.alt?null:uciMove(ex.sol[act.k*2]);if(m)hint={m,only:act.kind==='reto'||act.kind==='est'||act.kind==='trp'};render()}
+    if(a==='hint'&&act.st==='ask'&&!act.hinted){act.hinted=true;const m=act.alt?null:uciMove(ex.sol[act.k*2]);if(m)hint={m,only:act.kind==='reto'||act.kind==='est'||act.kind==='trp'};render()}
     if(a==='show')exShow();
     if(a==='next')exLoad(act.i+1);
     if(a&&a.startsWith('goto'))exLoad(+a.slice(4));

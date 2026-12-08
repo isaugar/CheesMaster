@@ -236,7 +236,7 @@ function render(){trpGuide();
     P.querySelector('[data-a=resign]').hidden=!rs;const dr=P.querySelector('[data-a=draw]');dr.hidden=!rs;dr.disabled=busy||T!==pc;
     const u=P.querySelector('[data-a=udraw]');u.classList.toggle('on',uDr.on);u.setAttribute('aria-pressed',uDr.on);u.textContent=uDr.on?'✎ Dibujar: sí':'✎ Dibujar';
     const uc=P.querySelector('[data-a=udclr]');uc.hidden=!uDr.sh.length}
-  wakeSync();
+  wakeSync();petSync();
   let st;const chk=inCheck(T);
   if(act&&act.type==='pp'){const S=PP[act.i].S[act.s];st=`Primeros pasos · <b>${PP[act.i].t}</b>`+(act.st==='done'?' · ¡bien!':'')}
   else if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
@@ -308,7 +308,7 @@ function render(){trpGuide();
     else{$('clkOp').querySelector('span').textContent=(rivOf()?rivOf().n:'Máquina')+' · '+gameProf().elo;$('clkMe').querySelector('span').textContent='Tú'}}
   document.querySelectorAll('#segVs button').forEach(b=>b.classList.toggle('on',+b.dataset.vs===(duo?1:rivOn?2:0)));
   {const rv=rivOn&&!duo;$('vsRiv').hidden=!rv;$('eloBox').hidden=rv;if(rv){const h=rivCard();if($('vsRiv').dataset.h!==h){$('vsRiv').innerHTML=h;$('vsRiv').dataset.h=h;const ci=$('clUser');if(ci)ci.value=clUI.user}}
-   $('evalrow').children[2].textContent=tab==='play'&&!act&&rivOf()?rivOf().n:'Máquina'}
+   $('eOpp').textContent=tab==='play'&&!act&&rivOf()?rivOf().n:'Máquina'}
   $('vsMach').hidden=duo;$('vsMach2').hidden=duo;$('vsNote').hidden=!duo;$('rotBtn').hidden=!duo;$('rotBtn').classList.toggle('on',duoRot);$('rotBtn').textContent='Girar el tablero en cada jugada: '+(duoRot?'sí':'no');
   {const fb=document.querySelector('.fenbox');if(fb)fb.hidden=duo||rivOn}$('helpNote').textContent=duo?'Toca una pieza y luego la casilla de destino, o arrástrala. Al acabar la partida, «PGN» la copia para analizarla en Lichess o Chess.com.':'Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.';$('engNote').hidden=duo;if(duo)$('autoNote').hidden=true;
   $('bHint').hidden=isDuo();if(isDuo())$('bUndo').disabled=!moves.length||!!clk;$('evalrow').hidden=$('evalrow').hidden||isDuo()||fogOn();
@@ -321,7 +321,7 @@ function render(){trpGuide();
       else if(P)t=`Tu Elo: <b>${coach.elo}</b> · contra ${PROF[prof].elo}: si ganas <b class="up">+${P.w}</b>, tablas <b class="${P.d>=0?'up':'down'}">${P.d>=0?'+':''}${P.d}</b>, si pierdes <b class="down">−${P.l}</b>${live?'. Con el Catador no cuenta':''}.`}
     el.hidden=!t;if(el.dataset.t!==t){el.innerHTML=t;el.dataset.t=t}}
   {const p=[];if(vari&&!(rivOn&&!duo))p.push(VARS[vari]?VARS[vari].n:vari);if(!(rivOn&&!duo)&&(live||ant))p.push(live?'Catador':'Anticipa');if(!snd)p.push('sin sonido');$('moreSum').textContent=p.length?' · '+p.join(' · '):''}
-  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const c=$('casaBtn');if(c){c.hidden=!duo;c.textContent=casa&&!casa.done?'Torneo en casa · en curso':'Torneo en casa'}}{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
+  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const p=$('petBtn');p.hidden=!rpgOn;p.classList.toggle('on',petOn);p.textContent='Dragón junto al tablero: '+(petOn?'sí':'no')}{const c=$('casaBtn');if(c){c.hidden=!duo;c.textContent=casa&&!casa.done?'Torneo en casa · en curso':'Torneo en casa'}}{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
   {const vb=$('varBox'),vOn=!!vari&&!(rivOn&&!duo);if(vb){vb.hidden=rivOn&&!duo;document.querySelectorAll('#segVar button').forEach(b=>{b.classList.toggle('on',b.dataset.var===vari);b.disabled=b.dataset.var==='fog'&&duo});
     $('varNote').textContent=duo&&vari==='fog'?'La niebla es para jugar contra la máquina: con un amigo, en el mismo móvil, los dos lo veríais todo.':varCard()}
    document.querySelectorAll('#segQ button').forEach(b=>{if(b.dataset.q!=='0')b.disabled=vOn})}

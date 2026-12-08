@@ -98,7 +98,7 @@ async function cloneMake(){
   if(!/^[\w-]{2,30}$/.test(u)){clUI.err=`Escribe el nombre de usuario de ${SRCN[site]}.`;render();return}
   clUI.busy=true;render();let list;
   try{list=site==='lichess'?await impLichess(u,30):await impChesscom(u,30)}
-  catch(e){clUI.busy=false;clUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Cheesmaster en su web.'):e;render();return}
+  catch(e){clUI.busy=false;clUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Ajedraco en su web.'):e;render();return}
   const gs=[];for(const o of list){const mv=impGame(o);if(mv&&mv.length>=8)gs.push({start:o.start&&o.start.split(' ')[0]!==START_FEN.split(' ')[0]?o.start:null,mv,me:o.me,elo:o.me==='w'?o.welo:o.belo})}
   clUI.busy=false;if(gs.length<3){clUI.err=`Hacen falta al menos 3 partidas terminadas de «${escH(u)}» en ${SRCN[site]}.`;render();return}
   const c=cloneFrom(gs,1500),id='c:'+site+':'+u.toLowerCase(),old=clones.findIndex(x=>x.id===id);

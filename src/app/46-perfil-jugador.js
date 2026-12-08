@@ -35,7 +35,7 @@ function perfCard(){const D=perfData(),v=D.v,have=PERF_K.filter(([k])=>v[k]!=nul
   const rows=PERF_K.map(([k,t])=>{const x=v[k],d=pv&&x!=null&&pv[k]!=null?x-pv[k]:null;
     return `<div class="pfrow"><span class="pfn2">${t}</span><span class="pfbar" aria-hidden="true"><i style="width:${x||0}%"></i></span><b>${x==null?'—':x}</b><span class="pfd2${d>0?' up':d<0?' down':''}">${d?(d>0?'+':'−')+Math.abs(d):''}</span></div>`}).join('');
   const best=have.slice().sort((a,b)=>v[b[0]]-v[a[0]])[0],worst=have.slice().sort((a,b)=>v[a[0]]-v[b[0]])[0],none=PERF_K.filter(([k])=>v[k]==null);
-  return `<article class="card"><h2>Tu perfil de jugador</h2><p class="sub">Seis habilidades de 0 a 100, sacadas de lo que haces en Cheesmaster.${pv?` En gris, cómo estabas el ${P.d.split('-').reverse().slice(0,2).join('/')}.`:' Cada semana se guarda una foto para que veas cómo cambias.'}</p>
+  return `<article class="card"><h2>Tu perfil de jugador</h2><p class="sub">Seis habilidades de 0 a 100, sacadas de lo que haces en Ajedraco.${pv?` En gris, cómo estabas el ${P.d.split('-').reverse().slice(0,2).join('/')}.`:' Cada semana se guarda una foto para que veas cómo cambias.'}</p>
     ${perfRadar(v,pv)}<div class="pfl">${rows}</div>
     ${best&&worst&&best!==worst?`<p class="ln">Tu punto fuerte: <b>${best[1].toLowerCase()}</b>. Lo que más te conviene entrenar: <b>${worst[1].toLowerCase()}</b>.</p><div class="lact"><button class="btn pri" data-a="perfgo" data-k="${worst[0]}">Entrenar ${worst[1].toLowerCase()}</button></div>`:''}
     ${none.length?`<p class="note">Sin datos todavía: ${none.map(([k,t])=>`${t.toLowerCase()} (sale de ${PERF_TIP[k]})`).join('; ')}.</p>`:''}

@@ -6,7 +6,7 @@ const wrapOpp=g=>g.rivN?escH(g.rivN):'la máquina';
 function wrapData(){
   const G=games.filter(g=>g.moves&&g.moves.length),tot=coach.w+coach.d+coach.l,S=[],PN={p:['El peón','peón'],n:['El caballo','caballo'],b:['El alfil','alfil'],r:['La torre','torre'],q:['La dama','dama'],k:['El rey','rey']};
   const first=[...G.map(g=>g.date),...(coach.eh||[]).map(x=>x.d)].filter(x=>typeof x==='string'&&/^\d+-\d+-\d+$/.test(x)).sort((a,b)=>dnum(a)-dnum(b))[0];
-  S.push({k:'intro',big:'Tu ajedrez',t:'en Cheesmaster',s:first?`Desde el ${fmtD(first)}. Toca para seguir.`:'Toca para seguir.'});
+  S.push({k:'intro',big:'Tu ajedrez',t:'en Ajedraco',s:first?`Desde el ${fmtD(first)}. Toca para seguir.`:'Toca para seguir.'});
   if(tot)S.push({k:'part',big:pl2(tot,'partida','partidas'),t:`+${coach.w} =${coach.d} −${coach.l}`,s:`Ganas el ${Math.round(100*coach.w/tot)} % de tus partidas.`,sh:`${pl2(tot,'partida','partidas')} (+${coach.w} =${coach.d} −${coach.l})`});
   const H=(coach.eh||[]).filter(x=>x&&typeof x.e==='number');
   if(coach.elo!=null&&H.length>=2){const e0=H[0].e,pk=Math.max(...H.map(x=>x.e)),df=coach.elo-e0;S.push({k:'elo',big:`${coach.elo}`,t:'de Elo',s:`Empezaste con ${e0}: ${df>=0?'+':''}${df}. Tu máximo: ${pk}.`,sh:`Elo ${coach.elo} (máximo ${pk})`})}
@@ -36,7 +36,7 @@ function wrapData(){
   S.push({k:'fin',big:'¡Sigue así!',t:'tu resumen',s:'',sum:S.filter(x=>x.sh).map(x=>x.sh)});
   return S}
 function wrapShareText(){const S=wrapS||wrapData(),L=S.filter(x=>x.sh).map(x=>'· '+x.sh.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
-  return `Mi ajedrez en Cheesmaster:\n${L.join('\n')}\nhttps://isaugar.github.io/CheesMaster/`}
+  return `Mi ajedrez en Ajedraco:\n${L.join('\n')}\nhttps://isaugar.github.io/CheesMaster/`}
 let wrapRet=null;
 function wrapOpen(){wrapS=wrapData();wrapI=0;wrapRet=document.activeElement;let o=$('wrapDlg');
   if(!o){o=document.createElement('div');o.id='wrapDlg';o.className='wrapdlg';o.tabIndex=-1;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Tu resumen del ajedrez');
@@ -55,7 +55,7 @@ function wrapShow(){const o=$('wrapDlg'),S=wrapS[wrapI];clearTimeout(wrapT);
   if(S.k!=='fin')wrapT=setTimeout(()=>wrapGo(1),6000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wrap]');if(!b)return;e.stopPropagation();const w=b.dataset.wrap;
   if(w==='x')wrapClose();else if(w==='prev')wrapGo(-1);else if(w==='next')wrapGo(1);
-  else if(w==='share'){const t=wrapShareText();if(navigator.share)navigator.share({title:'Mi ajedrez en Cheesmaster',text:t}).catch(()=>{});else copyText(t,'Resumen copiado.','Tu resumen')}},true);
+  else if(w==='share'){const t=wrapShareText();if(navigator.share)navigator.share({title:'Mi ajedrez en Ajedraco',text:t}).catch(()=>{});else copyText(t,'Resumen copiado.','Tu resumen')}},true);
 document.addEventListener('keydown',e=>{const o=$('wrapDlg');if(!o||o.hidden)return;if(e.key==='Escape')wrapClose();else if(e.key==='ArrowRight')wrapGo(1);else if(e.key==='ArrowLeft')wrapGo(-1)});
 function wrapCard(){const tot=coach.w+coach.d+coach.l;if(tot<3&&pst.n<10)return'';
   return `<article class="card wrapcard"><h2>Tu resumen</h2><p class="sub">Tu ajedrez en diapositivas: partidas, Elo, tu apertura, tu pieza favorita, tu mejor jugada… listo para compartir.</p><div class="lact">${btn('wrap','Ver tu resumen',1)}</div></article>`}

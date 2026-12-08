@@ -13,12 +13,12 @@ async function bkCode(){const j=new TextEncoder().encode(JSON.stringify(bkData(t
 async function bkParse(t){
   t=(t||'').trim();if(!t)throw 'Pega el código o elige el archivo.';
   {const mm=t.match(/#p=([01][A-Za-z0-9_-]+)/);if(mm)t='CM'+mm[1][0]+'.'+u64(mm[1].slice(1))}
-  const bad='Eso no parece una copia de Cheesmaster.';let j;
+  const bad='Eso no parece una copia de Ajedraco.';let j;
   if(t[0]==='{')j=t;
   else if(/^CM[01]\./.test(t)){try{const u=b64d(t.slice(4).replace(/\s+/g,''));j=new TextDecoder().decode(t[2]==='1'?await gz(u,0):u)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}}
   else throw bad;
   let o;try{o=JSON.parse(j)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}
-  if(!o||o.app!=='cheesmaster'||!o.data||typeof o.data!=='object')throw bad;
+  if(!o||(o.app!=='cheesmaster'&&o.app!=='ajedraco')||!o.data||typeof o.data!=='object')throw bad;
   for(const k in o.data)if(!/^(cm-|ajedrez-)/.test(k)||typeof o.data[k]!=='string')throw 'La copia está dañada.';
   // ninguna copia buena lleva < ni > (así un enlace preparado no puede colar código en la página)
   for(const k in o.data){if(/[<>]/.test(o.data[k]))throw 'La copia tiene datos que no son válidos.';if(k.startsWith('cm-'))try{JSON.parse(o.data[k])}catch(e){throw 'La copia está dañada.'}}
@@ -38,11 +38,11 @@ async function bkDownload(){
   const dl=await dlP;
   if(dl!==undefined){
     if(!dl){toast('Aquí no se pueden descargar archivos: usa «Copiar código».');return}
-    try{await dl.save({filename:`cheesmaster-copia-${today()}.json`,data:JSON.stringify(bkData(false))});bkMark();toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
-    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Cheesmaster en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
+    try{await dl.save({filename:`ajedraco-copia-${today()}.json`,data:JSON.stringify(bkData(false))});bkMark();toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
+    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Ajedraco en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
     return}
   const s=JSON.stringify(bkData(false)),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`cheesmaster-copia-${today()}.json`;
+  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`ajedraco-copia-${today()}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
   bkMark();toast('Copia descargada. Guárdala en un sitio seguro: Drive, correo…');render()}
 // ---------- copias sin pensar ----------
@@ -55,9 +55,9 @@ const actSig=()=>`${games.length}|${pst.n||0}|${(rpg&&rpg.xp)||0}`;
 function bkMark(){store.set('bkLast',today());store.set('bkSig',actSig());store.set('bkSnooze',0)}
 async function bkShare(){
   if(bkShareFx&&navigator.share&&navigator.canShare){
-    const s=JSON.stringify(bkData(false)),n=`cheesmaster-copia-${today()}`;let f=null;
+    const s=JSON.stringify(bkData(false)),n=`ajedraco-copia-${today()}`;let f=null;
     try{for(const [ext,ty] of [['json','application/json'],['txt','text/plain']]){const x=new File([s],`${n}.${ext}`,{type:ty});if(navigator.canShare({files:[x]})){f=x;break}}}catch(e){}
-    if(f)try{await navigator.share({files:[f],title:'Copia de Cheesmaster'});bkMark();toast('Copia guardada.');render();return}
+    if(f)try{await navigator.share({files:[f],title:'Copia de Ajedraco'});bkMark();toast('Copia guardada.');render();return}
       catch(e){if(e&&e.name==='AbortError')return}}
   return bkDownload()}
 function bkNagH(){
@@ -68,7 +68,7 @@ function bkNagH(){
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null,moved=store.get('bkSig','')!==actSig(),ios=iosWeb();
   if(last&&!moved)return'';
   if(!(ios&&!last||days!=null&&days>=(persistOK&&!ios?14:7)||days==null&&(games.length>=3||(pst.n||0)>=10||xp>=150)))return'';
-  const t=ios?`<b>Guarda tu progreso.</b> En el iPhone y el iPad, Safari puede borrarlo si pasas 7 días sin abrir Cheesmaster. Guarda una copia${last?' (la última es de hace '+days+' días)':''} o añádela a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.`
+  const t=ios?`<b>Guarda tu progreso.</b> En el iPhone y el iPad, Safari puede borrarlo si pasas 7 días sin abrir Ajedraco. Guarda una copia${last?' (la última es de hace '+days+' días)':''} o añádela a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.`
     :last?`<b>Guarda una copia de tu progreso.</b> La última es de hace ${days} días y has avanzado desde entonces.`
     :`<b>Guarda una copia de tu progreso.</b> Solo vive en este navegador: si borras sus datos o cambias de móvil, se pierde.`;
   return `<p>${t}</p><div class="lact"><button class="btn pri" data-a="bknow">Guardar copia</button><button class="btn" data-a="bklater">Ahora no</button></div>`}

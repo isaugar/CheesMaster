@@ -35,7 +35,7 @@ function anaPgnTree(){return withSaved(()=>{setPos(act.fen||START_FEN);
       for(let j=1;j<n.ch.length;j++){const v=n.ch[j],bv=mv(v,k,true);if(!bv)continue;make(bv.m);const r=line(v,k+1,false);unmake(bv.m);out.push('('+[bv.t,r].filter(Boolean).join(' ')+')');f=true}
       make(b.m);made.push(b.m);n=c;k++}
     for(let i=made.length-1;i>=0;i--)unmake(made[i]);return out.join(' ')};
-  const H=[['Event','Análisis en Cheesmaster'],['Site','Cheesmaster'],['Date',today().replace(/-/g,'.')],['White','?'],['Black','?'],['Result','*']].concat(act.fen?[['SetUp','1'],['FEN',act.fen]]:[]);
+  const H=[['Event','Análisis en Ajedraco'],['Site','Ajedraco'],['Date',today().replace(/-/g,'.')],['White','?'],['Black','?'],['Result','*']].concat(act.fen?[['SetUp','1'],['FEN',act.fen]]:[]);
   return H.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+line(act.tree,0,true)+' *'})}
 // dibujar flechas y círculos: con el lápiz encendido (o con el botón derecho del ratón)
 const ANA_COL=[['#2f9e44','verde'],['#d0453a','rojo'],['#2f6fed','azul'],['#e8a40c','amarillo']];

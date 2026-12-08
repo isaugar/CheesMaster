@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="logo.svg" alt="Cheesmaster: un queso con corona" width="140">
+  <img src="logo.svg" alt="Ajedraco: un dragoncito sobre una torre de ajedrez" width="140">
 </p>
 
-<h1 align="center">Cheesmaster</h1>
-<p align="center"><b>Ajedrez: juega y aprende.</b> Un ajedrez en el navegador contra la máquina, con niveles por Elo, la mejor jugada calculada por Stockfish y lecciones guiadas.</p>
+<h1 align="center">Ajedraco</h1>
+<p align="center"><b>Aprende ajedrez con tu dragón.</b> Un ajedrez en el navegador contra la máquina, con niveles por Elo, la mejor jugada calculada por Stockfish, lecciones guiadas y un dragón que nace contigo, juega a tu lado y crece con tu castillo. <i>(Antes se llamaba Cheesmaster; la dirección de la web no cambia.)</i></p>
 
 <p align="center"><a href="https://isaugar.github.io/CheesMaster/">Jugar ahora →</a></p>
 
@@ -11,7 +11,8 @@
 
 ## Qué tiene
 
-- **Bienvenida**: la primera vez, una sola pregunta (¿cuánto sabes de ajedrez?) fija tu Elo inicial y pone a la máquina a tu nivel, y explica cómo se mueven las piezas. Si la saltas, la máquina empieza en 800.
+- **Bienvenida con tu dragón**: la primera vez se abre un huevo y nace tu dragón; le pones nombre y te pregunta cuánto sabes de ajedrez (eso fija tu Elo inicial y pone a la máquina a tu nivel; si lo saltas, empieza en 800). Si nunca has jugado, te ofrece Primeros pasos. Quien ya usaba Cheesmaster ve una vez que ahora se llama Ajedraco y cómo nace su dragón.
+- **Tu dragón junto al tablero** (con el modo aventura; se quita en «Más opciones»): mira la partida contigo y reacciona a tus capturas y a las de la máquina, al enroque, al jaque, a la coronación, a una jugada tuya que empeora mucho la posición (lo dice después de que la máquina haya respondido) y al final. Tócalo y te da un consejo.
 - **Primeros pasos** (en la Ruta, y en la bienvenida si eliges «Nunca he jugado»): 9 lecciones cortas con el tablero para quien no sabe jugar: cómo se mueve cada pieza (recoger estrellas), cómo se come, coronar, el enroque, la captura al paso y cómo se leen las jugadas (casillas por su nombre; juegas lo escrito: e4, Cf3, Axc6, O-O, Dxf7#).
 - **Partidas contra la máquina** con todas las reglas: enroque, captura al paso, coronación, jaque mate, rey ahogado, triple repetición, regla de los 50 movimientos y material insuficiente.
 - **Niveles por Elo**, de 400 a 3190:
@@ -31,7 +32,7 @@
 - **Pasar a otro dispositivo** (en el Entrenador): «Preparar enlace» crea un enlace con tu progreso dentro (en el `#` de la dirección, que no llega a ningún servidor) y un código QR para escanearlo con la cámara del otro dispositivo. Si el progreso es grande, el QR lleva solo lo esencial (sin la lista de partidas ni el historial de desafíos) y el enlace lo lleva todo. Al abrirlo, la app enseña lo que trae y lo que hay en ese dispositivo y pregunta antes de sustituir nada. El enlace también se puede pegar en «Restaurar». El QR se dibuja con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase (licencia MIT), incluido en `tools/vendor/`.
 - **Copias sin pensar**: un aviso arriba te recuerda guardar la copia, nunca a mitad de partida. Sale cada semana si has avanzado (cada dos si el navegador protege tus datos) y, en iPhone o iPad sin instalar, desde el primer día, porque Safari puede borrar los datos de una web tras 7 días sin abrirla. «Guardar copia» abre el menú de compartir del móvil (Guardar en Archivos o iCloud, Drive, enviártela…) y, donde no lo hay, la descarga; «Ahora no» lo aplaza tres días.
 - **Copia de seguridad** (en el Entrenador): guarda un archivo con todo tu progreso o copia un código corto (sin los análisis) para enviártelo; restáuralo en cualquier navegador. Antes de sustituir nada te enseña qué contiene la copia. El progreso se guarda solo en tu dispositivo (almacenamiento local del navegador, nada en servidores); en la misma tarjeta, «Borrar todo mi progreso» lo elimina tras confirmar.
-- **App instalable**: en la web publicada puedes instalar Cheesmaster como una app (icono, pantalla completa) y funciona sin conexión, Stockfish incluido. En Chrome o Edge sale un aviso «Instalar»; en iPhone, Compartir → Añadir a pantalla de inicio.
+- **App instalable**: en la web publicada puedes instalar Ajedraco como una app (icono, pantalla completa) y funciona sin conexión, Stockfish incluido. En Chrome o Edge sale un aviso «Instalar»; en iPhone, Compartir → Añadir a pantalla de inicio.
 - **Practicar desde una posición**: «Seguir jugando desde aquí» al resolver un desafío, un ejercicio o un error del repaso; «Jugar desde aquí» en cualquier jugada del análisis; «Juega desde tu último error» en el plan del Entrenador; o pega un FEN (de Lichess, Chess.com…) y elige color. Al acabar, «Repetir posición». Estas partidas no cuentan para el Elo estimado.
 - **Misiones de hoy** (el círculo «misiones» de arriba a la derecha las abre en una ventana, sin salir de lo que estés haciendo): eliges cuánto tiempo tienes (10, 20 o 40 minutos) y cada día te propone 2–3 misiones ajustadas a ti: desafíos de tu punto débil, repaso de tus errores o lo siguiente de la Ruta, y una partida analizada. Racha de días con un día libre por semana, y te sugiere bajar o subir el tiempo según cómo te vaya.
 - **Tu castillo y tu dragón** (en el modo aventura: toca tu nivel, arriba): todo lo que da experiencia da también monedas (1 por cada 4 XP; ganar a un rival más fuerte da más) y, cada día que haces algo, un cofre con 15–40 monedas y a veces un regalo (el punto rojo en tu nivel avisa). Con las monedas mejoras el castillo (torre, murallas, nido, biblioteca, jardín y estandartes, que se ven crecer), das de comer a tu dragón para que nazca y crezca (huevo, cría, pequeño, joven, adulto y gran dragón; el nido marca hasta dónde) y le compras colores, sombreros y juguetes. Algunas mejoras y cosas de la tienda (🔒) piden además algo de aprender o jugar: partidas, desafíos resueltos, partidas analizadas, temas de la Ruta, un examen, conquistar una región, racha o logros; tocándolas te dice qué falta. Tócalo y te da un consejo. Si no juegas, no pierdes nada: te espera.
@@ -45,7 +46,7 @@
 - **Trampas de apertura** (en Desafíos): ocho trampas clásicas (Légal, Blackburne, elefante, Englund, Lasker, el arca de Noé…) comprobadas con Stockfish. En «Ponla» juegas la línea con ayuda hasta que el rival cae y el castigo lo encuentras tú; en «No caigas», estás en el otro lado.
 - **Meta de Elo** (en el Entrenador): eliges un Elo y un plazo; te dice el ritmo que necesitas, si vas en camino según tu progreso de las últimas semanas, y si vas por detrás añade una partida a tus misiones.
 - **Accesible**: el tablero se maneja con el teclado (flechas e Intro, una sola parada de tabulación) y un lector de pantalla anuncia cada jugada. La barra de ventaja tiene su propia valoración, así que también se mueve contra los niveles más bajos.
-- **Privacidad**: sin cuentas, sin cookies ni analítica; las letras se sirven desde la propia web. «Acerca de Cheesmaster», al pie de la página, explica qué se guarda y los créditos y licencias (Stockfish GPL v3, letras SIL OFL).
+- **Privacidad**: sin cuentas, sin cookies ni analítica; las letras se sirven desde la propia web. «Acerca de Ajedraco», al pie de la página, explica qué se guarda y los créditos y licencias (Stockfish GPL v3, letras SIL OFL).
 - **Rendirse y ofrecer tablas**: rendirse pregunta antes y dice cuánto bajaría tu Elo. Las tablas se pueden ofrecer desde la jugada 10: la máquina las acepta si no va mejor (lo mira Stockfish); si las rechaza, hay que esperar 5 jugadas para volver a ofrecerlas.
 - **Dibujar flechas y círculos** en tus partidas y revisiones para pensar: «✎ Dibujar» y tocar (círculo) o arrastrar (flecha); en el ordenador, también con el botón derecho (Mayús: roja, Alt: azul). Se borran al mover.
 - **Las jugadas del rival se deslizan** desde su casilla (y al avanzar en una revisión), salvo que el sistema pida menos movimiento. Durante una partida o un ejercicio, la pantalla del móvil no se apaga.
@@ -161,7 +162,7 @@ Cada cambio ejecuta `.github/workflows/pages.yml`: las pruebas del motor, que lo
 
 - [Stockfish](https://stockfishchess.org/) y [Stockfish.js](https://github.com/nmrugg/stockfish.js) se distribuyen bajo **GPL v3**. La página publicada incluye su licencia en `stockfish/COPYING.txt`.
 - Piezas: símbolos Unicode de ajedrez. Logotipo y código: originales de este proyecto.
-- *Cheesmaster* es un proyecto personal, sin relación con el videojuego *Chessmaster* de Ubisoft.
+- *Ajedraco* (antes *Cheesmaster*) es un proyecto personal, sin relación con el videojuego *Chessmaster* de Ubisoft.
 
 ## Licencia
 

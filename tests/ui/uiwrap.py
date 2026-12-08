@@ -46,7 +46,7 @@ async def main():
         # atrás y volver
         await pg.mouse.click(30,420);await pg.wait_for_timeout(100);c=await J("__cm.wrap()");assert c['keys'][c['i']]!='fin'
         await pg.mouse.click(W-40,420);await pg.wait_for_timeout(100)
-        sh=c['share'];print('texto para compartir:\n'+sh);assert 'Mi ajedrez en Cheesmaster' in sh and '8 partidas (+5 =1 −2)' in sh and 'Apertura favorita: Giuoco Piano' in sh and 'Mejor jugada: Ac4' in sh and '<' not in sh
+        sh=c['share'];print('texto para compartir:\n'+sh);assert 'Mi ajedrez en Ajedraco' in sh and '8 partidas (+5 =1 −2)' in sh and 'Apertura favorita: Giuoco Piano' in sh and 'Mejor jugada: Ac4' in sh and '<' not in sh
         await pg.click('#wrapDlg [data-wrap="share"]');await pg.wait_for_timeout(300)
         # avance automático y cierre con Escape
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(100);c=await J("__cm.wrap()");assert not c['open']

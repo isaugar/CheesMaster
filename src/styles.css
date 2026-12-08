@@ -600,3 +600,22 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
 .casshop .chip{display:inline-flex;align-items:center;gap:6px}.casshop .sw{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .lvpill{position:relative}.pdot{position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:50%;background:#e0453a;box-shadow:0 0 0 2px var(--bg)}
 @media(prefers-reduced-motion:reduce){.dragon,.dragon.happy{animation:none}}
+
+/* el nacimiento del dragón (bienvenida) */
+.hatch{display:grid;place-items:center;height:150px;margin:-4px 0 6px}.hatch .dragon{animation:none}
+.hegg .dragon{animation:hWob 1.3s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes hWob{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-9deg)}76%{transform:rotate(8deg)}84%{transform:rotate(-5deg)}92%{transform:rotate(3deg)}}
+.hatch.born .dragon{animation:hPop .55s cubic-bezier(.3,1.6,.5,1) both}@keyframes hPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.hrow{display:flex;align-items:center;gap:10px}.hrow h2{margin:0}.hrow .dragon{flex:none;animation:none}
+#helloNm{width:100%;margin:2px 0 12px}
+@media(prefers-reduced-motion:reduce){.hegg .dragon,.hatch.born .dragon{animation:none}}
+
+/* tu dragón junto al tablero */
+.evalrow.pet{grid-template-columns:auto auto minmax(0,1fr) auto auto}
+.petmini{width:40px;height:34px;margin:-6px 0 -6px -4px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:end center;line-height:0}.petmini[hidden]{display:none}
+.petmini .dragon{animation:none}.petmini .dragon.happy{animation:casHop .45s ease-in-out 2}.petmini .dragon.sad{animation:petSad .5s ease-in-out}
+@keyframes petSad{0%,100%{transform:none}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.bw{position:relative}.petsay{position:absolute;left:6px;top:34px;z-index:6;margin:0;max-width:min(78%,340px);background:#fffdf6;color:#2a2118;border-radius:12px;padding:7px 11px;font:600 13.5px/1.35 Inter,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.22);pointer-events:none;animation:petIn .2s ease-out}
+.petsay::before{content:'';position:absolute;left:14px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#fffdf6}
+@keyframes petIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.petmini .dragon.happy,.petmini .dragon.sad,.petsay{animation:none}}

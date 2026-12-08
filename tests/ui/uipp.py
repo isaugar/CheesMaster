@@ -70,6 +70,7 @@ async def main():
         # 7) la bienvenida: «Nunca he jugado» → ¿empezamos por lo básico? → Primeros pasos
         c=await b.new_context(viewport={'width':390,'height':844});pg=await c.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('http://127.0.0.1:8805/');await pg.wait_for_timeout(1500)
+        await pg.click('#helloDlg [data-hello=hatch]');await pg.click('#helloDlg [data-hello=nm]');await pg.wait_for_timeout(200)
         await pg.click('#helloDlg [data-hello="400"]');await pg.wait_for_timeout(300)
         t=await pg.locator('#helloIn').inner_text();print('paso 2:',t[:60]);assert 'lo básico' in t
         await pg.click('#helloDlg [data-hello="pp"]');await pg.wait_for_timeout(400)

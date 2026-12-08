@@ -3,7 +3,7 @@ import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from
 import asyncio,json
 from playwright.async_api import async_playwright
 G=open(os.path.join(FIX,'games20.json')).read()
-INIT=("if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-hello','1');localStorage.setItem('cm-coachV',JSON.stringify('hoy'));"
+INIT=("if(!sessionStorage.getItem('y')){sessionStorage.setItem('y',1);localStorage.setItem('cm-hello','1');localStorage.setItem('cm-ajd1','1');localStorage.setItem('cm-coachV',JSON.stringify('hoy'));"
       "localStorage.setItem('cm-games',"+json.dumps(G)+");localStorage.setItem('cm-coach',JSON.stringify({elo:1180,n:20,w:8,d:2,l:10,auto:true,deck:[]}))}")
 WANT={'hoy':['Tu Elo','Sesión de 10 minutos','Tu plan','Tus puntos débiles'],'partidas':['Tus partidas','Estadísticas','Explorador de tus aperturas'],
       'progreso':['Tu perfil de jugador','Logros','Tu repertorio de aperturas','Tu resumen'],'datos':['Pasar a otro dispositivo','Copia de seguridad']}
@@ -47,7 +47,7 @@ async def main():
         r=await on();print('tras el explorador:',r);assert r=='partidas'
         await c.close()
         # 4) sin ?test: lo primero que ves es Hoy
-        c=await b.new_context(viewport={'width':390,'height':844});await c.add_init_script("localStorage.setItem('cm-hello','1')")
+        c=await b.new_context(viewport={'width':390,'height':844});await c.add_init_script("localStorage.setItem('cm-hello','1');localStorage.setItem('cm-ajd1','1')")
         pg=await c.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));await pg.goto('http://127.0.0.1:8805/');await pg.wait_for_timeout(1200)
         await pg.click('#segMode [data-m="coach"]');await pg.wait_for_timeout(500)
         r=await pg.evaluate("[(document.querySelector('#segCoach .on')||{}).dataset?.v,[...document.querySelectorAll('#segCoach button')].map(b=>b.textContent).join('|')]")

@@ -25,7 +25,7 @@ function trfCard(){
   else x+=`<p class="note">Tu progreso no cabe en un código QR: envíate el enlace.</p>`;
   x+=`<div class="lact">${navigator.share?btn('trfshare','Compartir enlace',1):''}${btn('trfcopy','Copiar enlace',!navigator.share)}</div>`;
   if(clones.length||expG.length)x+=`<p class="note">Los clones y las partidas añadidas al explorador no van en el enlace: en el otro dispositivo se vuelven a traer en un momento.</p>`;
-  x+=`<p class="note">En el otro dispositivo, abre el enlace: te enseñará lo que trae y te preguntará antes de sustituir su progreso. Tus datos van dentro del propio enlace, así que no lo compartas con otras personas. En iPhone, si tienes Cheesmaster en la pantalla de inicio, abre la app y pega el enlace en «Restaurar», en la copia de seguridad.</p>`;
+  x+=`<p class="note">En el otro dispositivo, abre el enlace: te enseñará lo que trae y te preguntará antes de sustituir su progreso. Tus datos van dentro del propio enlace, así que no lo compartas con otras personas. En iPhone, si tienes Ajedraco en la pantalla de inicio, abre la app y pega el enlace en «Restaurar», en la copia de seguridad.</p>`;
   if(trf.big)x+=`<div class="qrbig" data-a="trfbig" role="dialog" aria-label="Código QR ampliado">${trf.qr}<p>Toca para cerrar</p></div>`;
   return x+'</article>'}
 // al abrir un enlace con progreso (#p=…): enseñar lo que trae y preguntar antes de sustituir nada
@@ -37,14 +37,14 @@ function trfShow(){
   let ov=$('trfOv');if(!trfIn){if(ov)ov.remove();return}
   if(!ov){ov=document.createElement('div');ov.id='trfOv';ov.className='trfov';document.body.appendChild(ov)}
   const here=bkKeys().some(k=>/cm-(games|coach|puz|prog)/.test(k))?bkSummary(bkData(true)).replace(/^Copia del [^:]*: /,''):'';
-  ov.innerHTML=`<div class="trfsheet" role="dialog" aria-modal="true" aria-labelledby="trfT"><h2 id="trfT">¿Cargar este progreso?</h2><p class="ln">Has abierto un enlace con progreso de Cheesmaster.</p><p class="ln"><b>Trae:</b> ${escH(bkSummary(trfIn).replace(/^Copia del /,'del '))}</p>${here?`<p class="ln"><b>Ahora aquí:</b> ${escH(here)}</p><p class="warn">Cargarlo sustituye todo el progreso de este dispositivo.</p>`:''}<div class="lact"><button class="btn pri" data-a="trfyes">Cargar este progreso</button><button class="btn" data-a="trfno">Ahora no</button></div></div>`;
+  ov.innerHTML=`<div class="trfsheet" role="dialog" aria-modal="true" aria-labelledby="trfT"><h2 id="trfT">¿Cargar este progreso?</h2><p class="ln">Has abierto un enlace con progreso de Ajedraco.</p><p class="ln"><b>Trae:</b> ${escH(bkSummary(trfIn).replace(/^Copia del /,'del '))}</p>${here?`<p class="ln"><b>Ahora aquí:</b> ${escH(here)}</p><p class="warn">Cargarlo sustituye todo el progreso de este dispositivo.</p>`:''}<div class="lact"><button class="btn pri" data-a="trfyes">Cargar este progreso</button><button class="btn" data-a="trfno">Ahora no</button></div></div>`;
   try{ov.querySelector('[data-a=trfno]').focus()}catch(e){}}
 
 function bkCard(){
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null;
   let x=`<article class="card"><h2>Copia de seguridad</h2><p class="sub">Tu progreso (Elo, racha, partidas, errores, Ruta, rivales…) solo está guardado en este navegador: si borras sus datos o cambias de móvil, se pierde.</p>`;
   if(days==null&&games.length>=3||days>30)x+=`<p class="warn">${days==null?'Aún no has guardado ninguna copia.':`Tu última copia es de hace ${days} días.`}</p>`;
-  if(iosWeb())x+=`<p class="warn">En iPhone y iPad, añade Cheesmaster a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): si la usas solo en Safari, puede borrar tus datos tras unos días sin abrirla.</p>`;
+  if(iosWeb())x+=`<p class="warn">En iPhone y iPad, añade Ajedraco a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): si la usas solo en Safari, puede borrar tus datos tras unos días sin abrirla.</p>`;
   else if(persistOK)x+=`<p class="sub">Este navegador protege tus datos: no los borrará aunque le falte espacio.</p>`;
   x+=`<div class="lact"><button class="btn pri" data-a="bkfile">Guardar copia</button><button class="btn" data-a="bkcode">Copiar código</button></div>`;
   x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas${clones.length||expG.length?', los clones ni las partidas añadidas al explorador':''}, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;

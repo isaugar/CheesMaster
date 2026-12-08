@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Cheesmaster · ajedrez",
-  "short_name": "Cheesmaster",
-  "description": "Ajedrez: juega contra la máquina por Elo, resuelve desafíos, aprende aperturas y mejora con tu entrenador.",
+  "name": "Ajedraco · ajedrez",
+  "short_name": "Ajedraco",
+  "description": "Aprende ajedrez con tu dragón: juega contra la máquina por Elo, resuelve desafíos, sigue la ruta de aprendizaje y haz crecer tu castillo.",
   "lang": "es",
   "dir": "ltr",
   "start_url": "./",

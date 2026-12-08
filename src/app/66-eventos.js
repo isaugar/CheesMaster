@@ -240,6 +240,8 @@ document.addEventListener('click',e=>{
   if(a==='rivgo'){newGame();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='rushf'){const p=PUZ.find(q=>q.id===+t.dataset.id||q.id===t.dataset.id);if(p){tab='reto';startEx({kind:'reto',list:[puzToEx(p)],puz:p,norate:true})}return}
   if(a==='liveundo'){undo();return}
+  if(a==='peton'){petOn=!petOn;store.set('petOn',petOn);render();return}
+  if(a==='petpoke'){petPoke();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
   if(a==='instgo'&&instEv){const ev=instEv;instEv=null;ev.prompt();ev.userChoice.then(c=>{if(c&&c.outcome==='accepted')store.set('instNo','x');render()},()=>render());return}
@@ -318,7 +320,7 @@ document.addEventListener('click',e=>{
   if(a==='trfgo'){trfMake();return}
   if(a==='trfbig'){trf.big=!trf.big;render();return}
   if(a==='trfcopy'){copyText(trf.link,'Enlace copiado. Envíatelo y ábrelo en el otro dispositivo.','Tu enlace');return}
-  if(a==='trfshare'){navigator.share({title:'Mi progreso en Cheesmaster',text:'Ábrelo en el otro dispositivo para cargar mi progreso de Cheesmaster.',url:trf.link}).catch(()=>{});return}
+  if(a==='trfshare'){navigator.share({title:'Mi progreso en Ajedraco',text:'Ábrelo en el otro dispositivo para cargar mi progreso de Ajedraco.',url:trf.link}).catch(()=>{});return}
   if(a==='trfyes'&&trfIn){const o=trfIn;trfIn=null;trfShow();bkRestore(o);return}
   if(a==='trfno'){trfIn=null;trfShow();return}
   if(a==='impopen'){impUI.open=true;impUI.msg='';impUI.err='';render();const el=$('impUser');if(el)el.focus();return}
@@ -434,7 +436,7 @@ else goPlay();
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
 {const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
-if(helloNeed()&&tab==='play'&&!act)helloShow();
+if(helloNeed()&&tab==='play'&&!act)helloShow('new');else if(ajdNeed()&&!act)helloShow('old');
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);
 }

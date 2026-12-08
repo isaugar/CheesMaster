@@ -1,7 +1,7 @@
 // ---------- acerca de: privacidad, créditos y licencias ----------
 let aboutUI={open:false,ret:null};
 const APP_VER='@@VERSION@@';
-function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Cheesmaster</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
+function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Ajedraco</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
   <p>Ajedrez para aprender jugando, en español. Gratis, sin anuncios y sin cuentas.</p>
   <p class="sub">Versión ${APP_VER} · <a href="https://github.com/isaugar/CheesMaster/blob/main/CHANGELOG.md" target="_blank" rel="noopener">novedades</a></p>
   <h3 class="lab">Privacidad</h3><ul>
@@ -12,7 +12,7 @@ function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div cla
   <li><b>Stockfish</b>, el motor de ajedrez, con licencia GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">código de Stockfish</a> y versión para navegador de <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a>.</li>
   <li>Letras <b>Inter</b> y <b>Archivo</b>, con licencia SIL Open Font License 1.1.</li>
   <li>Los desafíos salen de partidas de práctica analizadas con Stockfish. Los estudios clásicos y las partidas históricas son de dominio público.</li>
-  <li>Cheesmaster © 2026 Iván Saugar Peinado (isaugar). Todos los derechos reservados: la app se puede usar gratis, pero su código no se puede copiar ni reutilizar sin permiso (<a href="https://github.com/isaugar/CheesMaster/blob/main/LICENSE" target="_blank" rel="noopener">licencia</a>).</li></ul>`}
+  <li>Ajedraco (antes Cheesmaster) © 2026 Iván Saugar Peinado (isaugar). Todos los derechos reservados: la app se puede usar gratis, pero su código no se puede copiar ni reutilizar sin permiso (<a href="https://github.com/isaugar/CheesMaster/blob/main/LICENSE" target="_blank" rel="noopener">licencia</a>).</li></ul>`}
 function aboutSheet(){const d=$('aboutDlg');if(!d)return;d.hidden=!aboutUI.open;if(!aboutUI.open){aboutSheet.last=null;return}document.body.classList.add('noscroll');
   const h=aboutCard();if(h!==aboutSheet.last){$('aboutIn').innerHTML=h;aboutSheet.last=h}}
 function aboutShow(v){if(v===aboutUI.open)return;aboutUI.open=v;if(v){hoyOpen=false;rpgUI.open=false;casaUI.open=false;aboutUI.ret=document.activeElement}render();

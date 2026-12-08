@@ -2,6 +2,12 @@
 
 La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**. Aquí está lo más importante de cada una; el detalle, en el historial de cambios del repositorio.
 
+## 2026.12.8
+
+- **Ahora se llama Ajedraco** (antes Cheesmaster): logo nuevo (un dragoncito sobre una torre), iconos e imagen para compartir. La dirección de la web y tu progreso no cambian; las copias de seguridad antiguas se siguen leyendo.
+- **Nace tu dragón**: la bienvenida empieza con un huevo que se abre; le pones nombre y luego te pregunta cuánto sabes. A quien ya usaba la app se lo cuenta una vez.
+- **Tu dragón junto al tablero**: reacciona a lo que pasa en la partida (capturas, enroque, jaque, coronación, una jugada tuya que empeora mucho la posición, el final) y, si lo tocas, te da un consejo. Se quita en «Más opciones».
+
 ## 2026.12.7
 
 - **Tu castillo y tu dragón**: monedas con todo lo que da experiencia y un cofre al día; mejoras el castillo, das de comer a tu dragón (nace del huevo y crece hasta gran dragón) y le compras colores, sombreros y juguetes. Las mejoras grandes y las cosas especiales (🔒) piden además aprender o jugar: 5 partidas, 25 o 100 desafíos, analizar 3 partidas, temas de la Ruta, un examen, conquistar una región, racha de 3 o 7 días, logros. Sin castigos si no juegas. Es la primera pestaña de la hoja del personaje; al acabar una partida ves las monedas junto a la experiencia.

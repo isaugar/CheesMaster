@@ -53,7 +53,7 @@ const RIV=[
   d:'El jefe final de la liga. Juega de todo y casi no falla.',
   bk:['e2e4 e7e5 g1f3 b8c6 f1b5','e2e4 c7c5 g1f3','d2d4 g8f6 c2c4','e2e4 c7c5','e2e4 e7e5 g1f3 b8c6 f1b5 a7a6','d2d4 g8f6 c2c4 e7e6 b1c3 f8b4','d2d4 d7d5 c2c4 e7e6'],
   s:{hi:['Has llegado lejos. Veamos qué has aprendido.'],cap:['Correcto.'],lost:['Buena jugada. Muy buena.'],
-   win:['Cuidado: aquí cada error se paga.'],lose:['Por fin, un rival de verdad.'],endW:['Sigue entrenando. Te espero aquí.'],endL:['Has ganado la liga. Eres el campeón de Cheesmaster.'],draw:['Tablas contra mí: eso dice mucho de ti.']}}];
+   win:['Cuidado: aquí cada error se paga.'],lose:['Por fin, un rival de verdad.'],endW:['Sigue entrenando. Te espero aquí.'],endL:['Has ganado la liga. Eres el campeón de Ajedraco.'],draw:['Tablas contra mí: eso dice mucho de ti.']}}];
 const RIVM=Object.fromEntries(RIV.map(r=>[r.id,r]));
 let rivOn=store.get('rivOn',false)&&!duo,rivSt=store.get('riv',null);
 if(!rivSt||typeof rivSt!=='object'||!rivSt.r||typeof rivSt.r!=='object')rivSt={sel:null,r:{}};

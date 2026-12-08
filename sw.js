@@ -1,11 +1,11 @@
-// Cheesmaster: funcionamiento sin conexión.
+// Ajedraco (antes Cheesmaster): funcionamiento sin conexión. La caché se sigue llamando «cheesmaster-» para que se limpien las antiguas.
 // - La página (index.html) va primero a la red, para recibir siempre la última versión; si no hay conexión, sale de la caché.
 // - La aplicación (app.<huella>.js), Stockfish, letras, iconos y logo salen de la caché: el nombre de la app cambia
 //   con cada versión, así que nunca se mezcla una página nueva con una app vieja.
 // VERSION la actualiza tools/sw_version.js con una huella de los archivos: al cambiar, se borra la caché antigua.
-const VERSION = '49cc90d5ba';
+const VERSION = '0b2c7905a8';
 const CACHE = 'cheesmaster-' + VERSION;
-const APP = './app.abf61a07ad.js';
+const APP = './app.2aa2a172c1.js';
 const CORE = [
   './', APP, './manifest.webmanifest', './logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

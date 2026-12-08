@@ -157,7 +157,8 @@ document.addEventListener('click',e=>{
   if(a==='rpgg'){rpg.g=t.dataset.v==='f'?'f':'m';rpgSave();render();rpgRefocus(`#rpgIn [data-a="rpgg"][data-v="${rpg.g}"]`);return}
   if(a==='rpgon'){rpgOn=!rpgOn;store.set('rpgOn',rpgOn);if(!rpgOn&&rpgUI.open)rpgShow(false);toast(rpgOn?'Modo aventura activado.':'Modo aventura desactivado. Lo puedes activar de nuevo en Jugar.');render();return}
   if(a==='rpgmap'){rpgShow(false);cancel();clk=null;act=null;tab='ruta';rutaV='niv';store.set('rutaV',rutaV);setHash('ruta');render();window.scrollTo({top:0,behavior:'smooth'});return}
-  if(a==='regto'){const el=$('reg-'+t.dataset.v);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.focus({preventScroll:true})}return}
+  if(a==='regop'){const n=+t.dataset.v;if(rutaOpen.has(n))rutaOpen.delete(n);else rutaOpen.add(n);render();const b=document.querySelector(`[data-a="regop"][data-v="${n}"]`);if(b)b.focus({preventScroll:!rutaOpen.has(n)});if(!rutaOpen.has(n)){const el=$('reg-'+n);if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'})}return}
+  if(a==='regto'){if(+t.dataset.v!==recLevel()&&!rutaOpen.has(+t.dataset.v)){rutaOpen.add(+t.dataset.v);render()}const el=$('reg-'+t.dataset.v);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.focus({preventScroll:true})}return}
   if(a==='jefe'){if(t.getAttribute('aria-disabled')==='true'){toast('Primero aprueba el examen de la región.');return}jefeGo(+t.dataset.v);return}
   if(a==='lvok'){rpgModalClose();return}
   if(a==='lvgo'){rpgModalClose();rpgShow(true,'ficha');return}

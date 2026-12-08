@@ -55,7 +55,7 @@
 - **Las jugadas del rival se deslizan** desde su casilla (y al avanzar en una revisión), salvo que el sistema pida menos movimiento. Durante una partida o un ejercicio, la pantalla del móvil no se apaga.
 - **Mejor jugada**: Stockfish analiza la posición a plena potencia, dibuja una flecha y te deja jugarla con un toque. Usarla (o deshacer) saca la partida del Elo, y la app te lo dice la primera vez en esa partida.
 - **Barra de evaluación**: quién va ganando y por cuánto.
-- **Ruta**: qué aprender y en qué orden para subir de Elo, en un mapa de cinco regiones (Pradera de los Peones, Bosque de las Tácticas, Desfiladero del Cálculo, Fortaleza de la Estrategia y Cumbre de los Maestros). Cada región tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina), un **examen** en dos partes (resolver problemas a la primera y ganar una partida a la máquina con el Elo de la región) y un **jefe**: un rival de la liga más fuerte que el examen (Lucía, Nora, Sofía, Elena y Víctor). Si le ganas sin deshacer ni pistas, conquistas la región y te llevas un título, un tablero, un marco o unas piezas exclusivas.
+- **Ruta**: qué aprender y en qué orden para subir de Elo, en un mapa de cinco regiones (Pradera de los Peones, Bosque de las Tácticas, Desfiladero del Cálculo, Fortaleza de la Estrategia y Cumbre de los Maestros). La región en la que estás se ve entera y las demás, cerradas con su resumen (se abren al tocarlas o en el mapa). Cada región tiene temas (ejercicios, lecciones guiadas y prácticas contra la máquina), un **examen** en dos partes (resolver problemas a la primera y ganar una partida a la máquina con el Elo de la región) y un **jefe**: un rival de la liga más fuerte que el examen (Lucía, Nora, Sofía, Elena y Víctor). Si le ganas sin deshacer ni pistas, conquistas la región y te llevas un título, un tablero, un marco o unas piezas exclusivas.
   1. *Fundamentos* (hasta ~800): valor de las piezas, jaque, mate y ahogado, mates rápidos que hay que evitar, no dejar piezas colgadas, mate con dama y mate con torre.
   2. *Táctica básica* (800–1200): principios de apertura, horquilla, clavada, enfilada, ataque doble, ataque a la descubierta y mates en dos.
   3. *Cálculo y finales* (1200–1500): combinaciones (desviación, atracción y eliminar al defensor), regla del cuadrado, oposición, prácticas de coronar y de aguantar las tablas contra Stockfish, y repertorio de aperturas (Ruy López, Gambito de Dama, Gambito de Rey, Siciliana, Caro-Kann y Francesa).
@@ -149,7 +149,7 @@ El montaje junta `src/app/`, mete los datos con `tools/update_data.js` y escribe
 ```bash
 node tests/engine.test.js          # motor: perft, mates, lecciones y desafíos legales
 pip install playwright==1.63.0     # una vez
-python3 tests/ui/run.py            # 90 pruebas de navegador (unos 40 minutos)
+python3 tests/ui/run.py            # 91 pruebas de navegador (unos 40 minutos)
 python3 tests/ui/run.py uiamz      # solo una
 ```
 

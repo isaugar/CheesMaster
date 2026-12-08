@@ -4,6 +4,8 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **La Ruta, más corta**: la región en la que estás se ve entera; las demás, cerradas con su resumen (temas hechos y examen). Se abren al tocarlas o al tocar su sitio en el mapa.
+- Los avisos de abajo se distinguen mejor en modo oscuro.
 - **Más cuidada**: iconos propios en lugar de emojis (se ven igual en todos los móviles); el castillo, en cinco partes (Dragón, Construir, Tienda, Colección y Trofeos) en vez de una página larguísima; los avisos de abajo ya no se parten en tres líneas; mejor contraste en las opciones de la partida.
 - **Tus monedas y tu progreso, a salvo**: si tienes la app abierta en dos sitios (dos pestañas, o instalada y en el navegador), al volver a una se pone al día y no pisa lo que hiciste en la otra. Si algo guardado estaba roto, se arregla solo al abrir.
 - Pruebas nuevas: las monedas de principio a fin, tocando como una persona (Chrome y Safari), y una revisión de accesibilidad sin fallos en todas las pantallas, en claro y en oscuro.

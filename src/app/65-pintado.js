@@ -156,8 +156,11 @@ function renderMap(){
   const rec=recLevel(),Rg=REG[rec-1],fly=rpgOn&&casStage()&&Rg;let x=x0+ppCard()+regMap(rec)+(fly?`<p class="lead petline"><span class="pm" aria-hidden="true">${casDragon(26,false,true,petLook())}</span><span>De viaje con ${petComp()?petName():escH(cas.pet.n||'tu dragón')} por ${Rg.a==='el'?'el':'la'} <b>${Rg.nm}</b>. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla: cada jefe guarda un tesoro para tu castillo.</span></p>`:`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`);
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
-    x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
-      <p class="lintro">${lv.intro}</p>${s.avail?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}<div class="topics">`;
+    const open=rutaAll||lv.n===rec||rutaOpen.has(lv.n),tg=lv.n===rec?'':`<button class="regtg" data-a="regop" data-v="${lv.n}" aria-expanded="${open}" aria-controls="regb-${lv.n}">${open?'Ocultar':'Ver temas'}</button>`;
+    x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}${open?'':' shut'}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
+      ${s.avail?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}${open?'':`<div class="regsum"><span>${s.done} de ${s.avail} temas${lv.examen?` · examen ${s.e.p&&s.e.g?'aprobado':s.e.p||s.e.g?'a medias':'pendiente'}`:''}</span>${tg}</div></article>`}`;
+    if(!open)continue;
+    x+=`<div id="regb-${lv.n}"><p class="lintro">${lv.intro}</p><div class="topics">`;
     lv.temas.forEach((t,j)=>{const d=prog.t[t.id];const kind=t.prox?'Próximamente':t.tipo==='ej'?(t.ej.length===1?'1 ejercicio':`${t.ej.length} ejercicios`)+(t.lecciones?' + lección':''):t.tipo==='practica'?'Práctica contra la máquina':(t.les.length===1?'1 lección guiada':`${t.les.length} lecciones guiadas`);
       x+=`<button class="topic${d?' hecho':''}${t.prox?' prox':''}" ${t.prox?'disabled':''} data-lv="${lv.n}" data-tp="${t.id}"><span class="tick">${d?'✓':j+1}</span><span class="tt">${t.t}<small>${kind}</small></span></button>`});
     x+='</div>';
@@ -165,8 +168,10 @@ function renderMap(){
       x+=`<div class="exam"><p><b>Examen de la región</b></p><div class="ex2"><button class="topic${s.e.p?' hecho':''}" data-exam="${lv.n}"><span class="tick">${s.e.p?'✓':'1'}</span><span class="tt">Problemas<small>${lv.examen.min} de ${lv.examen.de} a la primera</small></span></button>
         <button class="topic${s.e.g?' hecho':''}" data-examg="${lv.n}"><span class="tick">${s.e.g?'✓':'2'}</span><span class="tt">Partida<small>Gana a la máquina de ${g} Elo</small></span></button></div></div>`+jefeBox(lv,s)}
     else x+=`<p class="sub">Examen: próximamente.</p>`;
-    x+='</article>'}
+    x+=`${tg?`<div class="regsum end">${tg}</div>`:''}</div></article>`}
   M.innerHTML=x}
+// Ruta: la región en la que estás, abierta; las demás, cerradas con su resumen (se abren al tocarlas o en el mapa)
+const rutaOpen=new Set(),rutaAll=/[?&]test\b/.test(location.search);
 // Desafíos: los entrenamientos agrupados por tipo, con una línea de qué es cada uno y tu marca a la derecha
 function retoGroups(){
   const it=(a,t,d,r,cls)=>`<button class="rli${cls?' '+cls:''}" data-a="${a}"><span class="tt">${t}<small>${d}</small></span>${r?`<span class="rr">${r}</span>`:''}</button>`;

@@ -2,7 +2,7 @@
 // Cada piso es un problema; eliges puerta (sendero o pasadizo, más difícil pero con cofre). 3 vidas; un fallo quita una
 // y pasas al siguiente piso. Cofres con objetos: poción (cura), pergamino (señala la pieza) y escudo (para un fallo).
 // En el piso 10 espera el guardián. No cambia tu Elo de problemas.
-const MAZ_F=10,MAZ_HP=3,MAZ_IT={poc:['Poción','Recupera una vida.','♥'],pis:['Pergamino','Señala qué pieza hay que mover.','✎'],esc:['Escudo','Para el próximo fallo: puedes volver a intentarlo.','⛨']};
+const MAZ_F=10,MAZ_HP=3,MAZ_IT={poc:['Poción','Recupera una vida.','heart'],pis:['Pergamino','Señala qué pieza hay que mover.','scroll'],esc:['Escudo','Para el próximo fallo: puedes volver a intentarlo.','shield']};
 let mazRec=Object.assign({best:0,wins:0,n:0,hist:[]},store.get('maz',{}));
 const mazSave=()=>store.set('maz',mazRec);
 const mazBase=()=>Math.max(550,Math.min(2000,(pst.n>=5?pst.r:1000)-250));
@@ -36,7 +36,7 @@ function mazHit(){
   render()}
 function mazMiss(e){
   const M=act.maz;sel=-1;
-  if(M.inv.esc>0){M.inv.esc--;M.msg='⛨ El escudo para el golpe. Inténtalo otra vez.';sfx('bad');render();return}
+  if(M.inv.esc>0){M.inv.esc--;M.msg='El escudo para el golpe. Inténtalo otra vez.';sfx('bad');render();return}
   M.hp--;M.log[M.f-1]='x';M.msg='✗ Te alcanza: pierdes una vida. La buena era la de la flecha.';act.st='wait';sfx('bad');
   const m=uciMove(e.sol[act.k*2]);hint=m?{m}:null;render();
   later(()=>{hint=null;if(!act||act.maz!==M)return;if(M.hp<=0)return mazEnd(false);
@@ -44,7 +44,7 @@ function mazMiss(e){
     M.f++;mazDoors(M);render()},1500)}
 function mazItem(k){
   const M=act&&act.maz;if(!M||!M.inv[k])return;
-  if(k==='poc'){if(M.hp>=MAZ_HP){toast('Ya tienes todas las vidas.');return}M.inv.poc--;M.hp++;M.msg='♥ Recuperas una vida.';sfx('ok');render();return}
+  if(k==='poc'){if(M.hp>=MAZ_HP){toast('Ya tienes todas las vidas.');return}M.inv.poc--;M.hp++;M.msg='Recuperas una vida.';sfx('ok');render();return}
   if(k==='pis'){if(M.st!=='play'||act.st!=='ask'){toast('Úsalo cuando estés resolviendo un piso.');return}const e=act.list[act.i],m=act.alt?null:uciMove(e.sol[act.k*2]);if(!m)return;M.inv.pis--;hint={m,only:true};M.msg='✎ El pergamino señala la pieza que hay que mover.';render();return}
   if(k==='esc')toast('El escudo se usa solo: para tu próximo fallo.')}
 function mazPickChest(k){const M=act&&act.maz;if(!M||M.st!=='chest'||!M.chest.includes(k))return;M.inv[k]++;M.chest=null;M.msg=`Guardas: ${MAZ_IT[k][0].toLowerCase()}.`;mazDoors(M);render()}
@@ -63,7 +63,7 @@ function mazTower(M){
 function mazPanel(){
   const M=act.maz,G=M.guard&&RIVM[M.guard];
   const hearts=`<div class="mzh" role="img" aria-label="Vidas: ${M.hp} de ${MAZ_HP}">${[0,1,2].map(i=>`<span class="${i<M.hp?'':'off'}">♥</span>`).join('')}</div>`;
-  const inv=`<div class="mzi">${Object.entries(MAZ_IT).map(([k,[n,d,ic]])=>`<button class="mzit${M.inv[k]?'':' none'}" data-a="mazit" data-v="${k}" title="${d}"${M.inv[k]?'':' aria-disabled="true"'}><b aria-hidden="true">${ic}</b>${n}<small>×${M.inv[k]}</small></button>`).join('')}</div>`;
+  const inv=`<div class="mzi">${Object.entries(MAZ_IT).map(([k,[n,d,ic]])=>`<button class="mzit${M.inv[k]?'':' none'}" data-a="mazit" data-v="${k}" title="${d}"${M.inv[k]?'':' aria-disabled="true"'}><b aria-hidden="true">${ico(ic)}</b>${n}<small>×${M.inv[k]}</small></button>`).join('')}</div>`;
   let x=`<div class="mzhead"><div><p class="lg">Mazmorra</p><h2>${M.st==='end'?(M.win?'¡Torre conquistada!':'Has caído'):M.f>=MAZ_F?'El guardián':'Piso '+M.f+' de '+MAZ_F}</h2></div>${hearts}</div><div class="mzwrap">${mazTower(M)}<div class="mzmain">`;
   if(M.msg)x+=`<p class="mzmsg ${/^✗/.test(M.msg)?'bad':'good'}">${M.msg}</p>`;
   if(M.st==='end'){
@@ -74,13 +74,13 @@ function mazPanel(){
   if(M.st==='door'){
     if(M.doors[0].boss)x+=`<p class="ask">${G?`${rivAv(G,'')} `:''}${G?`${G.n} guarda la cima.`:'El guardián te espera.'} Un problema más difícil: si fallas, pierdes una vida y lo intentas con otro.</p><div class="mzdoors">${mzDoor(M.doors[0],0)}</div>`;
     else x+=`<p class="ask">Elige puerta.</p><div class="mzdoors">${M.doors.map((D,i)=>mzDoor(D,i)).join('')}</div>`}
-  else if(M.st==='chest')x+=`<p class="ask">Un cofre. Elige un objeto:</p><div class="mzdoors">${M.chest.map(k=>`<button class="mzdoor" data-a="mazch" data-v="${k}"><b aria-hidden="true">${MAZ_IT[k][2]}</b><span>${MAZ_IT[k][0]}<small>${MAZ_IT[k][1]}</small></span></button>`).join('')}</div>`;
+  else if(M.st==='chest')x+=`<p class="ask">Un cofre. Elige un objeto:</p><div class="mzdoors">${M.chest.map(k=>`<button class="mzdoor" data-a="mazch" data-v="${k}"><b aria-hidden="true">${ico(MAZ_IT[k][2])}</b><span>${MAZ_IT[k][0]}<small>${MAZ_IT[k][1]}</small></span></button>`).join('')}</div>`;
   else{const e=act.list[act.i],N=mateOf(e);
     x+=act.st==='intro'?`<p class="ask">Mira la jugada del rival…</p>`:act.st==='ask'?`<p class="ask">${pc==='w'?'Juegan las blancas':'Juegan las negras'}${N?`: mate en ${N}`:''}.</p>`:'';
     x+=`<p class="sub">${M.cur&&M.cur.boss?'Guardián':M.cur&&M.cur.hard?'Pasadizo':'Sendero'} · ${mazTh(act.puz)} · dificultad ${e.r}</p>`}
   return x+`</div></div>${M.st==='end'?'':inv}<div class="lact">${btn('mazx','Abandonar')}</div>`}
 function mzDoor(D,i){const p=D.p,st=D.boss?'★★★':D.hard?'★★':'★';
-  return `<button class="mzdoor${D.hard?' hard':''}${D.boss?' boss':''}" data-a="mazd" data-v="${i}"><b aria-hidden="true">${D.boss?'♛':D.hard?'⚿':'⛩'}</b><span>${D.boss?'La cima':D.hard?'Pasadizo oscuro':'Sendero'}<small>${mazTh(p)} · dificultad ${p.r}${D.hard?' · cofre seguro':''}</small></span><i aria-hidden="true">${st}</i></button>`}
+  return `<button class="mzdoor${D.hard?' hard':''}${D.boss?' boss':''}" data-a="mazd" data-v="${i}"><b aria-hidden="true">${ico(D.boss?'crown':D.hard?'key':'door')}</b><span>${D.boss?'La cima':D.hard?'Pasadizo oscuro':'Sendero'}<small>${mazTh(p)} · dificultad ${p.r}${D.hard?' · cofre seguro':''}</small></span><i aria-hidden="true">${st}</i></button>`}
 
 function exMove(m){
   const e=act.list[act.i];if(act.st!=='ask')return;

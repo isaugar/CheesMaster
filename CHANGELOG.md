@@ -4,6 +4,9 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.8
 
+- **Más cuidada**: iconos propios en lugar de emojis (se ven igual en todos los móviles); el castillo, en cinco partes (Dragón, Construir, Tienda, Colección y Trofeos) en vez de una página larguísima; los avisos de abajo ya no se parten en tres líneas; mejor contraste en las opciones de la partida.
+- **Tus monedas y tu progreso, a salvo**: si tienes la app abierta en dos sitios (dos pestañas, o instalada y en el navegador), al volver a una se pone al día y no pisa lo que hiciste en la otra. Si algo guardado estaba roto, se arregla solo al abrir.
+- Pruebas nuevas: las monedas de principio a fin, tocando como una persona (Chrome y Safari), y una revisión de accesibilidad sin fallos en todas las pantallas, en claro y en oscuro.
 - **Elige quién te acompaña**: en tu colección, tu primer dragón o cualquiera de los que han nacido. El que elijas sale en la cabecera, junto al tablero, en los desafíos y en la Ruta, con su color y su forma de hablar (cada especie tiene su carácter). Si tu primer dragón está de expedición, el otro sigue contigo.
 - **Elige su carácter**: valiente, sabio o bromista (en el castillo o al ponerle nombre). Cambia cómo te habla en las partidas, los desafíos, los ejercicios y los consejos.
 - **Expediciones**: mándalo a explorar 1, 4 u 8 horas; vuelve con monedas, comida y, a veces, un regalo o un huevo raro. Si lo llamas antes, vuelve sin nada. Mientras está fuera, en su sitio ves un mapa.

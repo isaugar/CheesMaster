@@ -1,5 +1,13 @@
 // ---------- guardado ----------
 const store={get(k,d){try{const v=localStorage.getItem('cm-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cm-'+k,JSON.stringify(v))}catch(e){if(!store.full){store.full=1;setTimeout(()=>{try{toast('No queda espacio en este navegador para guardar tu progreso. Haz una copia de seguridad y borra partidas antiguas.')}catch(e2){}},0)}}}};
+// La app abierta en dos sitios a la vez (dos pestañas, o la app instalada y el navegador): cada una guarda lo suyo y la
+// última pisaría lo que hiciste en la otra (monedas, partidas, progreso). Si la otra guarda algo, esta se pone al día
+// al volver a ella (recargando, sin guardar encima) o, si estás mirando las dos, te avisa.
+let storeStale=false;
+function storeResync(){storeStale=false;try{bkDone=true}catch(e){}location.reload()}
+addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('cm-')||e.storageArea!==localStorage)return;if(/[?&]test\b/.test(location.search)&&!window.__cmMulti)return;
+  if(!storeStale){storeStale=true;if(!document.hidden)try{toast('Has usado Ajedraco en otra ventana: al volver aquí se pondrá al día.')}catch(e2){}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&storeStale)storeResync()});
 let prog=store.get('prog',{});if(!prog.t)prog.t={};if(!prog.ex)prog.ex={};
 let pst=store.get('puz',{});pst=Object.assign({r:1000,n:0,ok:0,st:0,best:0,seen:{},day:'',hist:[]},pst);
 let doneLines=store.get('lines',{});

@@ -81,13 +81,13 @@ const EGG_XP=150,DR_REG={2:'bosque',3:'roca',4:'hielo',5:'dorado'};
 const casEggs=()=>cas.eggs||(cas.eggs={}),casDrs=()=>cas.drs||(cas.drs={});
 const casDrHas=id=>!!(casEggs()[id]||casDrs()[id]);
 function casEggGive(id,quiet){if(casDrHas(id))return false;const D=DRS.find(d=>d.id===id);if(!D)return false;casEggs()[id]={d:today(),xp0:rpg?rpg.xp:0};casSave();
-  if(!quiet)toastQ(`¡Un huevo de ${D.n.toLowerCase()}! Se incuba en tu castillo con lo que juegas y aprendes.`);return true}
+  if(!quiet)toastQ(`¡Un huevo de ${D.n.toLowerCase()}! Se incuba en la colección de tu castillo con lo que juegas y aprendes.`);return true}
 const casEggPct=id=>{const e=casEggs()[id];return e?Math.max(0,Math.min(1,((rpg?rpg.xp:0)-e.xp0)/EGG_XP)):0};
 // de dónde salen los huevos (también para quien ya lo había conseguido antes de esta versión) y cuándo nacen
 function casEggSync(){if(!rpg)return;let got=0;
   for(const n in DR_REG)if(rpg.jefes[n]&&casEggGive(DR_REG[n],true))got++;
   const L=Object.keys(logP||{}).length;if(L>=10&&casEggGive('fuego',true))got++;if(L>=25&&casEggGive('tormenta',true))got++;
-  if(got)toastQ(got===1?'¡Tienes un huevo raro! Míralo en tu castillo.':`¡Tienes ${got} huevos raros! Míralos en tu castillo.`);
+  if(got)toastQ(got===1?'¡Tienes un huevo raro! Míralo en la colección de tu castillo.':`¡Tienes ${got} huevos raros! Míralos en la colección de tu castillo.`);
   for(const id in casEggs())if(casEggPct(id)>=1){delete cas.eggs[id];casDrs()[id]={d:today()};casSave();cas.celD=id}}
 function casDrCelShow(id){const D=DRS.find(d=>d.id===id);cas.celD='';casSave();if(!D)return;sfx('hatch');
   petDlg(`<div class="hatch born">${casDragon(110,true,true,{st:3,col:D.col,dec:D.dec})}</div><h2 id="petT">¡Ha nacido ${D.nm}!</h2><p class="ln">Es un <b>${D.n.toLowerCase()}</b>, ${petChTxt(D.ch)}, y ya vive en tu castillo, con ${mainName()}. Si quieres, puede acompañarte en las partidas.</p><div class="lact"><button class="btn pri" data-pd="comp-${D.id}">Que me acompañe</button><button class="btn" data-pd="ok">¡Hola, ${D.nm}!</button></div>`)}
@@ -120,10 +120,10 @@ function casExpBack(){const E=EXP.find(x=>x.h===cas.exp.h)||EXP[0],lug=cas.exp.l
   if(Math.random()<E.gift){const L=CAS_SH.filter(x=>!x.tr&&!cas.own[x.id]&&x.c>0&&x.c<=70&&casReqOk(x.r));if(L.length){gift=L[rndI(0,L.length-1)];cas.own[gift.id]=1}}
   if(Math.random()<E.egg){const L=DRS.filter(d=>!d.leg&&!casDrHas(d.id));if(L.length){egg=L[rndI(0,L.length-1)];casEggGive(egg.id,true)}}
   casSave();sfx('hatch');
-  const li=[`<li><span class="coin" aria-hidden="true"></span>${m} monedas</li>`,`<li>🍎 Comida: ${add?`+${add} de crecimiento`:`+${g} de crecimiento, guardado hasta que tenga un nido más grande`}</li>`];
-  if(gift)li.push(`<li>🎁 Un regalo: ${gift.n.toLowerCase()}</li>`);if(egg)li.push(`<li>🥚 ¡Un huevo de ${egg.n.toLowerCase()}!</li>`);
+  const li=[`<li><span class="coin" aria-hidden="true"></span> ${m} monedas</li>`,`<li>${ico('apple')} Comida: ${add?`+${add} de crecimiento`:`+${g} de crecimiento, guardado hasta que tenga un nido más grande`}</li>`];
+  if(gift)li.push(`<li>${ico('gift')} Un regalo: ${gift.n.toLowerCase()}</li>`);if(egg)li.push(`<li>${ico('egg')} ¡Un huevo de ${egg.n.toLowerCase()}!</li>`);
   petDlg(`<div class="hatch born">${casDragon(100,true)}</div><h2 id="petT">¡${mainName()} ha vuelto!</h2><p class="ln">Ha explorado ${lug} y trae:</p><ul class="explist">${li.join('')}</ul>
-    <div class="lact"><button class="btn pri" data-pd="ok">¡Gracias!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Gracias!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`)}
 function casExpSection(){const N=mainName();if(!casStage())return'';
   if(casAway()){const left=Math.max(0,cas.exp.back-Date.now()),hh=Math.floor(left/3600e3),mm=Math.ceil(left%3600e3/60e3);
     return`<h3 class="lab">Expedición</h3><div class="expbox"><p class="ln">${N} está explorando ${cas.exp.lug}. Vuelve <b>${casHora(cas.exp.back)}</b> (${hh?`${hh} h `:''}${mm} min).</p><div class="lact"><button class="btn" data-a="casexpx">Llamarlo ya (vuelve sin nada)</button></div></div>`}
@@ -131,12 +131,12 @@ function casExpSection(){const N=mainName();if(!casStage())return'';
 // ---------- sala de trofeos ----------
 function casTrofSection(){const l=casLv('trof');
   if(!l)return`<h3 class="lab">Sala de trofeos</h3><p class="sub">Constrúyela en «Construir» y aquí verás las regiones que conquistas y tus logros.</p>`;
-  let x=`<h3 class="lab">Sala de trofeos</h3><p class="lab" style="margin-top:4px">Regiones</p><div class="trreg">${REG.map(J=>{const w=rpg&&rpg.jefes[J.n];return`<span class="trb${w?' on':''}" title="${escH(J.nm)}${w?': conquistada el '+fmtD(w):''}">${w?'⚑':'·'} ${J.c}</span>`}).join('')}</div>`;
+  let x=`<h3 class="lab">Sala de trofeos</h3><p class="lab" style="margin-top:4px">Regiones</p><div class="trreg">${REG.map(J=>{const w=rpg&&rpg.jefes[J.n];return`<span class="trb${w?' on':''}" title="${escH(J.nm)}${w?': conquistada el '+fmtD(w):': sin conquistar'}">${ico('flag',w?'':'mut')} ${J.c}<span class="vh">${w?', conquistada':', sin conquistar'}</span></span>`}).join('')}</div>`;
   const got=logP||{};
   if(l>=2){const C={};for(const L of LOGROS){const c=C[L[1]]||(C[L[1]]={n:0,t:0});c.t++;if(got[L[0]])c.n++}
-    x+=`<p class="lab" style="margin-top:10px">Medallas</p><div class="trmed">${Object.entries(C).map(([k,c])=>`<span class="trm" title="${c.n} de ${c.t}"><i aria-hidden="true">${c.n>=c.t?'🥇':c.n*2>=c.t?'🥈':c.n?'🥉':'⚪'}</i>${k}<small>${c.n}/${c.t}</small></span>`).join('')}</div>`}
+    x+=`<p class="lab" style="margin-top:10px">Medallas</p><div class="trmed">${Object.entries(C).map(([k,c])=>`<span class="trm" title="${c.n} de ${c.t}">${ico('med-'+(c.n>=c.t?'g':c.n*2>=c.t?'s':c.n?'b':'n'))}${k}<small>${c.n}/${c.t}</small></span>`).join('')}</div>`}
   const R=LOGROS.filter(L=>got[L[0]]).sort((a,b)=>String(got[b[0]]).localeCompare(String(got[a[0]]))),k=l>=3?R.length:l>=2?6:3;
-  x+=`<p class="lab" style="margin-top:10px">${l>=3?'Todos tus logros':'Tus últimos logros'}</p>${R.length?`<div class="trlog">${R.slice(0,k).map(L=>`<span class="trl"><i aria-hidden="true">🏆</i><b>${L[2]}</b><small>${fmtD(got[L[0]])}</small></span>`).join('')}</div>`:'<p class="sub">Aún no tienes logros: llegarán al jugar y aprender.</p>'}`;
+  x+=`<p class="lab" style="margin-top:10px">${l>=3?'Todos tus logros':'Tus últimos logros'}</p>${R.length?`<div class="trlog">${R.slice(0,k).map(L=>`<span class="trl">${ico('trophy')}<b>${L[2]}</b><small>${fmtD(got[L[0]])}</small></span>`).join('')}</div>`:'<p class="sub">Aún no tienes logros: llegarán al jugar y aprender.</p>'}`;
   return x}
 function casTrofScene(){const l=casLv('trof');if(!l)return'';
   let x=`<rect x="8" y="152" width="52" height="30" fill="#e7dcc6" stroke="#9b8f7c"/><path d="M4 152l30-16 30 16z" fill="#b9a27a" stroke="#9b8f7c"/>`;

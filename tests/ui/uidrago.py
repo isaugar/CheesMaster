@@ -61,7 +61,7 @@ async def main():
         m0=await J("cas.m");await J("rpgJefe(2,'w',true);render()");r=await J("[!!cas.own['x-bosq'],cas.m-"+str(m0)+">=80,!!cas.trs[2]]");print('tesoro:',r);assert r==[True,True,True]
         await J("rpg.jefes[3]=today();rpgSave();render()");assert await J("!!cas.own['x-cobre']")
         await J("rpgShow(true,'cas')");await pg.wait_for_timeout(200)
-        t=await pg.locator('#rpgIn [data-a=casbuy][data-v=x-hielo]').inner_text();assert '🔒' in t and 'tesoro' in t
+        t=await pg.locator('#rpgIn [data-a=casbuy][data-v=x-hielo]').inner_text();assert 'ico mut' in await pg.locator('#rpgIn [data-a=casbuy][data-v=x-hielo]').inner_html() and 'tesoro' in t
         await pg.click('#rpgIn [data-a=casbuy][data-v=x-hielo]',force=True);await pg.wait_for_timeout(100);t=await pg.locator('#toast').text_content();print('tesoro bloqueado:',t);assert 'vence a su jefe' in t
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(150)
         # 3d) el dragón en la Ruta y en tu plan

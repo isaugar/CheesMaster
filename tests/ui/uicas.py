@@ -13,7 +13,7 @@ async def main():
         # 1) la experiencia da monedas (1 por cada 4 XP) y abre el cofre del día (punto en el nivel)
         await J("rpgGain(80,'prueba');render()");await pg.wait_for_timeout(500)
         r=await J("[cas.m,cas.tot,casChestOk(),!!document.querySelector('#lvPill .pdot')]");print('monedas:',r);assert r==[20,20,True,True]
-        fx=await pg.evaluate("[...document.querySelectorAll('.xpfx')].map(e=>e.textContent).join('|')");print('fx:',fx);assert '+20 🪙' in fx
+        fx=await pg.evaluate("[...document.querySelectorAll('.xpfx')].map(e=>e.textContent+(e.querySelector('.coin')?'[moneda]':'')).join('|')");print('fx:',fx);assert '+20 [moneda]' in fx
         # 2) el nivel abre la hoja en «Castillo»
         await pg.click('#lvPill');await pg.wait_for_timeout(400);assert await pg.locator('#rpgIn .casview').is_visible()
         assert await J("document.querySelector('#rpgIn [data-a=rpgtab].on').dataset.v")=='cas'
@@ -25,7 +25,7 @@ async def main():
         r=await J("[casStage(),cas.m,cas.pet.g]");print('nace:',r,await pg.locator('#rpgIn .castip').text_content());assert r==[1,188,10]
         assert not await J("document.getElementById('casName').disabled")
         await pg.fill('#casName','Chispa');await pg.locator('#casName').press('Tab');await pg.wait_for_timeout(150);assert await J("cas.pet.n")=='Chispa'
-        assert '🔒' in await pg.locator('#rpgIn [data-a=casfeed][data-v=oro]').inner_text()
+        assert 'ico mut' in await pg.locator('#rpgIn [data-a=casfeed][data-v=oro]').inner_html()
         await J("ppP={torre:1,alfil:1,dama:1};render()");g0=await J("cas.pet.g");print('crece con Primeros pasos:',g0);assert g0==25   # 3 lecciones × 5
         await pg.click('#rpgIn [data-a=casfeed][data-v=oro]');await pg.wait_for_timeout(200);t=await toast();print('tope:',t);assert 'nido' in t and await J("cas.pet.g")==g0
         await pg.click('#rpgIn [data-a=casup][data-v=nido]');await pg.wait_for_timeout(200);assert await J("[casLv('nido'),cas.m]")==[1,138]
@@ -36,12 +36,12 @@ async def main():
         await J("cas.m=3;casSave();render()");await pg.click('#rpgIn [data-a=casup][data-v=mur]',force=True);   # aria-disabled: se puede tocar y te dice cuánto falta
         await pg.wait_for_timeout(200);t=await toast();assert 'Te faltan 37 monedas' in t and await J("casLv('mur')")==0
         # 5b) requisitos: la torre nivel 2 pide 5 partidas; con ellas, se puede
-        await J("cas.m=500;casSave();render()");t=await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_text();assert '🔒' in t and 'juega 5 partidas' in t,t
+        await J("cas.m=500;casSave();render()");t=await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_text();assert 'ico mut' in await pg.locator('#rpgIn [data-a=casup][data-v=torre]').inner_html() and 'juega 5 partidas' in t,t
         await pg.click('#rpgIn [data-a=casup][data-v=torre]',force=True);await pg.wait_for_timeout(150);t=await toast();print('requisito:',t);assert 'juega 5 partidas contra la máquina' in t and await J("casLv('torre')")==1
         await J("for(let i=0;i<5;i++)games.unshift({id:'cg'+i,date:today(),pc:'w',res:'l',opp:1000,moves:['e2e4','e7e5']});render()")
         await pg.click('#rpgIn [data-a=casup][data-v=torre]');await pg.wait_for_timeout(150);assert await J("[casLv('torre'),cas.m]")==[2,410]
         # 6) tienda: lo que pide algo, con candado; comprar y ponerse; tocar otra vez lo quita; lo comprado no se paga dos veces
-        await J("cas.m=100;casSave();render()");assert '🔒' in await pg.locator('#rpgIn [data-a=casbuy][data-v=h-mago]').inner_text()
+        await J("cas.m=100;casSave();render()");assert 'ico mut' in await pg.locator('#rpgIn [data-a=casbuy][data-v=h-mago]').inner_html()
         await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]',force=True);await pg.wait_for_timeout(150);assert 'completa 3 temas de la Ruta' in await toast() and not await J("cas.own['h-mago']")
         await J("prog.t.a1=1;prog.t.a2=1;prog.t.a3=1;render()");await pg.wait_for_timeout(200);await J("cas.m=100;casSave();render()")   # (los temas también dan experiencia y monedas)
         await pg.click('#rpgIn [data-a=casbuy][data-v=h-mago]');await pg.wait_for_timeout(200)

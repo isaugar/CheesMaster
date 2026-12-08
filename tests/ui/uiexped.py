@@ -37,7 +37,7 @@ async def main():
         t=await pg.locator('#petDlg').inner_text();print('vuelve:',t.replace('\n',' | ')[:160])
         assert 'Chispa ha vuelto' in t and '100 monedas' in t and 'regalo' in t and 'huevo' in t
         r=await J("[cas.m-"+str(m0)+",cas.pet.g+cas.pend>"+str(g0)+",Object.keys(cas.eggs).length,cas.exp]");assert r==[100,True,1,None]
-        await pg.click('#petDlg [data-pd=cas]');await pg.wait_for_timeout(150)
+        await pg.click('#petDlg [data-pd^=cas]');await pg.wait_for_timeout(150)
         # 4) huevos raros: de un tesoro de la Ruta y de los logros; se incuban con la experiencia y nacen en tu castillo
         await J("rpgJefe(3,'w',true);render()");assert await J("!!cas.eggs.roca")
         await J("for(let i=0;i<10;i++)logP['zz'+i]=today();render()");assert await J("!!cas.eggs.fuego")

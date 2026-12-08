@@ -1,0 +1,30 @@
+// ---------- iconos: un juego propio, del mismo estilo, en lugar de emojis (que cambian según el móvil) ----------
+// Los de color son cosas (comida, regalos, trofeos); los de un color (currentColor) son marcas de estado o de categoría.
+const ICO_MED={g:['#f2c230','#a87a12'],s:['#d6dbe1','#7f8893'],b:['#de9a60','#94562a'],n:['#e7e1d6','#b3a99b']};
+const ICO={
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="15.5" r="1.6" fill="#fff" opacity=".85"/>',
+  gift:'<rect x="5" y="12.5" width="14" height="8.5" rx="1.2" fill="#d9542f"/><rect x="3.5" y="8.5" width="17" height="4.5" rx="1.2" fill="#e8674a"/><rect x="10.6" y="8.5" width="2.8" height="12.5" fill="#ffd54a"/><path d="M12 8.5c-1.4-3.4-5.4-4.4-5.4-2S9.9 8.5 12 8.5zm0 0c1.4-3.4 5.4-4.4 5.4-2s-3.3 2-5.4 2z" fill="none" stroke="#e8b923" stroke-width="1.6" stroke-linejoin="round"/>',
+  apple:'<path d="M12 7.6c-2-1.6-6.5-1.4-7 3.5-.4 4 2.3 9.4 5 9.4 1 0 1.3-.5 2-.5s1 .5 2 .5c2.7 0 5.4-5.4 5-9.4-.5-4.9-5-5.1-7-3.5z" fill="#e0483d"/><path d="M12 7.6V4.6" stroke="#7a4a2a" stroke-width="1.6" stroke-linecap="round"/><path d="M12.6 5.6c1-2 3.2-2.5 4.5-2-.6 1.8-2.6 2.6-4.5 2z" fill="#5fae4a"/><ellipse cx="8.6" cy="11.2" rx="1.1" ry="2" fill="#fff" opacity=".35"/>',
+  fish:'<path d="M2.5 12c3-5 10-6.5 14 0-4 6.5-11 5-14 0z" fill="#4f9bd9"/><path d="M16 12l5-4.2v8.4z" fill="#3a7fc0"/><circle cx="7" cy="11" r="1.2" fill="#1c1410"/><path d="M10.6 9.4c1 1.6 1 3.6 0 5.2" stroke="#3a7fc0" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
+  cake:'<path d="M3.5 13.6L20.5 9v10.5h-17z" fill="#f3d9a4"/><path d="M3.5 13.6L20.5 9v3.2L3.5 16.8z" fill="#f28cab"/><path d="M3.5 19.5h17" stroke="#c99a5b" stroke-width="1.4"/><circle cx="16.6" cy="7.4" r="2" fill="#d93a3a"/><path d="M16.6 5.4c.3-1.2 1-2 2-2.4" stroke="#5fae4a" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
+  gold:'<path d="M12 7.6c-2-1.6-6.5-1.4-7 3.5-.4 4 2.3 9.4 5 9.4 1 0 1.3-.5 2-.5s1 .5 2 .5c2.7 0 5.4-5.4 5-9.4-.5-4.9-5-5.1-7-3.5z" fill="#f2c230" stroke="#c9961a" stroke-width="1"/><path d="M12 7.6V4.6" stroke="#7a4a2a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="8.6" cy="11.2" rx="1.1" ry="2" fill="#fff" opacity=".5"/><path d="M19.5 2.3l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#e8b923"/>',
+  egg:'<path d="M12 3c3.6 0 6.5 6.2 6.5 10.3S15.6 21 12 21s-6.5-3.6-6.5-7.7S8.4 3 12 3z" fill="#f4ecd8" stroke="#b8a27a" stroke-width="1.2"/><circle cx="10" cy="10" r="1.4" fill="#d9b25a"/><circle cx="14.5" cy="14" r="1.8" fill="#d9b25a"/><circle cx="9.6" cy="16" r="1" fill="#d9b25a"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#f2c230"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11" fill="none" stroke="#d9a520" stroke-width="1.6"/><rect x="10.8" y="13.5" width="2.4" height="3.5" fill="#d9a520"/><rect x="7.5" y="17" width="9" height="3" rx="1" fill="#a87a12"/><path d="M9.6 6v3" stroke="#fff3a8" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>',
+  pawn:'<circle cx="12" cy="6.5" r="3" fill="currentColor"/><path d="M9.6 10.5h4.8l1.1 6h-7z" fill="currentColor"/><rect x="6.5" y="17.5" width="11" height="3" rx="1" fill="currentColor"/>',
+  swords:'<path d="M5 4l10 10M19 4L9 14M7.5 15.5l-3 3M16.5 15.5l3 3M4 16l4 4M20 16l-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  chart:'<path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 16l4.5-4.5 3.5 3 6-7M15 7.5h4v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  puzzle:'<path d="M5 8h3.2a2.3 2.3 0 1 1 4.6 0H16v3.2a2.3 2.3 0 1 1 0 4.6V19H5z" fill="currentColor"/>',
+  book:'<path d="M3.5 5.5c2.6-1 5.8-1 8.5.8v13.2c-2.7-1.8-5.9-1.8-8.5-.8z" fill="currentColor"/><path d="M20.5 5.5c-2.6-1-5.8-1-8.5.8v13.2c2.7-1.8 5.9-1.8 8.5-.8z" fill="currentColor" opacity=".65"/>',
+  crown:'<path d="M4 8l4 4 4-6.5 4 6.5 4-4-1.5 10h-13z" fill="currentColor"/><rect x="5.5" y="18.8" width="13" height="2" rx="1" fill="currentColor"/>',
+  cap:'<path d="M12 4L2 9l10 5 10-5z" fill="currentColor"/><path d="M6 11.6v4c3 2.6 9 2.6 12 0v-4l-6 3z" fill="currentColor" opacity=".7"/><path d="M21 9v5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  flame:'<path d="M12 2.5c1 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-.5-3 0-6 1-9z" fill="currentColor"/>',
+  flag:'<path d="M6.5 21V3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 4.5h11l-2.6 4 2.6 4h-11z" fill="currentColor"/>',
+  key:'<circle cx="8" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12h9M18.2 12v3.4M15.4 12v2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  door:'<path d="M6 21V10a6 6 0 0 1 12 0v11z" fill="currentColor"/><circle cx="14.6" cy="15" r="1.1" fill="#fff" opacity=".8"/>',
+  heart:'<path d="M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 20 10c0 5.7-8 10.5-8 10.5z" fill="currentColor"/>',
+  scroll:'<path d="M7 4h10.5a2.5 2.5 0 0 1 0 5H17v9.5a2.5 2.5 0 0 1-2.5 2.5H6.5a2.5 2.5 0 0 1 0-5H7z" fill="currentColor"/><path d="M10 9.6h4.4M10 12.6h4.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>',
+  shield:'<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z" fill="currentColor"/>'};
+function ico(n,cls){let b=ICO[n];
+  if(!b&&n&&n.startsWith('med-')){const [f,s]=ICO_MED[n[4]]||ICO_MED.n,r=n[4]==='n'?['#c9c1b4','#c9c1b4']:['#3f6fd9','#d9543f'];
+    b=`<path d="M6 2.5h4.2L13 9.5H8.8z" fill="${r[0]}"/><path d="M18 2.5h-4.2L11 9.5h4.2z" fill="${r[1]}"/><circle cx="12" cy="15" r="6" fill="${f}" stroke="${s}" stroke-width="1.3"/>${n[4]==='n'?'':`<path d="M12 11.8l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="${s}" opacity=".6"/>`}`}
+  return b?`<svg class="ico${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${b}</svg>`:''}

@@ -20,7 +20,7 @@ const CAS_B=[  // edificios: tres mejoras cada uno (r: requisito de cada mejora)
   {id:'jar',n:'Jardín',d:'Hierba, árboles y una fuente para que juegue tu dragón.',c:[25,80,200],r:[null,['racha',3,'Consigue una racha de 3 días'],['racha',7,'Consigue una racha de 7 días']]},
   {id:'trof',n:'Sala de trofeos',d:'Donde se ven tus logros y las regiones que conquistas.',c:[60,150,320],r:[['logros',5,'Consigue 5 logros'],['reg',1,'Conquista una región de la Ruta'],['reg',3,'Conquista tres regiones']]},
   {id:'band',n:'Estandartes',d:'Banderas en las torres, del color que elijas.',c:[20,60,150],r:[null,['logros',10,'Consigue 10 logros'],['logros',25,'Consigue 25 logros']]}];
-const CAS_F=[{id:'manz',n:'Manzana',c:5,g:4,e:'🍎'},{id:'pez',n:'Pescado',c:12,g:10,e:'🐟'},{id:'tarta',n:'Tarta',c:25,g:22,e:'🍰'},{id:'oro',n:'Fruta dorada',c:60,g:55,e:'✨',r:['learn',3,'Completa 3 temas de la Ruta o lecciones de Primeros pasos']}];
+const CAS_F=[{id:'manz',n:'Manzana',c:5,g:4,e:'apple'},{id:'pez',n:'Pescado',c:12,g:10,e:'fish'},{id:'tarta',n:'Tarta',c:25,g:22,e:'cake'},{id:'oro',n:'Fruta dorada',c:60,g:55,e:'gold',r:['learn',3,'Completa 3 temas de la Ruta o lecciones de Primeros pasos']}];
 const CAS_ST=[{n:'Huevo',g:0},{n:'Cría',g:10},{n:'Pequeño',g:60},{n:'Joven',g:160},{n:'Adulto',g:350},{n:'Gran dragón',g:700}];
 const CAS_CAP=[1,2,3,5];   // etapa máxima según el nivel del nido
 const CAS_SH=[  // tienda: solo aspecto
@@ -42,10 +42,26 @@ const CAS_TIPS=['¿Sabías que el caballo es la única pieza que salta?','Antes 
   'Enroca pronto: tu rey estará más seguro.','Una pieza sin defender es una pieza en peligro.','En el final, el rey también ataca: ¡úsalo!',
   'Si no sabes qué hacer, mejora tu peor pieza.','Jaques, capturas y amenazas: míralos siempre, los tuyos y los del rival.'];
 const casNew=()=>({m:0,tot:0,b:{},pet:{n:'',g:0,col:'c-verde',hat:'',toy:''},own:{'c-verde':1,'b-rojo':1},ban:'b-rojo',chest:'',act:'',pd:'',pr:null,epk:null,pend:0});
-let cas=(()=>{const c=store.get('cas',null);if(!c||typeof c!=='object')return casNew();const N=casNew();const r=Object.assign(N,c);
-  for(const k of['b','own'])if(!r[k]||typeof r[k]!=='object')r[k]=N[k];r.pet=Object.assign(N.pet,r.pet||{});if(!isFinite(r.m)||r.m<0)r.m=0;return r})();
+// lo guardado, saneado: números de verdad (no texto), nada negativo ni roto, y lo que lleva puesto, suyo
+function casFix(c){const N=casNew(),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.floor(v):0};
+  if(!obj(c))return N;const r=Object.assign(N,c);
+  r.m=num(r.m);r.tot=Math.max(num(r.tot),r.m);r.pend=num(r.pend);
+  for(const k of['b','own','trs','eggs','drs'])if(!obj(r[k]))r[k]=k==='own'?casNew().own:{};
+  for(const k in r.b)r.b[k]=Math.min(3,num(r.b[k]));
+  r.own['c-verde']=1;r.own['b-rojo']=1;
+  r.pet=Object.assign(casNew().pet,obj(r.pet)?r.pet:{});r.pet.g=num(r.pet.g);r.pet.n=typeof r.pet.n==='string'?r.pet.n.replace(/[<>&"]/g,'').slice(0,16):'';
+  for(const k of['col','hat','toy','ch'])if(r.pet[k]!=null&&typeof r.pet[k]!=='string')delete r.pet[k];
+  if(!r.own[r.pet.col])r.pet.col='c-verde';if(r.pet.hat&&!r.own[r.pet.hat])r.pet.hat='';if(r.pet.toy&&!r.own[r.pet.toy])r.pet.toy='';if(!r.own[r.ban])r.ban='b-rojo';
+  for(const id in r.eggs){const e=r.eggs[id];if(!obj(e))delete r.eggs[id];else e.xp0=num(e.xp0)}
+  for(const id in r.drs)if(!obj(r.drs[id]))delete r.drs[id];
+  if(typeof r.comp!=='string'||(r.comp&&!r.drs[r.comp]))r.comp='';
+  if(r.exp&&!(obj(r.exp)&&[1,4,8].includes(r.exp.h)&&Number.isFinite(+r.exp.back)&&+r.exp.back<Date.now()+9*3600e3))r.exp=null;
+  return r}
+const casRawS=(()=>{try{return localStorage.getItem('cm-cas')}catch(e){return null}})();
+let cas=casFix(store.get('cas',null));
 let casUI={tip:'',tipT:0,buy:''};
 const casSave=()=>store.set('cas',cas);
+if(casRawS&&casRawS!==JSON.stringify(cas))casSave();   // si había que arreglar algo, se guarda ya arreglado
 const casLv=id=>Math.max(0,Math.min(3,cas.b[id]|0));
 const casStage=()=>{let s=0;CAS_ST.forEach((x,i)=>{if(cas.pet.g>=x.g)s=i});return s};
 const casCap=()=>CAS_CAP[casLv('nido')];
@@ -136,28 +152,33 @@ function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=cas
   if(cas.pet.toy==='t-cometa')x+=`<path d="M300 70l10 14-10 14-10-14z" fill="#f2a53a"/><path d="M300 98q-6 30 -30 80" stroke="#6b5a4a" fill="none" stroke-dasharray="3 3"/>`;
   if(cas.pet.toy==='t-tesoro')x+=`<rect x="214" y="196" width="18" height="12" rx="2" fill="#a0612f"/><rect x="214" y="194" width="18" height="5" rx="2" fill="#c47a3a"/><rect x="221" y="198" width="4" height="4" fill="#f2c230"/>`;
   x+=casDrScene()+`</svg>`;return x}
-// la pestaña «Castillo» de la hoja del personaje
-function casTab(){const s=casStage(),cap=casCap(),nx=CAS_ST[s+1],P=cas.pet,tip=casUI.tip&&Date.now()-casUI.tipT<6000?casUI.tip:'';
+// la pestaña «Castillo» de la hoja del personaje, en cinco partes (en las pruebas, todas a la vez)
+const CASV=[['drag','Dragón'],['cons','Construir'],['tien','Tienda'],['col','Colección'],['trof','Trofeos']],CASV_K=CASV.map(v=>v[0]);
+let casV=(()=>{const v=store.get('casV',null);return CASV_K.includes(v)?v:/[?&]test\b/.test(location.search)?'todo':'drag'})();
+function casTo(v){if(casV!=='todo'&&CASV_K.includes(v)){casV=v;store.set('casV',v)}}
+function casSeg(){return`<div class="seg casseg" id="segCas">${CASV.map(([k,t])=>`<button data-a="casv" data-v="${k}" class="${casV===k?'on':''}" aria-pressed="${casV===k}">${t}</button>`).join('')}</div>`}
+function casTab(){const on=k=>casV==='todo'||casV===k;const s=casStage(),cap=casCap(),nx=CAS_ST[s+1],P=cas.pet,tip=casUI.tip&&Date.now()-casUI.tipT<6000?casUI.tip:'';
   const coin=n=>`<span class="coin" aria-hidden="true"></span><b>${fmtN(n)}</b>`;
-  let x=`<div class="casbar"><span class="casm" aria-label="${cas.m} monedas">${coin(cas.m)} <span>monedas</span></span>${casChestOk()?'<button class="btn pri" data-a="caschest">🎁 Abrir el cofre del día</button>':cas.chest===today()?'<span class="sub">Cofre de hoy abierto ✓</span>':'<span class="sub">Haz algo hoy y abrirás el cofre del día</span>'}</div>`;
+  let x=`<div class="casbar"><span class="casm" aria-label="${cas.m} monedas">${coin(cas.m)} <span>monedas</span></span>${casChestOk()?`<button class="btn pri" data-a="caschest">${ico('gift')} Abrir el cofre del día</button>`:cas.chest===today()?'<span class="sub">Cofre de hoy abierto ✓</span>':'<span class="sub">Haz algo hoy y abrirás el cofre del día</span>'}</div>`;
   x+=`<div class="casview">${casScene()}<button class="caspet" data-a="caspet" aria-label="Tocar a tu dragón">${casAway()?petAwayIco().replace('width="34" height="30"','width="64" height="56"'):casDragon(s>=4?86:72,!!tip)}</button>${tip?`<p class="castip" role="status">${escH(tip)}</p>`:''}</div>`;
+  x+=casSeg();
   // el dragón
-  x+=`<h3 class="lab">Tu dragón</h3><div class="caspc"><label class="vh" for="casName">Nombre de tu dragón</label><input id="casName" class="rpgnm" maxlength="16" placeholder="${s?'Ponle nombre':'(cuando nazca, ponle nombre)'}" autocomplete="off" spellcheck="false" value="${escH(P.n||'')}"${s?'':' disabled'}>
+  if(on('drag'))x+=`<h3 class="lab">Tu dragón</h3><div class="caspc"><label class="vh" for="casName">Nombre de tu dragón</label><input id="casName" class="rpgnm" maxlength="16" placeholder="${s?'Ponle nombre':'(cuando nazca, ponle nombre)'}" autocomplete="off" spellcheck="false" value="${escH(P.n||'')}"${s?'':' disabled'}>
     ${s?`<div class="chips" role="group" aria-label="Su carácter" style="margin:2px 0 8px">${PET_CH.map(([c,t,d])=>`<button class="chip${petChMain()===c?' on':''}" data-a="casch" data-v="${c}" aria-pressed="${petChMain()===c}" title="Habla ${d}">${t}</button>`).join('')}</div>`:''}
     <p class="sub">${CAS_ST[s].n}${nx?` · ${fmtN(Math.max(0,nx.g-P.g))} de comida para ${nx.n.toLowerCase()}`:' · ¡ya no puede crecer más!'}</p>
     ${nx?`<div class="xpb"><i style="width:${Math.min(100,(P.g-CAS_ST[s].g)/(nx.g-CAS_ST[s].g)*100).toFixed(0)}%"></i></div>`:''}
     ${s>=cap&&nx?`<p class="warn">Para que siga creciendo, mejora el nido del dragón.${cas.pend>0?` Tiene guardados ${fmtN(cas.pend)} de crecimiento para entonces.`:''}</p>`:''}</div>
-    <div class="casfood">${CAS_F.map(f=>{const lk=!casReqOk(f.r);return`<button class="casf${lk?' lk':''}" data-a="casfeed" data-v="${f.id}"${cas.m<f.c||lk?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(f.r))}"`:''}><span class="e" aria-hidden="true">${lk?'🔒':f.e}</span><span>${f.n}</span><small>${coin(f.c)} · +${f.g}</small></button>`}).join('')}</div>`;
-  x+=casExpSection()+casDrSection();
+    <div class="casfood">${CAS_F.map(f=>{const lk=!casReqOk(f.r);return`<button class="casf${lk?' lk':''}" data-a="casfeed" data-v="${f.id}"${cas.m<f.c||lk?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(f.r))}"`:''}><span class="e" aria-hidden="true">${ico(lk?'lock':f.e,lk?'mut':'')}</span><span>${f.n}</span><small>${coin(f.c)} · +${f.g}</small></button>`}).join('')}</div>`;
+  if(on('drag'))x+=casExpSection();if(on('col'))x+=casDrSection();
   // construir
-  x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`🔒 Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
+  if(on('cons'))x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`${ico('lock','mut')} Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
   // tienda
   const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
-    if(i.tr&&!own){const J=REG[i.tr-1];return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true" title="Tesoro ${J?regDe(J):''}">🔒 ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · tesoro</button>`}
-    const lk=!own&&!casReqOk(i.r);return`<button class="chip${on?' on':''}" data-a="casbuy" data-v="${i.id}" aria-pressed="${on}"${!own&&(cas.m<i.c||lk)?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(i.r))}"`:''}>${lk?'🔒 ':''}${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n}${own?'':` · ${coin(i.c)}`}</button>`}).join('')}</div>`;
-  x+=casTrofSection();
-  x+=`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
-  x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva 🔒 pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Tu dragón crece comiendo y también con tu ajedrez: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros pasos (+5) y cada récord de Elo.</li><li>Cada jefe de la Ruta guarda un tesoro para tu castillo: un color o un estandarte que no se compran, y monedas.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
+    if(i.tr&&!own){const J=REG[i.tr-1];return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true" title="Tesoro ${J?regDe(J):''}">${ico('lock','mut')} ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · tesoro</button>`}
+    const lk=!own&&!casReqOk(i.r);return`<button class="chip${on?' on':''}" data-a="casbuy" data-v="${i.id}" aria-pressed="${on}"${!own&&(cas.m<i.c||lk)?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(i.r))}"`:''}>${lk?ico('lock','mut')+' ':''}${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n}${own?'':` · ${coin(i.c)}`}</button>`}).join('')}</div>`;
+  if(on('trof'))x+=casTrofSection();
+  if(on('tien'))x+=`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
+  if(on('tien')||on('drag'))x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva ${ico('lock','mut')} pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Tu dragón crece comiendo y también con tu ajedrez: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros pasos (+5) y cada récord de Elo.</li><li>Cada jefe de la Ruta guarda un tesoro para tu castillo: un color o un estandarte que no se compran, y monedas.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
   return x}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='casName'){cas.pet.n=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,16);casSave();render()}});
 // ---------- tu dragón junto al tablero ----------
@@ -210,7 +231,7 @@ const casMaxG=()=>{const c=casCap();return c>=CAS_ST.length-1?Infinity:CAS_ST[c+
 function casGrow(n){if(!(n>0))return 0;const room=Math.max(0,casMaxG()-cas.pet.g),add=Math.min(n,room);cas.pet.g+=add;cas.pend=(cas.pend||0)+n-add;return add}
 function casSync(){casEggSync();let n=0,why='';
   if(rpg){const L=REG.filter(J=>rpg.jefes[J.n]&&!(cas.trs&&cas.trs[J.n]));   // tesoros de jefes que ya habías vencido
-    if(L.length){for(const J of L)casTreasure(J.n,true);toastQ(`Tesoros de ${L.length===1?'la región que ya conquistaste':'las regiones que ya conquistaste'}: míralos en tu castillo.`)}}
+    if(L.length){for(const J of L)casTreasure(J.n,true);toastQ(`Tesoros de ${L.length===1?'la región que ya conquistaste':'las regiones que ya conquistaste'}: míralos en la tienda de tu castillo.`)}}
   const P=casPts();if(cas.pr==null)cas.pr=0;
   if(P>cas.pr){n+=P-cas.pr;cas.pr=P;why='con lo que has aprendido'}
   const e=coach.elo;if(e!=null){if(cas.epk==null)cas.epk=e;else if(e>cas.epk){n+=Math.round((e-cas.epk)/2);cas.epk=e;if(!why)why='con tu récord de Elo'}}
@@ -254,12 +275,13 @@ function casCelShow(s1){cas.cel=0;casSave();sfx('hatch');const N=mainName(),nx=C
   petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
     <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
     ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
-    <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas-drag">Ver el castillo</button></div>`)}
 // ventana del dragón (celebración y saludo): Escape o tocar fuera la cierra
 function petDlg(h){let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
   $('petIn').innerHTML=h;el.hidden=false;document.body.classList.add('noscroll');const b=el.querySelector('[data-pd]');if(b)b.focus()}
 function petDlgClose(go){const el=$('petDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');
   if(go&&go.startsWith('comp-')){casCompSet(go.slice(5));return}
+  if(go&&go.startsWith('cas-')){casTo(go.slice(4));rpgShow(true,'cas');return}
   if(go==='cas')rpgShow(true,'cas');else if(go&&go.startsWith('plan')){const t=document.createElement('button');t.dataset.a='plan';t.dataset.i=go.slice(4);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}else render()}
 document.addEventListener('click',e=>{const el=$('petDlg');if(!el||el.hidden)return;const b=e.target.closest('#petDlg [data-pd]');if(b){petDlgClose(b.dataset.pd);return}if(e.target===el)petDlgClose()});
 document.addEventListener('keydown',e=>{const el=$('petDlg');if(!el||el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();petDlgClose();return}

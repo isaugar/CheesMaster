@@ -65,7 +65,7 @@ const rpgEv=(k,d)=>{if(rpg){rpg.ev[k]=(rpg.ev[k]||0)+(d||1);rpgSave()}};
 // «+12 XP» que sube desde tu nivel (o desde la esquina si la cabecera no se ve)
 function rpgFx(n,cn){if(!rpgOn)return;rpgFx.n=(rpgFx.n||0)+n;rpgFx.c=(rpgFx.c||0)+(cn||0);clearTimeout(rpgFx.t);
   rpgFx.t=setTimeout(()=>{const e=$('lvPill'),v=rpgFx.n,vc=rpgFx.c;rpgFx.n=0;rpgFx.c=0;if(!e||e.hidden||!e.offsetParent)return;const r=e.getBoundingClientRect(),off=r.bottom<8;
-    const s=document.createElement('span');s.className='xpfx';s.setAttribute('aria-hidden','true');s.textContent='+'+v+' XP'+(vc?' · +'+vc+' 🪙':'');
+    const s=document.createElement('span');s.className='xpfx';s.setAttribute('aria-hidden','true');s.innerHTML='+'+v+' XP'+(vc?' · +'+vc+' <span class="coin"></span>':'');
     s.style.left=(off?window.innerWidth-52:r.left+r.width/2)+'px';s.style.top=(off?10:r.bottom+2)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1800);
     e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')},90)}
 // contadores que ya guardaba la app: se compara con la última foto y se da experiencia por lo nuevo

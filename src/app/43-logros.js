@@ -1,5 +1,5 @@
 // ---------- logros ----------
-const LOG_CAT={Partidas:'♟️',Rivales:'⚔️',Elo:'📈',Desafíos:'🧩',Aprender:'📚',Finales:'👑',Maestros:'🎓',Constancia:'🔥'};
+const LOG_CAT={Partidas:'pawn',Rivales:'swords',Elo:'chart',Desafíos:'puzzle',Aprender:'book',Finales:'crown',Maestros:'cap',Constancia:'flame'};
 const own=g=>!g.src&&!g.from,anyG=f=>games.some(g=>own(g)&&f(g))?1:0,eloOk=()=>coach.elo!=null&&coach.n>=5?coach.elo:0;
 const repN=dom=>Object.entries(repProg).filter(([k,v])=>k[0]!=='_'&&v&&(!dom||v.box>SRI.length)).length;
 const finS=f=>(finP[f.id]||{}).s||0;
@@ -88,10 +88,10 @@ function logCheck(force){
   if(!nw.length&&!first)return;store.set('logros',logP);
   // la primera vez se apuntan en silencio los que ya tenías
   if(first){if(nw.length)toastQ(`Ya tienes ${nw.length} ${nw.length===1?'logro':'logros'}: míralos en el Entrenador.`);return}
-  toastQ(`${LOG_CAT[nw[0][1]]} Logro: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
+  toastQ(`Logro conseguido: ${nw[0][2]}${nw.length>1?` (y ${nw.length-1} más)`:''}`)}
 function logItem(L){
   const d=logP&&logP[L[0]],c=Math.min(logCur(L),L[5]),pc=Math.round(100*c/L[5]),num=L[5]>1&&L[1]!=='Elo'&&!/^ze/.test(L[0]);
-  return `<div class="lo-it${d?' on':''}"><span class="lo-ic" aria-hidden="true">${LOG_CAT[L[1]]}</span><span class="lo-tx"><b>${L[2]}</b><small>${L[3]}</small>`+
+  return `<div class="lo-it${d?' on':''}"><span class="lo-ic" aria-hidden="true">${ico(LOG_CAT[L[1]])}</span><span class="lo-tx"><b>${L[2]}</b><small>${L[3]}</small>`+
     (d?`<small class="lo-ok">Conseguido el ${d.split('-').reverse().join('/')}</small>`:`<span class="lo-bar"><i style="width:${pc}%"></i></span><small>${num?`${c} de ${L[5]}`:L[1]==='Elo'||/^ze/.test(L[0])?(c?`Ahora: ${c}`:'Aún sin Elo'):pc?'Casi':'Pendiente'}</small>`)+`</span></div>`}
 function logCard(){
   const got=LOGROS.filter(L=>logP&&logP[L[0]]).length;
@@ -103,7 +103,7 @@ function logCard(){
     if(last.length)x+=`<p class="lab" style="margin-top:10px">Los últimos</p>`+last.map(logItem).join('');
     if(next.length)x+=`<p class="lab" style="margin-top:10px">Los más cercanos</p>`+next.map(logItem).join('');
     x+=`<button class="btn wide" data-a="logall" style="margin-top:12px">Ver todos los logros</button>`}
-  else{for(const c in LOG_CAT){const L=LOGROS.filter(l=>l[1]===c);x+=`<p class="lab" style="margin-top:12px">${LOG_CAT[c]} ${c} · ${L.filter(l=>logP&&logP[l[0]]).length}/${L.length}</p>`+L.map(logItem).join('')}
+  else{for(const c in LOG_CAT){const L=LOGROS.filter(l=>l[1]===c);x+=`<p class="lab" style="margin-top:12px">${ico(LOG_CAT[c],'mut')} ${c} · ${L.filter(l=>logP&&logP[l[0]]).length}/${L.length}</p>`+L.map(logItem).join('')}
     x+=`<button class="btn wide" data-a="logall" style="margin-top:12px">Ver menos</button>`}
   return x+'</article>'}
 

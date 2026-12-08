@@ -12,7 +12,7 @@ const helloNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('hello',0)&&
 // A quien ya usaba la app (Cheesmaster), una sola vez: el nombre nuevo y el nacimiento, sin preguntar el Elo.
 let helloMode='new';
 const ajdNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('ajd1',0)&&!helloNeed();
-function helloShow(mode){helloMode=mode||'new';store.set('ajd1',1);
+function helloShow(mode){helloMode=mode||'new';store.set('ajd1',1);store.set('greet',today());   // hoy ya os habéis saludado
   let el=$('helloDlg');if(!el){el=document.createElement('div');el.id='helloDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="helloIn" role="dialog" aria-modal="true" aria-labelledby="helloT"></div>';document.body.appendChild(el)}
   el.hidden=false;document.body.classList.add('noscroll');helloStep(casStage()?'name':'egg')}
 function helloStep(k){const I=$('helloIn'),old=helloMode==='old',nm=cas.pet.n||'';

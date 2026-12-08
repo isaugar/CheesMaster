@@ -436,7 +436,7 @@ else goPlay();
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
 {const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
-if(helloNeed()&&tab==='play'&&!act)helloShow('new');else if(ajdNeed()&&!act)helloShow('old');
+if(helloNeed()&&tab==='play'&&!act)helloShow('new');else if(ajdNeed()&&!act)helloShow('old');else if(greetNeed()&&!act)greetShow();
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);
 }

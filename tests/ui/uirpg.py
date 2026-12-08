@@ -12,7 +12,7 @@ async def main():
         J=lambda s:J0("s=>__cm.x(s)",s)
         # 1) sin nada hecho: nivel 1, sin ventana de bienvenida
         await pg.goto('http://127.0.0.1:8805/?test');await pg.wait_for_timeout(1200)
-        r=await J("[rpg.xp,rpgLv().lv,rpg.q.length,$('lvPill').hidden,$('lvPill').textContent]");print('nuevo:',r);assert r[:4]==[0,1,0,False] and r[4].startswith('1 nivel: tu personaje y tu castillo, Aprendiz')
+        r=await J("[rpg.xp,rpgLv().lv,rpg.q.length,$('lvPill').hidden,$('lvPill').textContent]");print('nuevo:',r);assert r[:4]==[0,1,0,False] and r[4].startswith('nivel 1: tu personaje y tu castillo, Aprendiz')
         # 2) curva y tope diario
         c=await J("[lvXP(2),lvXP(10),lvXP(50),rpgLv(lvXP(10)).lv,rpgLv(lvXP(10)-1).lv]");print('curva:',c);assert c[0]==80 and c[3]==10 and c[4]==9
         g=await J("rpg.dd=today();rpg.dx=0;const a=rpgGain(20,'t',1);rpg.dx=450;const b=rpgGain(20,'t',1);rpg.dx=900;const c=rpgGain(20,'t',1);const d=rpgGain(20,'t');[a,b,c,d]");print('tope:',g);assert g==[20,10,5,20]

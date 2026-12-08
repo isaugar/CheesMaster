@@ -241,8 +241,8 @@ const SPEN={n:'N',b:'B',r:'R',q:'Q',k:'K'};
 function pgnOf(start,ucis,res,pcol,opp,date,tc,names,ev,vn){const VV=vn&&VARS[vn];
   const body=withSaved(()=>{setPos(start||START_FEN);if(VV&&VV.vr>1)VR=VV.vr;let o='',n=+(start||START_FEN).split(' ')[5]||1;
     ucis.forEach((u,i)=>{const m=uciMove(u);if(!m)return;const s=san(m,legal(),SPEN);if(T==='w')o+=n+'. ';else if(i===0)o+=n+'... ';o+=s+' ';if(T==='b')n++;make(m)});return o});
-  const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Cheesmaster '+opp;const WN=names?names[0]:pcol==='w'?me:cm,BN=names?names[1]:pcol==='w'?cm:me;
-  const H=[['Event',ev?ev[0]:'Partida en Cheesmaster'],['Site',ev?ev[1]:'Cheesmaster'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',WN],['Black',BN],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(VV&&VV.pgn?[['Variant',VV.pgn]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
+  const R=res==='w'?(pcol==='w'?'1-0':'0-1'):res==='l'?(pcol==='w'?'0-1':'1-0'):res==='d'?'1/2-1/2':'*',me='Tú',cm='Ajedraco '+opp;const WN=names?names[0]:pcol==='w'?me:cm,BN=names?names[1]:pcol==='w'?cm:me;
+  const H=[['Event',ev?ev[0]:'Partida en Ajedraco'],['Site',ev?ev[1]:'Ajedraco'],['Date',(date||today()).split('-').map(x=>x.padStart(2,'0')).join('.')],['White',WN],['Black',BN],['Result',R]].concat(tc?[['TimeControl',(()=>{const[a,b]=tc.split('+');return a*60+'+'+b})()]]:[]).concat(VV&&VV.pgn?[['Variant',VV.pgn]]:[]).concat(start?[['SetUp','1'],['FEN',start]]:[]);
   return H.map(([k,v])=>`[${k} "${String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"]`).join('\n')+'\n\n'+body+R}
 // avisos que llegan solos (logros, misiones, metas…): en cola, de uno en uno, para que no se pisen
 function toastQ(t){const q=toastQ.q||(toastQ.q=[]);if(!t||q.includes(t))return;q.push(t);if(!toastQ.on)toastQn()}
@@ -337,11 +337,11 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 let instEv=null;
 if(onPages&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;render()});
-addEventListener('appinstalled',()=>{instEv=null;store.set('instNo','x');toast('¡Cheesmaster instalada! Ya la tienes como una app.');render()});
+addEventListener('appinstalled',()=>{instEv=null;store.set('instNo','x');toast('¡Ajedraco instalada! Ya la tienes como una app.');render()});
 function instCard(){
   const no=store.get('instNo','');if(!onPages||standalone()||no==='x'||(no&&dnum(today())-dnum(no)<30))return'';
-  if(instEv)return`<h2>Instala Cheesmaster</h2><p class="sub">Tenla como una app: con su icono, a pantalla completa y funcionando sin conexión.</p><div class="lact"><button class="btn pri" data-a="instgo">Instalar</button><button class="btn" data-a="instno">Ahora no</button></div>`;
-  if(isIOS)return`<h2>Instala Cheesmaster</h2><p class="sub">En iPhone o iPad: toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>. Funcionará como una app, también sin conexión.</p><div class="lact"><button class="btn" data-a="instno">Entendido</button></div>`;
+  if(instEv)return`<h2>Instala Ajedraco</h2><p class="sub">Tenla como una app: con su icono, a pantalla completa y funcionando sin conexión.</p><div class="lact"><button class="btn pri" data-a="instgo">Instalar</button><button class="btn" data-a="instno">Ahora no</button></div>`;
+  if(isIOS)return`<h2>Instala Ajedraco</h2><p class="sub">En iPhone o iPad: toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>. Funcionará como una app, también sin conexión.</p><div class="lact"><button class="btn" data-a="instno">Entendido</button></div>`;
   return''}
 
 // ---------- pantalla encendida mientras juegas ----------
@@ -510,29 +510,47 @@ function recordGame(){
 const ELO0=[[400,'Nunca he jugado'],[800,'Sé mover las piezas'],[1000,'Juego de vez en cuando'],[1200,'Juego a menudo (online)'],[1500,'Juego en un club']];
 let eloUI=null;
 const eloK=()=>coach.n<15?40:20;
-function eloSet(v){v=Math.max(100,Math.min(2800,Math.round(v)));const first=coach.elo==null&&!coach.n;coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;
+function eloSet(v,quiet){v=Math.max(100,Math.min(2800,Math.round(v)));const first=coach.elo==null&&!coach.n;coach.elo=v;coach.seed=v;coach.eh=(coach.eh||[]).concat([{d:today(),e:v,s:1}]).slice(-100);eloUI=null;
   // la primera vez, la máquina pasa a jugar a tu nivel («Según tu Elo»): elegir «Nunca he jugado» y seguir contra 1500 no tendría sentido
   let now=false;if(first){coach.auto=true;if(!game||over||act||moves.length-(game.base||0)<2){prof=nearestProf(v);saveCfg();now=true}}
-  saveCoach();toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.${first?` La máquina juega a tu nivel${now?'':' desde la próxima partida'}.`:''}`);render()}
+  saveCoach();if(!quiet)toast(`Tu Elo inicial: ${v}. Ahora sube o baja con cada partida.${first?` La máquina juega a tu nivel${now?'':' desde la próxima partida'}.`:''}`);render()}
 // Bienvenida: la primera vez, una sola pregunta que ajusta tu Elo y el nivel de la máquina, y cómo se mueven las piezas
 const helloNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('hello',0)&&coach.elo==null&&!coach.n&&!coach.skip&&!games.length;
-function helloShow(){
+// La primera vez: nace tu dragón (el huevo se abre), le pones nombre y te pregunta cuánto sabes (así la máquina juega a tu nivel).
+// A quien ya usaba la app (Cheesmaster), una sola vez: el nombre nuevo y el nacimiento, sin preguntar el Elo.
+let helloMode='new';
+const ajdNeed=()=>!/[?&]test\b/.test(location.search)&&!store.get('ajd1',0)&&!helloNeed();
+function helloShow(mode){helloMode=mode||'new';store.set('ajd1',1);store.set('greet',today());   // hoy ya os habéis saludado
   let el=$('helloDlg');if(!el){el=document.createElement('div');el.id='helloDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="helloIn" role="dialog" aria-modal="true" aria-labelledby="helloT"></div>';document.body.appendChild(el)}
-  $('helloIn').innerHTML=`<h2 id="helloT">¡Hola! ¿Cuánto sabes de ajedrez?</h2><p class="sub" style="margin:4px 0 12px">Así la máquina juega a tu nivel desde la primera partida. Después tu Elo sube o baja solo con cada partida.</p>
+  el.hidden=false;document.body.classList.add('noscroll');helloStep(casStage()?'name':'egg')}
+function helloStep(k){const I=$('helloIn'),old=helloMode==='old',nm=cas.pet.n||'';
+  if(k==='egg'){I.innerHTML=`<div class="hatch"><span class="hegg">${casDragon(110)}</span></div><h2 id="helloT">${old?'Cheesmaster ahora se llama Ajedraco':'¡Mira, un huevo!'}</h2><p class="sub" style="margin:4px 0 12px">${old?'Y tiene protagonista: un dragón que juega a tu lado, te enseña y crece contigo. Su huevo se está moviendo…':'Algo se mueve dentro…'}</p><div class="lact"><button class="btn pri" data-hello="hatch">Ver qué pasa</button></div>`;
+    I.querySelector('[data-hello]').focus();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    clearTimeout(helloStep.t);helloStep.t=setTimeout(()=>{if(!$('helloDlg').hidden&&I.querySelector('.hegg'))helloHatch()},2600);return}
+  if(k==='name'){I.innerHTML=`<div class="hatch born">${casDragon(casStage()<=1?150:110,true)}</div><h2 id="helloT">${old&&nm?`¡Hola otra vez! Soy ${escH(nm)}`:'¡Hola! Soy tu dragón'}</h2>
+      <p class="sub" style="margin:4px 0 10px">${old?'Desde ahora juego a tu lado, te enseño y crezco contigo: cuando aprendes, cuando subes de Elo y cuando cuidas el castillo.':'Voy a jugar a tu lado, enseñarte y crecer contigo.'} ${nm?'':'¿Cómo me llamas?'}</p>
+      <label class="vh" for="helloNm">Nombre de tu dragón</label><input id="helloNm" class="rpgnm" maxlength="16" placeholder="Ponme nombre" autocomplete="off" spellcheck="false" value="${escH(nm)}">
+      <div class="lact"><button class="btn pri" data-hello="nm">${old?'¡Vamos!':'Seguir'}</button></div>`;
+    const f=$('helloNm');f.focus();f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();helloClose('nm')}});return}
+  if(k==='elo'){const N=cas.pet.n?escH(cas.pet.n):'tu dragón';I.innerHTML=`<div class="hrow">${casDragon(56,true)}<h2 id="helloT">¿Cuánto sabes de ajedrez?</h2></div><p class="sub" style="margin:4px 0 12px">Así ${cas.pet.n?N+' y la máquina':'la máquina'} jugarán a tu nivel desde la primera partida. Después tu Elo sube o baja solo con cada partida.</p>
     <div class="topics elo0">${ELO0.map(([v,t])=>`<button class="topic" data-hello="${v}"><span class="tick">${v}</span><span class="tt">${t}</span></button>`).join('')}</div>
     <p class="note" style="margin:12px 0">Para mover, toca una pieza y luego la casilla adonde va, o arrástrala.</p>
-    <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;
-  el.hidden=false;document.body.classList.add('noscroll');el.querySelector('[data-hello]').focus()}
+    <div class="lact"><button class="btn" data-hello="0">Ahora no</button></div>`;I.querySelector('[data-hello]').focus()}}
+function helloHatch(){clearTimeout(helloStep.t);if(cas.pet.g<CAS_ST[1].g){cas.pet.g=CAS_ST[1].g;casSave()}sfx('lv');helloStep('name')}
 function helloClose(v){
+  if(v==='hatch'){helloHatch();return}
+  if(v==='nm'){const f=$('helloNm');if(f){cas.pet.n=f.value.replace(/[<>&"]/g,'').trim().slice(0,16);casSave()}
+    if(helloMode==='new'){helloStep('elo');return}v=0;store.set('hello',1)}
   if(v==='pp'||v==='go'){const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');if(v==='pp')ppStart(0,0);else render();return}
-  store.set('hello',1);if(+v)eloSet(+v);
+  clearTimeout(helloStep.t);store.set('hello',1);if(+v)eloSet(+v,+v===400&&typeof ppDone==='function'&&!ppDone());   // si sigue la hoja, sin aviso encima
   // quien nunca ha jugado: antes de la primera partida, ¿aprender a mover las piezas?
-  if(+v===400&&typeof ppDone==='function'&&!ppDone()){$('helloIn').innerHTML=`<h2 id="helloT">¿Empezamos por lo básico?</h2><p class="sub" style="margin:4px 0 14px">En ${PP.length} lecciones cortas aprendes cómo se mueve cada pieza, cómo se come, las jugadas especiales y a leer las jugadas. Son unos minutos.</p><div class="lact"><button class="btn pri" data-hello="pp">Sí, enséñame</button><button class="btn" data-hello="go">Prefiero jugar ya</button></div><p class="note" style="margin-top:12px">Las tienes siempre en la Ruta: «Primeros pasos».</p>`;$('helloIn').querySelector('[data-hello]').focus();return}
+  if(+v===400&&typeof ppDone==='function'&&!ppDone()){const N=cas.pet.n?escH(cas.pet.n):'tu dragón';$('helloIn').innerHTML=`<div class="hrow">${casDragon(56,true)}<h2 id="helloT">¿Empezamos por lo básico?</h2></div><p class="sub" style="margin:4px 0 14px">Te enseño yo${cas.pet.n?`, ${N}`:''}: en ${PP.length} lecciones cortas aprendes cómo se mueve cada pieza, cómo se come, las jugadas especiales y a leer las jugadas. Son unos minutos.</p><div class="lact"><button class="btn pri" data-hello="pp">Sí, enséñame</button><button class="btn" data-hello="go">Prefiero jugar ya</button></div><p class="note" style="margin-top:12px">Las tienes siempre en la Ruta: «Primeros pasos».</p>`;$('helloIn').querySelector('[data-hello]').focus();return}
   const el=$('helloDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');render()}
 document.addEventListener('click',e=>{const el=$('helloDlg');if(!el||el.hidden)return;const b=e.target.closest('#helloDlg [data-hello]');if(b){helloClose(b.dataset.hello);return}if(e.target===el)helloClose(0)});
 document.addEventListener('keydown',e=>{const el=$('helloDlg');if(!el||el.hidden)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helloClose(0);return}
-  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-hello]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(el.querySelector('.hegg'))helloHatch();else if($('helloNm'))helloClose('nm');else helloClose(0);return}
+  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-hello],input')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
 function eloPreview(opp){
   if(coach.elo==null)return null;if(coach.seed==null&&coach.n<5)return{prov:5-coach.n};
   const E=1/(1+Math.pow(10,(opp-coach.elo)/400)),K=eloK();return{w:Math.round(K*(1-E)),d:Math.round(K*(.5-E)),l:Math.round(K*E)}}
@@ -612,7 +630,7 @@ const RIV=[
   d:'El jefe final de la liga. Juega de todo y casi no falla.',
   bk:['e2e4 e7e5 g1f3 b8c6 f1b5','e2e4 c7c5 g1f3','d2d4 g8f6 c2c4','e2e4 c7c5','e2e4 e7e5 g1f3 b8c6 f1b5 a7a6','d2d4 g8f6 c2c4 e7e6 b1c3 f8b4','d2d4 d7d5 c2c4 e7e6'],
   s:{hi:['Has llegado lejos. Veamos qué has aprendido.'],cap:['Correcto.'],lost:['Buena jugada. Muy buena.'],
-   win:['Cuidado: aquí cada error se paga.'],lose:['Por fin, un rival de verdad.'],endW:['Sigue entrenando. Te espero aquí.'],endL:['Has ganado la liga. Eres el campeón de Cheesmaster.'],draw:['Tablas contra mí: eso dice mucho de ti.']}}];
+   win:['Cuidado: aquí cada error se paga.'],lose:['Por fin, un rival de verdad.'],endW:['Sigue entrenando. Te espero aquí.'],endL:['Has ganado la liga. Eres el campeón de Ajedraco.'],draw:['Tablas contra mí: eso dice mucho de ti.']}}];
 const RIVM=Object.fromEntries(RIV.map(r=>[r.id,r]));
 let rivOn=store.get('rivOn',false)&&!duo,rivSt=store.get('riv',null);
 if(!rivSt||typeof rivSt!=='object'||!rivSt.r||typeof rivSt.r!=='object')rivSt={sel:null,r:{}};
@@ -750,7 +768,7 @@ async function cloneMake(){
   if(!/^[\w-]{2,30}$/.test(u)){clUI.err=`Escribe el nombre de usuario de ${SRCN[site]}.`;render();return}
   clUI.busy=true;render();let list;
   try{list=site==='lichess'?await impLichess(u,30):await impChesscom(u,30)}
-  catch(e){clUI.busy=false;clUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Cheesmaster en su web.'):e;render();return}
+  catch(e){clUI.busy=false;clUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Ajedraco en su web.'):e;render();return}
   const gs=[];for(const o of list){const mv=impGame(o);if(mv&&mv.length>=8)gs.push({start:o.start&&o.start.split(' ')[0]!==START_FEN.split(' ')[0]?o.start:null,mv,me:o.me,elo:o.me==='w'?o.welo:o.belo})}
   clUI.busy=false;if(gs.length<3){clUI.err=`Hacen falta al menos 3 partidas terminadas de «${escH(u)}» en ${SRCN[site]}.`;render();return}
   const c=cloneFrom(gs,1500),id='c:'+site+':'+u.toLowerCase(),old=clones.findIndex(x=>x.id===id);
@@ -1076,7 +1094,7 @@ function ppSqClick(sq){if(!act||act.type!=='pp'||act.st!=='run'||!act.sqs)return
 function ppPanel(){const L=PP[act.i],S=L.S[act.s],N=L.S.length,last=act.s>=N-1,lastL=act.i>=PP.length-1;
   let x=`<button class="back" data-a="ruta">← Volver a la ruta</button><p class="lg">Primeros pasos · ${act.i+1} de ${PP.length}${N>1?` · prueba ${act.s+1} de ${N}`:''}</p><h2>${L.t}</h2>`;
   x+=`<p class="ln">${L.d}</p>`;
-  x+=`<p class="ln"><b>${S.q}</b></p>`;
+  x+=petOk()?`<div class="petq"><span class="pm" aria-hidden="true">${casDragon(40,act.st==='done',true)}</span><p class="bub"><b>${S.q}</b></p></div>`:`<p class="ln"><b>${S.q}</b></p>`;
   if(S.g==='sq'&&act.st==='run')x+=`<p class="ppask">Toca la casilla <b>${act.sqs[0]}</b></p><p class="sub">${S.s.length-act.sqs.length} de ${S.s.length}</p>`;
   if(S.g==='san'){if(act.st==='run'&&act.k<S.mv.length&&T==='w')x+=`<p class="ppask">Juega <b>${S.mv[act.k]}</b></p><p class="sub">Es decir: ${ppSanHelp(S.mv[act.k])}.</p>`;
     else if(act.st==='run')x+=`<p class="sub">Las negras juegan ${S.mv[act.k]||''}…</p>`;
@@ -1792,7 +1810,7 @@ function renderCoach(){
     <details class="how"><summary>¿Cómo se calcula?</summary><p class="sub">Solo cuentan las partidas normales terminadas, de al menos 3 jugadas, sin deshacer, pistas ni cambios de nivel. ${coach.seed!=null?'Empezaste en '+coach.seed+' y sube o baja con cada partida':'En las 5 primeras es tu Elo de rendimiento (como el Elo inicial de la FIDE); después sube o baja con cada partida'}: más si ganas a un nivel superior al tuyo, menos si ganas a uno inferior. Si dejas a medias una partida que cuenta, desde la 3.ª jugada, y empiezas otra, cuenta como derrota por abandono; antes se anula. Es orientativo: usa la escala de la máquina.</p></details>
     <button class="chip${coach.auto?' on':''}" data-a="auto" style="margin-top:10px"${coach.elo==null?' disabled':''} aria-pressed="${coach.auto&&coach.elo!=null?'true':'false'}">Según tu Elo: ${coach.elo==null?'cuando tengas Elo':coach.auto?'sí':'no'}</button><p class="sub" style="margin-top:6px">La máquina juega cada partida nueva con el nivel más parecido al tuyo.</p></article>`;
   x+=sesCard();
-  x+=`<article class="card"><h2>Tu plan</h2><div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
+  x+=`<article class="card"><h2>Tu plan</h2>${rpgOn&&casStage()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,true,true)}</span><b>${escH(cas.pet.n||'Tu dragón')}:</b> esto es lo que más te ayudará hoy.</p>`:''}<div class="topics">${plan().map((s,i)=>`<button class="topic" data-a="plan" data-i="${i}"><span class="tick">${i+1}</span><span class="tt">${s.t}<small>${s.d}</small></span></button>`).join('')}</div></article>`;
   // pestañas del Entrenador: Hoy (qué hacer), Partidas, Progreso y Datos
   let wk=`<article class="card"><h2>Tus puntos débiles</h2>`;
   if(!W.ng)wk+=`<p class="sub">Cuando analices tus partidas, aquí verás en qué te equivocas más.</p>`;
@@ -2348,7 +2366,7 @@ function anaPgnTree(){return withSaved(()=>{setPos(act.fen||START_FEN);
       for(let j=1;j<n.ch.length;j++){const v=n.ch[j],bv=mv(v,k,true);if(!bv)continue;make(bv.m);const r=line(v,k+1,false);unmake(bv.m);out.push('('+[bv.t,r].filter(Boolean).join(' ')+')');f=true}
       make(b.m);made.push(b.m);n=c;k++}
     for(let i=made.length-1;i>=0;i--)unmake(made[i]);return out.join(' ')};
-  const H=[['Event','Análisis en Cheesmaster'],['Site','Cheesmaster'],['Date',today().replace(/-/g,'.')],['White','?'],['Black','?'],['Result','*']].concat(act.fen?[['SetUp','1'],['FEN',act.fen]]:[]);
+  const H=[['Event','Análisis en Ajedraco'],['Site','Ajedraco'],['Date',today().replace(/-/g,'.')],['White','?'],['Black','?'],['Result','*']].concat(act.fen?[['SetUp','1'],['FEN',act.fen]]:[]);
   return H.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+line(act.tree,0,true)+' *'})}
 // dibujar flechas y círculos: con el lápiz encendido (o con el botón derecho del ratón)
 const ANA_COL=[['#2f9e44','verde'],['#d0453a','rojo'],['#2f6fed','azul'],['#e8a40c','amarillo']];
@@ -2679,7 +2697,7 @@ async function impRun(){
   else{if(!/^[\w-]{2,30}$/.test(u)){impUI.err='Escribe tu nombre de usuario de '+SRCN[site]+'.';render();return}
     saveImp();impUI.busy=true;render();
     try{list=site==='lichess'?await impLichess(u):await impChesscom(u)}
-    catch(e){impUI.busy=false;impUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión e inténtalo de nuevo.':'Esta versión no tiene acceso a internet: abre Cheesmaster en su web (isaugar.github.io/CheesMaster) o pega aquí el PGN de tus partidas.'):e;render();return}
+    catch(e){impUI.busy=false;impUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión e inténtalo de nuevo.':'Esta versión no tiene acceso a internet: abre Ajedraco en su web (isaugar.github.io/CheesMaster) o pega aquí el PGN de tus partidas.'):e;render();return}
     impUI.busy=false;if(!list.length){impUI.err=`No he encontrado partidas terminadas de «${escH(u)}» en ${SRCN[site]}.`;render();return}}
   const recs=[];let bad=0;for(const o of list){const mv=impGame(o);if(!mv||mv.length<2){bad++;continue}recs.push(impRecord(o,mv))}
   const r=impAdd(recs);
@@ -2724,7 +2742,7 @@ async function expFetch(){
   if(!/^[\w-]{2,30}$/.test(u)){expUI.err=`Escribe tu usuario de ${SRCN[site]}.`;render();return}
   expUI.busy=true;render();let list;
   try{list=site==='lichess'?await impLichess(u,100):await impChesscom(u,100)}
-  catch(e){expUI.busy=false;expUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Cheesmaster en su web.'):e;render();return}
+  catch(e){expUI.busy=false;expUI.err=e==='net'||typeof e!=='string'?`No se ha podido conectar con ${SRCN[site]}. `+(onPages?'Comprueba tu conexión.':'Esta versión no tiene acceso a internet: abre Ajedraco en su web.'):e;render();return}
   let nw=0;const have=new Set(expG.map(e=>e.x).concat(games.map(g=>g.ext).filter(Boolean)));
   for(const o of list){if(o.start&&o.start.split(' ')[0]!==START_FEN.split(' ')[0])continue;if(have.has(o.ext))continue;const mv=impGame(o);if(!mv||mv.length<2)continue;
     const r=o.result==='1-0'?(o.me==='w'?'w':'l'):o.result==='0-1'?(o.me==='w'?'l':'w'):'d';expG.unshift({x:o.ext,me:o.me,r,u:mv.slice(0,EXP_PLY).join(' ')});have.add(o.ext);nw++}
@@ -2805,7 +2823,7 @@ function perfCard(){const D=perfData(),v=D.v,have=PERF_K.filter(([k])=>v[k]!=nul
   const rows=PERF_K.map(([k,t])=>{const x=v[k],d=pv&&x!=null&&pv[k]!=null?x-pv[k]:null;
     return `<div class="pfrow"><span class="pfn2">${t}</span><span class="pfbar" aria-hidden="true"><i style="width:${x||0}%"></i></span><b>${x==null?'—':x}</b><span class="pfd2${d>0?' up':d<0?' down':''}">${d?(d>0?'+':'−')+Math.abs(d):''}</span></div>`}).join('');
   const best=have.slice().sort((a,b)=>v[b[0]]-v[a[0]])[0],worst=have.slice().sort((a,b)=>v[a[0]]-v[b[0]])[0],none=PERF_K.filter(([k])=>v[k]==null);
-  return `<article class="card"><h2>Tu perfil de jugador</h2><p class="sub">Seis habilidades de 0 a 100, sacadas de lo que haces en Cheesmaster.${pv?` En gris, cómo estabas el ${P.d.split('-').reverse().slice(0,2).join('/')}.`:' Cada semana se guarda una foto para que veas cómo cambias.'}</p>
+  return `<article class="card"><h2>Tu perfil de jugador</h2><p class="sub">Seis habilidades de 0 a 100, sacadas de lo que haces en Ajedraco.${pv?` En gris, cómo estabas el ${P.d.split('-').reverse().slice(0,2).join('/')}.`:' Cada semana se guarda una foto para que veas cómo cambias.'}</p>
     ${perfRadar(v,pv)}<div class="pfl">${rows}</div>
     ${best&&worst&&best!==worst?`<p class="ln">Tu punto fuerte: <b>${best[1].toLowerCase()}</b>. Lo que más te conviene entrenar: <b>${worst[1].toLowerCase()}</b>.</p><div class="lact"><button class="btn pri" data-a="perfgo" data-k="${worst[0]}">Entrenar ${worst[1].toLowerCase()}</button></div>`:''}
     ${none.length?`<p class="note">Sin datos todavía: ${none.map(([k,t])=>`${t.toLowerCase()} (sale de ${PERF_TIP[k]})`).join('; ')}.</p>`:''}
@@ -2860,7 +2878,7 @@ const wrapOpp=g=>g.rivN?escH(g.rivN):'la máquina';
 function wrapData(){
   const G=games.filter(g=>g.moves&&g.moves.length),tot=coach.w+coach.d+coach.l,S=[],PN={p:['El peón','peón'],n:['El caballo','caballo'],b:['El alfil','alfil'],r:['La torre','torre'],q:['La dama','dama'],k:['El rey','rey']};
   const first=[...G.map(g=>g.date),...(coach.eh||[]).map(x=>x.d)].filter(x=>typeof x==='string'&&/^\d+-\d+-\d+$/.test(x)).sort((a,b)=>dnum(a)-dnum(b))[0];
-  S.push({k:'intro',big:'Tu ajedrez',t:'en Cheesmaster',s:first?`Desde el ${fmtD(first)}. Toca para seguir.`:'Toca para seguir.'});
+  S.push({k:'intro',big:'Tu ajedrez',t:'en Ajedraco',s:first?`Desde el ${fmtD(first)}. Toca para seguir.`:'Toca para seguir.'});
   if(tot)S.push({k:'part',big:pl2(tot,'partida','partidas'),t:`+${coach.w} =${coach.d} −${coach.l}`,s:`Ganas el ${Math.round(100*coach.w/tot)} % de tus partidas.`,sh:`${pl2(tot,'partida','partidas')} (+${coach.w} =${coach.d} −${coach.l})`});
   const H=(coach.eh||[]).filter(x=>x&&typeof x.e==='number');
   if(coach.elo!=null&&H.length>=2){const e0=H[0].e,pk=Math.max(...H.map(x=>x.e)),df=coach.elo-e0;S.push({k:'elo',big:`${coach.elo}`,t:'de Elo',s:`Empezaste con ${e0}: ${df>=0?'+':''}${df}. Tu máximo: ${pk}.`,sh:`Elo ${coach.elo} (máximo ${pk})`})}
@@ -2890,7 +2908,7 @@ function wrapData(){
   S.push({k:'fin',big:'¡Sigue así!',t:'tu resumen',s:'',sum:S.filter(x=>x.sh).map(x=>x.sh)});
   return S}
 function wrapShareText(){const S=wrapS||wrapData(),L=S.filter(x=>x.sh).map(x=>'· '+x.sh.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
-  return `Mi ajedrez en Cheesmaster:\n${L.join('\n')}\nhttps://isaugar.github.io/CheesMaster/`}
+  return `Mi ajedrez en Ajedraco:\n${L.join('\n')}\nhttps://isaugar.github.io/CheesMaster/`}
 let wrapRet=null;
 function wrapOpen(){wrapS=wrapData();wrapI=0;wrapRet=document.activeElement;let o=$('wrapDlg');
   if(!o){o=document.createElement('div');o.id='wrapDlg';o.className='wrapdlg';o.tabIndex=-1;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Tu resumen del ajedrez');
@@ -2909,7 +2927,7 @@ function wrapShow(){const o=$('wrapDlg'),S=wrapS[wrapI];clearTimeout(wrapT);
   if(S.k!=='fin')wrapT=setTimeout(()=>wrapGo(1),6000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wrap]');if(!b)return;e.stopPropagation();const w=b.dataset.wrap;
   if(w==='x')wrapClose();else if(w==='prev')wrapGo(-1);else if(w==='next')wrapGo(1);
-  else if(w==='share'){const t=wrapShareText();if(navigator.share)navigator.share({title:'Mi ajedrez en Cheesmaster',text:t}).catch(()=>{});else copyText(t,'Resumen copiado.','Tu resumen')}},true);
+  else if(w==='share'){const t=wrapShareText();if(navigator.share)navigator.share({title:'Mi ajedrez en Ajedraco',text:t}).catch(()=>{});else copyText(t,'Resumen copiado.','Tu resumen')}},true);
 document.addEventListener('keydown',e=>{const o=$('wrapDlg');if(!o||o.hidden)return;if(e.key==='Escape')wrapClose();else if(e.key==='ArrowRight')wrapGo(1);else if(e.key==='ArrowLeft')wrapGo(-1)});
 function wrapCard(){const tot=coach.w+coach.d+coach.l;if(tot<3&&pst.n<10)return'';
   return `<article class="card wrapcard"><h2>Tu resumen</h2><p class="sub">Tu ajedrez en diapositivas: partidas, Elo, tu apertura, tu pieza favorita, tu mejor jugada… listo para compartir.</p><div class="lact">${btn('wrap','Ver tu resumen',1)}</div></article>`}
@@ -2928,12 +2946,12 @@ async function bkCode(){const j=new TextEncoder().encode(JSON.stringify(bkData(t
 async function bkParse(t){
   t=(t||'').trim();if(!t)throw 'Pega el código o elige el archivo.';
   {const mm=t.match(/#p=([01][A-Za-z0-9_-]+)/);if(mm)t='CM'+mm[1][0]+'.'+u64(mm[1].slice(1))}
-  const bad='Eso no parece una copia de Cheesmaster.';let j;
+  const bad='Eso no parece una copia de Ajedraco.';let j;
   if(t[0]==='{')j=t;
   else if(/^CM[01]\./.test(t)){try{const u=b64d(t.slice(4).replace(/\s+/g,''));j=new TextDecoder().decode(t[2]==='1'?await gz(u,0):u)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}}
   else throw bad;
   let o;try{o=JSON.parse(j)}catch(e){throw 'El código está incompleto o dañado. Cópialo entero.'}
-  if(!o||o.app!=='cheesmaster'||!o.data||typeof o.data!=='object')throw bad;
+  if(!o||(o.app!=='cheesmaster'&&o.app!=='ajedraco')||!o.data||typeof o.data!=='object')throw bad;
   for(const k in o.data)if(!/^(cm-|ajedrez-)/.test(k)||typeof o.data[k]!=='string')throw 'La copia está dañada.';
   // ninguna copia buena lleva < ni > (así un enlace preparado no puede colar código en la página)
   for(const k in o.data){if(/[<>]/.test(o.data[k]))throw 'La copia tiene datos que no son válidos.';if(k.startsWith('cm-'))try{JSON.parse(o.data[k])}catch(e){throw 'La copia está dañada.'}}
@@ -2953,11 +2971,11 @@ async function bkDownload(){
   const dl=await dlP;
   if(dl!==undefined){
     if(!dl){toast('Aquí no se pueden descargar archivos: usa «Copiar código».');return}
-    try{await dl.save({filename:`cheesmaster-copia-${today()}.json`,data:JSON.stringify(bkData(false))});bkMark();toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
-    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Cheesmaster en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
+    try{await dl.save({filename:`ajedraco-copia-${today()}.json`,data:JSON.stringify(bkData(false))});bkMark();toast('Copia guardada. Guárdala en un sitio seguro: Drive, correo…');render()}
+    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: usa «Copiar código» o abre Ajedraco en el navegador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se ha podido descargar aquí: usa «Copiar código».')}
     return}
   const s=JSON.stringify(bkData(false)),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`cheesmaster-copia-${today()}.json`;
+  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=`ajedraco-copia-${today()}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
   bkMark();toast('Copia descargada. Guárdala en un sitio seguro: Drive, correo…');render()}
 // ---------- copias sin pensar ----------
@@ -2970,9 +2988,9 @@ const actSig=()=>`${games.length}|${pst.n||0}|${(rpg&&rpg.xp)||0}`;
 function bkMark(){store.set('bkLast',today());store.set('bkSig',actSig());store.set('bkSnooze',0)}
 async function bkShare(){
   if(bkShareFx&&navigator.share&&navigator.canShare){
-    const s=JSON.stringify(bkData(false)),n=`cheesmaster-copia-${today()}`;let f=null;
+    const s=JSON.stringify(bkData(false)),n=`ajedraco-copia-${today()}`;let f=null;
     try{for(const [ext,ty] of [['json','application/json'],['txt','text/plain']]){const x=new File([s],`${n}.${ext}`,{type:ty});if(navigator.canShare({files:[x]})){f=x;break}}}catch(e){}
-    if(f)try{await navigator.share({files:[f],title:'Copia de Cheesmaster'});bkMark();toast('Copia guardada.');render();return}
+    if(f)try{await navigator.share({files:[f],title:'Copia de Ajedraco'});bkMark();toast('Copia guardada.');render();return}
       catch(e){if(e&&e.name==='AbortError')return}}
   return bkDownload()}
 function bkNagH(){
@@ -2983,7 +3001,7 @@ function bkNagH(){
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null,moved=store.get('bkSig','')!==actSig(),ios=iosWeb();
   if(last&&!moved)return'';
   if(!(ios&&!last||days!=null&&days>=(persistOK&&!ios?14:7)||days==null&&(games.length>=3||(pst.n||0)>=10||xp>=150)))return'';
-  const t=ios?`<b>Guarda tu progreso.</b> En el iPhone y el iPad, Safari puede borrarlo si pasas 7 días sin abrir Cheesmaster. Guarda una copia${last?' (la última es de hace '+days+' días)':''} o añádela a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.`
+  const t=ios?`<b>Guarda tu progreso.</b> En el iPhone y el iPad, Safari puede borrarlo si pasas 7 días sin abrir Ajedraco. Guarda una copia${last?' (la última es de hace '+days+' días)':''} o añádela a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.`
     :last?`<b>Guarda una copia de tu progreso.</b> La última es de hace ${days} días y has avanzado desde entonces.`
     :`<b>Guarda una copia de tu progreso.</b> Solo vive en este navegador: si borras sus datos o cambias de móvil, se pierde.`;
   return `<p>${t}</p><div class="lact"><button class="btn pri" data-a="bknow">Guardar copia</button><button class="btn" data-a="bklater">Ahora no</button></div>`}
@@ -3016,7 +3034,7 @@ function trfCard(){
   else x+=`<p class="note">Tu progreso no cabe en un código QR: envíate el enlace.</p>`;
   x+=`<div class="lact">${navigator.share?btn('trfshare','Compartir enlace',1):''}${btn('trfcopy','Copiar enlace',!navigator.share)}</div>`;
   if(clones.length||expG.length)x+=`<p class="note">Los clones y las partidas añadidas al explorador no van en el enlace: en el otro dispositivo se vuelven a traer en un momento.</p>`;
-  x+=`<p class="note">En el otro dispositivo, abre el enlace: te enseñará lo que trae y te preguntará antes de sustituir su progreso. Tus datos van dentro del propio enlace, así que no lo compartas con otras personas. En iPhone, si tienes Cheesmaster en la pantalla de inicio, abre la app y pega el enlace en «Restaurar», en la copia de seguridad.</p>`;
+  x+=`<p class="note">En el otro dispositivo, abre el enlace: te enseñará lo que trae y te preguntará antes de sustituir su progreso. Tus datos van dentro del propio enlace, así que no lo compartas con otras personas. En iPhone, si tienes Ajedraco en la pantalla de inicio, abre la app y pega el enlace en «Restaurar», en la copia de seguridad.</p>`;
   if(trf.big)x+=`<div class="qrbig" data-a="trfbig" role="dialog" aria-label="Código QR ampliado">${trf.qr}<p>Toca para cerrar</p></div>`;
   return x+'</article>'}
 // al abrir un enlace con progreso (#p=…): enseñar lo que trae y preguntar antes de sustituir nada
@@ -3028,14 +3046,14 @@ function trfShow(){
   let ov=$('trfOv');if(!trfIn){if(ov)ov.remove();return}
   if(!ov){ov=document.createElement('div');ov.id='trfOv';ov.className='trfov';document.body.appendChild(ov)}
   const here=bkKeys().some(k=>/cm-(games|coach|puz|prog)/.test(k))?bkSummary(bkData(true)).replace(/^Copia del [^:]*: /,''):'';
-  ov.innerHTML=`<div class="trfsheet" role="dialog" aria-modal="true" aria-labelledby="trfT"><h2 id="trfT">¿Cargar este progreso?</h2><p class="ln">Has abierto un enlace con progreso de Cheesmaster.</p><p class="ln"><b>Trae:</b> ${escH(bkSummary(trfIn).replace(/^Copia del /,'del '))}</p>${here?`<p class="ln"><b>Ahora aquí:</b> ${escH(here)}</p><p class="warn">Cargarlo sustituye todo el progreso de este dispositivo.</p>`:''}<div class="lact"><button class="btn pri" data-a="trfyes">Cargar este progreso</button><button class="btn" data-a="trfno">Ahora no</button></div></div>`;
+  ov.innerHTML=`<div class="trfsheet" role="dialog" aria-modal="true" aria-labelledby="trfT"><h2 id="trfT">¿Cargar este progreso?</h2><p class="ln">Has abierto un enlace con progreso de Ajedraco.</p><p class="ln"><b>Trae:</b> ${escH(bkSummary(trfIn).replace(/^Copia del /,'del '))}</p>${here?`<p class="ln"><b>Ahora aquí:</b> ${escH(here)}</p><p class="warn">Cargarlo sustituye todo el progreso de este dispositivo.</p>`:''}<div class="lact"><button class="btn pri" data-a="trfyes">Cargar este progreso</button><button class="btn" data-a="trfno">Ahora no</button></div></div>`;
   try{ov.querySelector('[data-a=trfno]').focus()}catch(e){}}
 
 function bkCard(){
   const last=store.get('bkLast',''),days=last?dnum(today())-dnum(last):null;
   let x=`<article class="card"><h2>Copia de seguridad</h2><p class="sub">Tu progreso (Elo, racha, partidas, errores, Ruta, rivales…) solo está guardado en este navegador: si borras sus datos o cambias de móvil, se pierde.</p>`;
   if(days==null&&games.length>=3||days>30)x+=`<p class="warn">${days==null?'Aún no has guardado ninguna copia.':`Tu última copia es de hace ${days} días.`}</p>`;
-  if(iosWeb())x+=`<p class="warn">En iPhone y iPad, añade Cheesmaster a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): si la usas solo en Safari, puede borrar tus datos tras unos días sin abrirla.</p>`;
+  if(iosWeb())x+=`<p class="warn">En iPhone y iPad, añade Ajedraco a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): si la usas solo en Safari, puede borrar tus datos tras unos días sin abrirla.</p>`;
   else if(persistOK)x+=`<p class="sub">Este navegador protege tus datos: no los borrará aunque le falte espacio.</p>`;
   x+=`<div class="lact"><button class="btn pri" data-a="bkfile">Guardar copia</button><button class="btn" data-a="bkcode">Copiar código</button></div>`;
   x+=`<p class="note">El archivo lo guarda todo. El código es más corto, sin los análisis de las partidas${clones.length||expG.length?', los clones ni las partidas añadidas al explorador':''}, para enviártelo por mensaje.${days!=null&&days<=30?` Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}.`:''}</p>`;
@@ -3389,7 +3407,7 @@ function jefeGo(n){
 function rpgJefe(n,res,clean){
   const J=REG[n-1];if(!J||!rpg)return;const won=res==='w'&&clean,first=won&&!rpg.jefes[n];
   game.jefeEnd={n,res,won,first};
-  if(first){rpg.jefes[n]=today();rpgGain(RPG_JEFE,'Jefe vencido: '+J.c);rpg.q.push({k:'jefe',n});rpgSave()}}
+  if(first){rpg.jefes[n]=today();rpgGain(RPG_JEFE,'Jefe vencido: '+J.c);rpg.q.push({k:'jefe',n});rpgSave();if(typeof casTreasure==='function')casTreasure(n)}}
 // novedades que trae subir del nivel «a» al «b»
 function rpgUnl(a,b){const out=[];for(const k of['tab','pcs','frm'])for(const it of RWD[k])if(!it.reg&&!it.maz&&it.lv>a&&it.lv<=b)out.push([k,it]);
   for(const it of rpgTits())if(!it.reg&&!it.maz&&!it.auto&&it.lv>a&&it.lv<=b)out.push(['tit',it]);return out}
@@ -3410,7 +3428,7 @@ function rpgEmb(L,s){const T=RPG_TIER(L);
 // ---------- cabecera: tu nivel ----------
 function lvPill(){
   const e=$('lvPill');if(!e)return;e.hidden=!rpgOn||!rpg;if(e.hidden)return;const P=rpgLv(),C=2*Math.PI*15;
-  const h=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${P.f>0?`<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(C*P.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>`:''}</svg><b class="pn">${P.lv}</b> <span>nivel</span>${casChestOk()?'<i class="pdot" aria-hidden="true"></i>':''}<span class="vh">: tu personaje y tu castillo, ${rpgTitle()}.${casChestOk()?' Tienes el cofre del día sin abrir.':''} ${P.lv<RPG_MAX?`${fmtN(P.in)} de ${fmtN(P.need)} puntos de experiencia para el nivel ${P.lv+1}.`:'Nivel máximo.'}</span>`;
+  const h=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/>${P.f>0?`<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(C*P.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/>`:''}</svg><b class="pn ph">${casHead(24)}</b><span>nivel ${P.lv}</span>${casChestOk()?'<i class="pdot" aria-hidden="true"></i>':''}<span class="vh">: tu personaje y tu castillo, ${rpgTitle()}.${casChestOk()?' Tienes el cofre del día sin abrir.':''} ${P.lv<RPG_MAX?`${fmtN(P.in)} de ${fmtN(P.need)} puntos de experiencia para el nivel ${P.lv+1}.`:'Nivel máximo.'}</span>`;
   if(h!==e.dataset.h){e.innerHTML=h;e.dataset.h=h}}
 // ---------- tu castillo y tu dragón ----------
 // Monedas: salen de todo lo que da experiencia (1 por cada 4 XP; ganar a un rival más fuerte da más XP y, por tanto,
@@ -3442,11 +3460,18 @@ const CAS_SH=[  // tienda: solo aspecto
   {id:'h-gorro',k:'hat',n:'Gorro de lana',c:30},{id:'h-mago',k:'hat',n:'Sombrero de mago',c:70,r:['topics',3,'Completa 3 temas de la Ruta']},{id:'h-corona',k:'hat',n:'Corona',c:150,r:['reg',1,'Conquista una región de la Ruta']},{id:'h-bufanda',k:'hat',n:'Bufanda',c:35},
   {id:'b-rojo',k:'ban',n:'Estandarte rojo',c:0,v:'#c8402f'},{id:'b-azul',k:'ban',n:'Estandarte azul',c:25,v:'#2f62b8'},{id:'b-verde',k:'ban',n:'Estandarte verde',c:25,v:'#2f8a46'},
   {id:'b-oro',k:'ban',n:'Estandarte dorado',c:80,v:'#d9a520',r:['logros',20,'Consigue 20 logros']},
+  {id:'x-prad',k:'col',n:'Verde pradera',v:'#6cbf4a',tr:1},{id:'x-bosq',k:'ban',n:'Estandarte del bosque',v:'#3c6e2f',tr:2},{id:'x-cobre',k:'col',n:'Cobre del desfiladero',v:'#c4703a',tr:3},
+  {id:'x-hielo',k:'ban',n:'Estandarte de hielo',v:'#8fc6e8',tr:4},{id:'x-plata',k:'col',n:'Plata de la cumbre',v:'#b9c3cc',tr:5},
   {id:'t-pelota',k:'toy',n:'Pelota',c:20},{id:'t-cometa',k:'toy',n:'Cometa',c:45},{id:'t-tesoro',k:'toy',n:'Cofre de juguete',c:90,r:['puz',50,'Resuelve 50 desafíos']}];
+const CAS_TRM=n=>40+n*20;   // monedas del tesoro de la región n
+const casTr=n=>CAS_SH.find(x=>x.tr===n);
+// al vencer a un jefe por primera vez (y, para quien ya los había vencido, la primera vez que abre esta versión)
+function casTreasure(n,quiet){if(!cas.trs)cas.trs={};if(cas.trs[n])return;const it=casTr(n),m=CAS_TRM(n),J=REG[n-1];cas.trs[n]=today();if(it)cas.own[it.id]=1;cas.m+=m;cas.tot+=m;casSave();
+  if(!quiet)toastQ(`¡Tesoro ${J?regDe(J):''}! ${it?it.n+' y ':''}${m} monedas para tu castillo.`)}
 const CAS_TIPS=['¿Sabías que el caballo es la única pieza que salta?','Antes de mover, mira qué amenaza tu rival.','Saca los caballos y los alfiles antes que la dama.',
   'Enroca pronto: tu rey estará más seguro.','Una pieza sin defender es una pieza en peligro.','En el final, el rey también ataca: ¡úsalo!',
   'Si no sabes qué hacer, mejora tu peor pieza.','Jaques, capturas y amenazas: míralos siempre, los tuyos y los del rival.'];
-const casNew=()=>({m:0,tot:0,b:{},pet:{n:'',g:0,col:'c-verde',hat:'',toy:''},own:{'c-verde':1,'b-rojo':1},ban:'b-rojo',chest:'',act:'',pd:''});
+const casNew=()=>({m:0,tot:0,b:{},pet:{n:'',g:0,col:'c-verde',hat:'',toy:''},own:{'c-verde':1,'b-rojo':1},ban:'b-rojo',chest:'',act:'',pd:'',pr:null,epk:null,pend:0});
 let cas=(()=>{const c=store.get('cas',null);if(!c||typeof c!=='object')return casNew();const N=casNew();const r=Object.assign(N,c);
   for(const k of['b','own'])if(!r[k]||typeof r[k]!=='object')r[k]=N[k];r.pet=Object.assign(N.pet,r.pet||{});if(!isFinite(r.m)||r.m<0)r.m=0;return r})();
 let casUI={tip:'',tipT:0,buy:''};
@@ -3460,7 +3485,7 @@ function casEarn(xp){const n=casCoins(xp);if(!n)return 0;cas.m+=n;cas.tot+=n;cas
 const casChestOk=()=>cas.act===today()&&cas.chest!==today();
 function casChest(){if(!casChestOk())return;const n=15+Math.floor(Math.random()*26);cas.m+=n;cas.tot+=n;cas.chest=today();
   // a veces, además, un regalo de la tienda que aún no tienes (de los baratos)
-  let gift=null;if(Math.random()<.25){const L=CAS_SH.filter(x=>!cas.own[x.id]&&x.c>0&&x.c<=45&&casReqOk(x.r));if(L.length){gift=L[Math.floor(Math.random()*L.length)];cas.own[gift.id]=1}}
+  let gift=null;if(Math.random()<.25){const L=CAS_SH.filter(x=>!x.tr&&!cas.own[x.id]&&x.c>0&&x.c<=45&&casReqOk(x.r));if(L.length){gift=L[Math.floor(Math.random()*L.length)];cas.own[gift.id]=1}}
   casSave();sfx('lv');casUI.tip=`¡Cofre del día: ${n} monedas${gift?` y ${gift.n.toLowerCase()}`:''}!`;casUI.tipT=Date.now();render()}
 function casUp(id){const B=CAS_B.find(b=>b.id===id),l=casLv(id);if(!B||l>=3)return;const c=B.c[l],rq=B.r[l];
   if(!casReqOk(rq)){toast(`Para mejorarlo: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}.`);return}
@@ -3469,9 +3494,10 @@ function casUp(id){const B=CAS_B.find(b=>b.id===id),l=casLv(id);if(!B||l>=3)retu
 function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
   if(s0>=casCap()&&(s0===CAS_ST.length-1||cas.pet.g+F.g>=CAS_ST[s0+1].g)){toast(s0===CAS_ST.length-1?'Tu dragón ya es un gran dragón.':'Para seguir creciendo necesita un nido más grande: mejóralo en «Construir».');return}
   if(cas.m<F.c){toast(`Te faltan ${F.c-cas.m} monedas.`);return}
-  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');
+  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');if(s1>s0)later(()=>casCelebrate(s1),250);
   casUI.tip=s1>s0?(s0===0?'¡Ha nacido tu dragón! Ponle nombre.':`¡Ha crecido! Ya es ${CAS_ST[s1].n.toLowerCase()}.`):['¡Ñam!','¡Qué rico!','¡Gracias!','¡Más, más!'][Math.floor(Math.random()*4)];casUI.tipT=Date.now();render()}
 function casBuy(id){const it=CAS_SH.find(x=>x.id===id);if(!it)return;
+  if(it.tr&&!cas.own[id]){const J=REG[it.tr-1];toast(`Es el tesoro ${J?regDe(J):''}: vence a su jefe en la Ruta.`);return}
   if(!cas.own[id]&&!casReqOk(it.r)){toast(`Para conseguirlo: ${casReqTxt(it.r).replace(/^./,m=>m.toLowerCase())}.`);return}
   if(!cas.own[id]){if(cas.m<it.c){toast(`Te faltan ${it.c-cas.m} monedas.`);return}cas.m-=it.c;cas.own[id]=1;sfx('end')}
   // comprar o tocar algo tuyo: te lo pones (tocar lo que llevas puesto en sombreros o juguetes: te lo quitas)
@@ -3484,15 +3510,16 @@ function casPet(){const s=casStage();if(!s){casUI.tip='Todavía es un huevo: dal
   casUI.tipT=Date.now();render()}
 // ---------- dibujo ----------
 const casCol=()=>(CAS_SH.find(x=>x.id===cas.pet.col)||CAS_SH[0]).v,casBan=()=>(CAS_SH.find(x=>x.id===cas.ban)||CAS_SH.find(x=>x.k==='ban')).v;
-function casDragon(sz,happy){const s=casStage(),c=casCol(),dk='rgba(0,0,0,.28)';
+function casDragon(sz,happy,fit){const s=casStage(),c=casCol(),dk='rgba(0,0,0,.28)';
   if(!s)return`<svg class="dragon egg" viewBox="0 0 60 60" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="30" cy="54" rx="15" ry="3.5" fill="rgba(0,0,0,.18)"/><path d="M30 8c11 0 18 18 18 29s-8 17-18 17-18-6-18-17S19 8 30 8z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="24" cy="26" r="4" fill="${c}" opacity=".8"/><circle cx="36" cy="38" r="5" fill="${c}" opacity=".8"/><circle cx="27" cy="44" r="3" fill="${c}" opacity=".8"/></svg>`;
-  const k=[0,.62,.74,.86,.95,1][s],wing=s>=2,horn=s>=4,big=s>=5;
-  const eye=happy?'<path d="M-4 -1q4-4 8 0" stroke="#1c1410" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="0" cy="0" r="3.2" fill="#1c1410"/><circle cx="1" cy="-1.2" r="1.1" fill="#fff"/>';
+  const k=fit?1:[0,.62,.74,.86,.95,1][s],wing=s>=2,horn=s>=4,big=s>=5;   // fit: llena el sitio (el avatar pequeño)
+  const sad=happy==='sad';if(sad)happy=false;
+  const eye=happy?'<path d="M-4 -1q4-4 8 0" stroke="#1c1410" stroke-width="2" fill="none" stroke-linecap="round"/>':'<circle cx="0" cy="0" r="3.2" fill="#1c1410"/><circle cx="1" cy="-1.2" r="1.1" fill="#fff"/>'+(sad?'<path d="M-6 -7l7 2" stroke="#1c1410" stroke-width="1.8" stroke-linecap="round"/>':'');
   const hat=cas.pet.hat==='h-gorro'?`<path d="M38 13q8-12 16 0z" fill="#d4523f"/><circle cx="46" cy="4" r="3" fill="#fff"/><rect x="37" y="11" width="18" height="4" rx="2" fill="#fff"/>`
     :cas.pet.hat==='h-mago'?`<path d="M36 15l10-22 10 22z" fill="#3b3fa3"/><circle cx="44" cy="5" r="1.4" fill="#ffd54a"/><circle cx="49" cy="10" r="1.1" fill="#ffd54a"/><ellipse cx="46" cy="15" rx="13" ry="3" fill="#2c2f80"/>`
     :cas.pet.hat==='h-corona'?`<path d="M37 14l2-10 5 6 3-8 3 8 5-6 2 10z" fill="#f2c230" stroke="#a87a12" stroke-width="1"/><circle cx="47" cy="9" r="1.5" fill="#d4523f"/>`
     :cas.pet.hat==='h-bufanda'?`<path d="M33 40q13 6 26 0l1 5q-14 6-28 0z" fill="#d4523f"/><path d="M52 44l3 10-5 1-2-10z" fill="#b8432f"/>`:'';
-  return`<svg class="dragon${happy?' happy':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><g transform="translate(50 76) scale(${k}) translate(-50 -76)">
+  return`<svg class="dragon${happy?' happy':''}${sad?' sad':''}" viewBox="0 0 100 80" width="${sz*1.25}" height="${sz}" aria-hidden="true"><g transform="translate(50 76) scale(${k}) translate(-50 -76)">
     <ellipse cx="50" cy="76" rx="${big?30:24}" ry="4" fill="rgba(0,0,0,.18)"/>
     <path d="M30 60q-22 0-24-14q6 8 20 6z" fill="${c}"/><path d="M6 46l-4-6 8 2z" fill="${c}"/>
     ${wing?`<path d="M44 36q-14-${big?26:18}-30-${big?16:10}q12 4 14 14q-8-4-14-2q12 6 18 12z" fill="${c}" stroke="${dk}" stroke-width="1"/>`:''}
@@ -3501,7 +3528,7 @@ function casDragon(sz,happy){const s=casStage(),c=casCol(),dk='rgba(0,0,0,.28)';
     <circle cx="57" cy="32" r="${s>=3?15:16}" fill="${c}"/><ellipse cx="68" cy="38" rx="9" ry="7" fill="${c}"/>
     <circle cx="72" cy="36" r="1.3" fill="${dk}"/><circle cx="74" cy="39" r="1.3" fill="${dk}"/>
     ${horn?'<path d="M48 20l-4-12 9 9zM60 18l2-13 5 12z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width=".8"/>':'<path d="M50 19l-1-6 5 4zM60 17l2-6 3 6z" fill="#f4ecd8"/>'}
-    <g transform="translate(60 30)">${eye}</g><path d="M64 43q4 3 8 0" stroke="#1c1410" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <g transform="translate(60 30)">${eye}</g><path d="${sad?'M64 45q4-3 8 0':'M64 43q4 3 8 0'}" stroke="#1c1410" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <circle cx="54" cy="38" r="3" fill="#f28c8c" opacity=".55"/>${hat}</g></svg>`}
 function casScene(){const T=casLv('torre'),M=casLv('mur'),N=casLv('nido'),Bi=casLv('bib'),J=casLv('jar'),Ba=casLv('band'),bc=casBan();
   const flag=(x,y)=>Ba?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-18}" stroke="#5b4a3a" stroke-width="1.5"/><path d="M${x} ${y-18}l14 4-14 5z" fill="${bc}"/>`:'';
@@ -3546,17 +3573,126 @@ function casTab(){const s=casStage(),cap=casCap(),nx=CAS_ST[s+1],P=cas.pet,tip=c
   x+=`<h3 class="lab">Tu dragón</h3><div class="caspc"><label class="vh" for="casName">Nombre de tu dragón</label><input id="casName" class="rpgnm" maxlength="16" placeholder="${s?'Ponle nombre':'(cuando nazca, ponle nombre)'}" autocomplete="off" spellcheck="false" value="${escH(P.n||'')}"${s?'':' disabled'}>
     <p class="sub">${CAS_ST[s].n}${nx?` · ${fmtN(Math.max(0,nx.g-P.g))} de comida para ${nx.n.toLowerCase()}`:' · ¡ya no puede crecer más!'}</p>
     ${nx?`<div class="xpb"><i style="width:${Math.min(100,(P.g-CAS_ST[s].g)/(nx.g-CAS_ST[s].g)*100).toFixed(0)}%"></i></div>`:''}
-    ${s>=cap&&nx?'<p class="warn">Para que siga creciendo, mejora el nido del dragón.</p>':''}</div>
+    ${s>=cap&&nx?`<p class="warn">Para que siga creciendo, mejora el nido del dragón.${cas.pend>0?` Tiene guardados ${fmtN(cas.pend)} de crecimiento para entonces.`:''}</p>`:''}</div>
     <div class="casfood">${CAS_F.map(f=>{const lk=!casReqOk(f.r);return`<button class="casf${lk?' lk':''}" data-a="casfeed" data-v="${f.id}"${cas.m<f.c||lk?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(f.r))}"`:''}><span class="e" aria-hidden="true">${lk?'🔒':f.e}</span><span>${f.n}</span><small>${coin(f.c)} · +${f.g}</small></button>`}).join('')}</div>`;
   // construir
   x+=`<h3 class="lab">Construir</h3><p class="sub" style="margin:-2px 0 8px">Algunas mejoras piden, además de monedas, algo de lo que aprendes o juegas.</p><div class="topics">${CAS_B.map(B=>{const l=casLv(B.id),c=B.c[l],rq=l<3?B.r[l]:null,lk=!casReqOk(rq);return`<button class="topic casb${lk?' lk':''}" data-a="casup" data-v="${B.id}"${l>=3?' disabled':cas.m<c||lk?' aria-disabled="true"':''}><span class="tick" aria-label="nivel ${l} de 3">${l}/3</span><span class="tt">${B.n}<small>${lk?`🔒 Para el nivel ${l+1}: ${casReqTxt(rq).replace(/^./,m=>m.toLowerCase())}`:B.d}</small></span><span class="rr">${l>=3?'✓':coin(c)}</span></button>`}).join('')}</div>`;
   // tienda
   const grp=(k,t)=>`<p class="lab" style="margin-top:12px">${t}</p><div class="chips casshop">${CAS_SH.filter(i=>i.k===k).map(i=>{const own=!!cas.own[i.id],on=i.k==='col'?P.col===i.id:i.k==='ban'?cas.ban===i.id:i.k==='hat'?P.hat===i.id:P.toy===i.id;
+    if(i.tr&&!own){const J=REG[i.tr-1];return`<button class="chip" data-a="casbuy" data-v="${i.id}" aria-disabled="true" title="Tesoro ${J?regDe(J):''}">🔒 ${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n} · tesoro</button>`}
     const lk=!own&&!casReqOk(i.r);return`<button class="chip${on?' on':''}" data-a="casbuy" data-v="${i.id}" aria-pressed="${on}"${!own&&(cas.m<i.c||lk)?' aria-disabled="true"':''}${lk?` title="${escH(casReqTxt(i.r))}"`:''}>${lk?'🔒 ':''}${i.v?`<i class="sw" style="background:${i.v}" aria-hidden="true"></i>`:''}${i.n}${own?'':` · ${coin(i.c)}`}</button>`}).join('')}</div>`;
   x+=`<h3 class="lab">Tienda</h3>${grp('col','Color del dragón')}${grp('hat','Para ponerse')}${grp('toy','Juguetes (tócalo para jugar)')}${grp('ban','Estandartes')}`;
-  x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva 🔒 pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
+  x+=`<details class="rpgd"><summary>Cómo se ganan monedas</summary><ul><li>Con todo lo que te da experiencia: 1 moneda por cada 4 XP. Ganar a un rival más fuerte que tú da más.</li><li>Cada día, cuando hayas hecho algo (una partida, un desafío, una lección…), puedes abrir el <b>cofre del día</b>: de 15 a 40 monedas y, a veces, un regalo.</li><li>Lo que lleva 🔒 pide algo más: completar temas de la Ruta, resolver desafíos, ganar partidas, analizarlas, mantener la racha o conseguir logros. Tócalo y te dice qué falta.</li><li>Tu dragón crece comiendo y también con tu ajedrez: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros pasos (+5) y cada récord de Elo.</li><li>Cada jefe de la Ruta guarda un tesoro para tu castillo: un color o un estandarte que no se compran, y monedas.</li><li>Nada se pierde si no juegas: tu dragón te espera.</li></ul></details>`;
   return x}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='casName'){cas.pet.n=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,16);casSave();render()}});
+// ---------- tu dragón junto al tablero ----------
+// Mira la partida contigo y reacciona: tus capturas y las de la máquina, el enroque, el jaque, una jugada tuya que
+// empeora mucho la posición (lo dice después de que la máquina haya respondido: no avisa antes) y el final.
+// Solo con el modo aventura y si no lo has quitado en «Más opciones». Tocarlo: un consejo.
+let petOn=store.get('petOn',true)!==false;
+const petUI={n:-1,g:null,ev:null,last:-9,cast:false,said:'',mood:'',t:0,over:''};
+const PET_PN={p:'peón',n:'caballo',b:'alfil',r:'torre',q:'dama'},PET_V={p:1,n:3,b:3,r:5,q:9};
+const petShow=()=>!!(rpgOn&&petOn&&tab==='play'&&!act&&game);
+function petSay(t,mood){petUI.said=t;petUI.mood=mood||'';petUI.t=Date.now();petUI.last=moves.length;
+  clearTimeout(petSay.h);petSay.h=setTimeout(()=>{petUI.said='';petUI.mood='';const e=$('petSay');if(e)e.hidden=true;petPaint()},3800)}
+const petPick=L=>L[Math.floor(Math.random()*L.length)];
+// mira qué ha cambiado desde el último pintado (una vez por jugada) y elige qué decir
+function petWatch(){
+  if(!game||game!==petUI.g){petUI.g=game;petUI.n=moves.length;petUI.ev=null;petUI.cast=false;petUI.over='';petUI.last=-9;
+    if(game&&casStage()&&!over&&moves.length<=(game.base||0)+1)petSay(petPick([cas.pet.n?`¡A jugar! Estoy contigo.`:'¡A jugar!','¡Vamos allá!','Esta la ganamos.']),'happy');return}
+  if(over&&petUI.over!==over){petUI.over=over;const w=over.indexOf('Has ganado')>=0,l=over.indexOf('Gana la máquina')>=0||/rendido|abandonado/.test(over);
+    petSay(w?petPick(['¡Hemos ganado! ¡Bien jugado!','¡Victoria! ¡Qué partidón!']):l?petPick(['La próxima la ganamos.','Ánimo: mira tus fallos y lo hacemos mejor.']):petPick(['Tablas. ¡Bien defendido!','Tablas: nadie ha podido con nadie.']),w?'happy':l?'sad':'');return}
+  if(over||moves.length===petUI.n)return;
+  const n=moves.length,m=moves[n-1],mine=m&&cOf(m.p)===pc,duoG=!!game.duo;petUI.n=n;if(!m||duoG)return;
+  const cap=m.c?m.c.toLowerCase():'',cv=PET_V[cap]||0,yev=e=>e==null?null:(pc==='w'?e:-e);
+  let say=null,mood='',hi=false;
+  if(!mine&&T===pc){const ev=yev(evalW);   // ya ha respondido la máquina: ¿tu jugada anterior era mala?
+    if(petUI.ev!=null&&ev!=null&&petUI.ev-ev>=250&&petUI.ev>-600&&Math.abs(ev)<MATE/2){say=petPick(['Uf… esa jugada tuya no me ha gustado.','Ay… creo que ahí nos hemos equivocado.','Hmm, eso nos ha costado algo. ¡Concéntrate!']);mood='sad';hi=true}
+    petUI.ev=ev}
+  if(!say&&!mine&&cv>=3){say=petPick([`¡Ay, mi ${PET_PN[cap]}!`,`Nos ha comido un${cap==='r'||cap==='q'?'a':''} ${PET_PN[cap]}…`]);mood='sad';hi=true}
+  if(!say&&mine&&cv>=3){say=petPick([`¡Ñam! Un${cap==='r'||cap==='q'?'a':''} ${PET_PN[cap]}.`,`¡Bien! Nos llevamos su ${PET_PN[cap]}.`]);mood='happy';hi=cv>=5}
+  if(!say&&mine&&(m.fl===3||m.fl===4)&&!petUI.cast){petUI.cast=true;say='¡Bien enrocado! Tu rey está a salvo.';mood='happy'}
+  if(!say&&mine&&m.pr){say='¡Coronación! ¡Qué bien!';mood='happy';hi=true}
+  if(!say&&mine&&/[+]$/.test(m.san||'')&&Math.random()<.5){say='¡Jaque!';mood='happy'}
+  if(say&&(hi||n-petUI.last>=4))petSay(say,mood)}
+function petPaint(){const b=$('petMini'),s=$('petSay'),row=$('evalrow');if(!b)return;const on=petShow();b.hidden=!on;row.classList.toggle('pet',on);
+  if(!on){s.hidden=true;return}
+  const mood=petUI.said?petUI.mood:'';b.innerHTML=casDragon(30,mood==='happy'?true:mood==='sad'?'sad':false,true);
+  b.setAttribute('aria-label',`${cas.pet.n||'Tu dragón'}: tócalo y te da un consejo`);
+  s.hidden=!petUI.said;if(petUI.said)s.textContent=petUI.said}
+function petSync(){casSync();if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
+function petPoke(){if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petPick(CAS_TIPS),'happy');petPaint()}
+
+// ---------- tu dragón crece con tu ajedrez ----------
+// Además de la comida: cada tema de la Ruta (+8), examen aprobado (+25), región conquistada (+40), lección de Primeros
+// pasos (+5) y cada récord de Elo (+1 por cada 2 puntos por encima del anterior). Si el nido no le deja crecer más,
+// lo que sobra se guarda (cas.pend) y llega al mejorar el nido.
+const casPts=()=>Object.keys(prog.t).filter(k=>prog.t[k]).length*8+Object.values(prog.ex).filter(e=>e&&e.p&&e.g).length*25+(rpg?Object.keys(rpg.jefes).filter(k=>rpg.jefes[k]).length:0)*40+(typeof ppDone==='function'?ppDone():0)*5;
+const casMaxG=()=>{const c=casCap();return c>=CAS_ST.length-1?Infinity:CAS_ST[c+1].g-1};
+function casGrow(n){if(!(n>0))return 0;const room=Math.max(0,casMaxG()-cas.pet.g),add=Math.min(n,room);cas.pet.g+=add;cas.pend=(cas.pend||0)+n-add;return add}
+function casSync(){let n=0,why='';
+  if(rpg){const L=REG.filter(J=>rpg.jefes[J.n]&&!(cas.trs&&cas.trs[J.n]));   // tesoros de jefes que ya habías vencido
+    if(L.length){for(const J of L)casTreasure(J.n,true);toastQ(`Tesoros de ${L.length===1?'la región que ya conquistaste':'las regiones que ya conquistaste'}: míralos en tu castillo.`)}}
+  const P=casPts();if(cas.pr==null)cas.pr=0;
+  if(P>cas.pr){n+=P-cas.pr;cas.pr=P;why='con lo que has aprendido'}
+  const e=coach.elo;if(e!=null){if(cas.epk==null)cas.epk=e;else if(e>cas.epk){n+=Math.round((e-cas.epk)/2);cas.epk=e;if(!why)why='con tu récord de Elo'}}
+  const s0=casStage();
+  if(!s0){if(n){cas.pend=(cas.pend||0)+n;casSave()}return}   // aún es un huevo: lo ganado le espera
+  // lo guardado (el nido no le dejaba, o aún era un huevo) llega cuando ya cabe
+  if(cas.pend>0&&casMaxG()>cas.pet.g){n+=cas.pend;cas.pend=0;if(!why)why='ahora que tiene sitio para crecer'}
+  if(!n){if(P!==cas.pr)casSave();return}
+  const add=casGrow(n);casSave();   // lo que no cabe, casGrow lo guarda en cas.pend
+  const s1=casStage(),N=cas.pet.n||'Tu dragón';
+  if(s1>s0){toastQ(`¡${N} ha crecido ${why}!`);casCelebrate(s1)}else if(add>=5)toastQ(`${N} crece ${why} (+${add}).`)}
+// ---------- tu dragón en toda la app ----------
+// La cabeza (para la cabecera): el huevo si aún no ha nacido.
+function casHead(sz){const s=casStage(),c=casCol();
+  if(!s)return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M20 6c7 0 11 11 11 18s-5 11-11 11S9 31 9 24 13 6 20 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="16" cy="18" r="2.6" fill="${c}" opacity=".8"/><circle cx="24" cy="26" r="3.2" fill="${c}" opacity=".8"/></svg>`;
+  return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M11 13 8 3l8 6zM29 13l3-10-8 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1"/><circle cx="20" cy="20" r="13" fill="${c}"/><ellipse cx="20" cy="27" rx="8.5" ry="5.5" fill="#f6e7b8" opacity=".55"/>
+    <circle cx="15" cy="18" r="3.3" fill="#fff"/><circle cx="25" cy="18" r="3.3" fill="#fff"/><circle cx="15.7" cy="18.6" r="1.9" fill="#1c1410"/><circle cx="25.7" cy="18.6" r="1.9" fill="#1c1410"/>
+    <circle cx="17.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="22.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="10.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/><circle cx="29.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/></svg>`}
+// Lo que dice tu dragón en un panel (desafíos, temas, repaso): solo si ya ha nacido y está el modo aventura
+const petOk=()=>rpgOn&&casStage()>0;
+const petName=()=>escH(cas.pet.n||'Tu dragón');
+function petLine(t,mood){return petOk()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,mood,true)}</span><b>${petName()}:</b> ${t}</p>`:''}
+// la misma frase mientras no cambia el ejercicio (render pinta muchas veces)
+const petPickS=(L,k)=>L[Math.abs(k|0)%L.length];
+function petEx(e,ok){if(!petOk()||!act)return'';const k=(act.i||0)+(e&&e.r||0)+(pst.n||0);
+  if(act.st==='ok'){if(act.kind==='reto'){if(act.shown)return petLine(petPickS(['Mírala bien: la próxima la vemos a la primera.','Esta era difícil. Fíjate en la primera jugada: es la clave.'],k),false);
+      if(act.hinted)return petLine('Con pista también se aprende. La próxima, sin ella.',true);
+      if(ok&&pst.st>=3)return petLine(`¡${pst.st} seguidos! ¡Qué racha llevamos!`,true);
+      return petLine(ok?petPickS(['¡Bien visto!','¡Eso es! Lo has visto rápido.','¡Toma ya!'],k):'Resuelto. A la próxima, a la primera.',ok)}
+    return petLine(ok?petPickS(['¡Eso es!','¡Muy bien!','¡Así se hace!'],k):'Resuelto. ¡Bien!',ok)}
+  if(act.st==='ask'&&act.msg)return petLine(petPickS(['Casi… mira otra vez qué amenaza el rival.','Hmm, esa no. Busca jaques, capturas y amenazas.','No pasa nada: vuelve a mirarlo con calma.'],k),'sad');
+  if(act.st==='bad')return petLine('No te preocupes: con la flecha lo ves. Seguimos.','sad');
+  return''}
+// ---------- celebración cuando crece ----------
+// Al pasar de etapa: una ventana con su forma nueva y lo que le falta para la siguiente. Si estás en medio de una partida,
+// espera a que acabe. En las pruebas (rpgQuiet) no sale sola.
+const casBusy=()=>tab==='play'&&!act&&game&&!over;
+function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()){cas.cel=s1;casSave();return}casCelShow(s1)}
+function casCelShow(s1){cas.cel=0;casSave();const N=petName(),nx=CAS_ST[s1+1],cap=casCap();
+  petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
+    <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
+    ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
+// ventana del dragón (celebración y saludo): Escape o tocar fuera la cierra
+function petDlg(h){let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
+  $('petIn').innerHTML=h;el.hidden=false;document.body.classList.add('noscroll');const b=el.querySelector('[data-pd]');if(b)b.focus()}
+function petDlgClose(go){const el=$('petDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');
+  if(go==='cas')rpgShow(true,'cas');else if(go&&go.startsWith('plan')){const t=document.createElement('button');t.dataset.a='plan';t.dataset.i=go.slice(4);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}else render()}
+document.addEventListener('click',e=>{const el=$('petDlg');if(!el||el.hidden)return;const b=e.target.closest('#petDlg [data-pd]');if(b){petDlgClose(b.dataset.pd);return}if(e.target===el)petDlgClose()});
+document.addEventListener('keydown',e=>{const el=$('petDlg');if(!el||el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();petDlgClose();return}
+  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-pd]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+// ---------- saludo del día ----------
+// La primera vez que abres la app cada día: te saluda, te recuerda la racha y te propone por dónde empezar (tu plan).
+const greetNeed=()=>!rpgQuiet&&petOk()&&store.get('greet','')!==today()&&!location.hash&&!helloNeed()&&!ajdNeed();
+function greetShow(){store.set('greet',today());const h=new Date().getHours(),R=rachaNow(),P=plan()[0];
+  const hola=h<6?'¡Buenas noches!':h<13?'¡Buenos días!':h<21?'¡Buenas tardes!':'¡Buenas noches!';
+  const rt=R.cur>0?(R.today?`Hoy ya llevamos racha: ${R.cur} ${R.cur===1?'día':'días'}.`:`Llevamos ${R.cur} ${R.cur===1?'día':'días'} seguidos: ¡hoy no la rompamos!`):'Hoy empezamos racha nueva.';
+  petDlg(`<div class="hrow">${casDragon(60,true)}<h2 id="petT">${hola} Soy ${petName()}.</h2></div><p class="ln">${rt}${casChestOk()?' Y el cofre del día te espera en el castillo.':''}</p>
+    ${P?`<p class="lab" style="margin-top:12px">Hoy te propongo</p><div class="topics"><button class="topic" data-pd="plan0"><span class="tick">1</span><span class="tt">${P.t}<small>${P.d}</small></span></button></div>`:''}
+    <div class="lact"><button class="btn" data-pd="ok">Ahora no</button></div>`)}
 // ---------- hoja del personaje ----------
 let rpgUI={open:false,tab:'cas',eq:'tab',ret:null};
 const RPG_AB={tac:'TÁC',calc:'CÁL',vis:'VIS',juic:'JUI',aper:'APE',fin:'FIN'};
@@ -3650,11 +3786,12 @@ function regMap(rec){
     <path d="M238 70 296 2 ${W} 52V70Z" class="mm"/><path d="M286 14 296 2 306 14l-5 4-5-5-5 6Z" class="ms"/>
     </g><path d="${all}" class="mp"/><path d="${dn}" class="mpd"/></svg>`;
   const nodes=REG.map((J,i)=>{const lv=LEVELS.find(l=>l.n===J.n);if(!lv)return'';const s=levelStats(lv),w=rpg&&rpg.jefes[J.n],cur=J.n===rec&&!w,boss=s.examOk&&!w;
-    return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}"><span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
+    const fly=J.n===rec&&rpgOn&&casStage()?`<span class="rdrag" aria-hidden="true">${casDragon(24,false,true)}</span>`:'';
+    return `<button class="rnode${w?' won':''}${cur?' cur':''}${boss?' boss':''}" style="left:${REG_P[i][0]}%;top:${REG_P[i][1]}%" data-a="regto" data-v="${J.n}">${fly}<span class="rn" aria-hidden="true">${w?'⚑':J.n}</span><span class="rl">${J.c}</span><span class="vh">: región ${J.n}, ${J.nm}${w?', conquistada':cur?', estás aquí':boss?', jefe esperando':''}</span>${boss?'<i class="rbadge" aria-hidden="true">⚔</i>':''}</button>`}).join('');
   return `<div class="rmapv">${svg}${nodes}</div>`}
 function jefeBox(lv,s){
   const J=REG[lv.n-1],R=J&&RIVM[J.jefe];if(!R)return'';const w=rpg&&rpg.jefes[J.n],f=RIV_F[R.id],rk=J.rw[0],ri=RWD[rk].find(x=>x.id===J.rw[1]);
-  const rw=`título «${J.tit[rpgGi()]}»${ri?`, ${RWK[rk].toLowerCase()} ${ri.n}`:''} y ${RPG_JEFE} XP`;
+  const tr=typeof casTr==='function'&&casTr(J.n),rw=`título «${J.tit[rpgGi()]}»${ri?`, ${RWK[rk].toLowerCase()} ${ri.n}`:''}, ${RPG_JEFE} XP${tr?` y, para tu castillo, el tesoro: ${tr.n.toLowerCase()} y ${CAS_TRM(J.n)} monedas`:''}`;
   return `<div class="jefe${w?' won':''}">${rivAv(R,'')}<div class="jt"><p class="lab">${f?'Jefa':'Jefe'} de la región</p><b>${R.n} · ${R.elo} Elo</b><small>${w?`Conquistada el ${fmtD(w)}. Recompensa: ${rw}.`:s.examOk?`Gána${f?'la':'le'} sin deshacer ni pistas para conquistar la región. Recompensa: ${rw}.`:`Aprueba el examen para desafiar${f?'la':'le'}. Recompensa: ${rw}.`}</small></div>${w?'<span class="jok" aria-hidden="true">⚑</span>':`<button class="btn${s.examOk?' pri':''}" data-a="jefe" data-v="${J.n}"${s.examOk?'':' aria-disabled="true"'}>Desafiar</button>`}</div>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='rpgName'&&rpg){rpg.name=e.target.value.replace(/[<>&"]/g,'').trim().slice(0,20);rpgSave();render()}});
 rpgApply();
@@ -3906,7 +4043,9 @@ function resumH(){
   const cls=g.an.cls,ev=g.an.ev,me=cls.map((c,i)=>[c,i]).filter(([c])=>c.side===g.pc),cnt=k=>me.filter(([c])=>c.c===k).length;
   const G=cnt('grave'),E=cnt('error'),I=cnt('impre'),Bm=cnt('mejor'),acc=Math.round(g.an.acc[0]||0),accM=Math.round(g.an.acc[1]||0);
   const v=acc>=90?'¡Partidón!':acc>=80?'Muy bien jugada.':acc>=70?'Bien jugada, con algún despiste.':acc>=55?'Partida irregular.':'Partida difícil: mira tus errores con calma.';
-  let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-a="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-a="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub">${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
+  // lo dice tu dragón (si ya ha nacido y está el modo aventura)
+  const PV=rpgOn&&casStage()?`<span class="pm" aria-hidden="true">${casDragon(26,acc>=70?true:G?'sad':false,true)}</span><b>${escH(cas.pet.n||'Tu dragón')}:</b> `:'';
+  let x=`<div class="resum"><p class="lab">Cómo has jugado</p><div class="resg"><div><b>${acc} %</b><small>precisión</small></div>${G?'<button class="resb" data-a="reserr" data-k="grave"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${G}</b><small>${G===1?'error grave':'errores graves'}</small>${G?'</button>':'</div>'}${E+I?'<button class="resb" data-a="reserr" data-k="menor"><span class="vh">Ver en el tablero: </span>':'<div>'}<b>${E+I}</b><small>${E+I===1?'fallo menor':'fallos menores'}</small>${E+I?'</button>':'</div>'}<div><b>${Bm}</b><small>${Bm===1?'jugada perfecta':'jugadas perfectas'}</small></div></div><p class="sub${PV?' petline':''}">${PV}${v} ${g.riv==='c:me'?`Tu clon: ${accM} %. ${acc>=accM+3?'Has jugado mejor que tu versión de siempre.':accM>=acc+3?'Hoy tu clon ha estado más fino que tú.':'Igualados, como era de esperar.'}`:`La máquina: ${accM} %.`}</p>`;
   const W=me.find(([c])=>c.c==='grave')||me.find(([c])=>c.c==='error');
   if(W){const i=W[1];let P;try{P=gamePos(g)}catch(e){P=null}
     if(P&&P[i]&&ev[i]&&ev[i].b){const f=P[i].fen.split(' '),n=+f[5]||1,bs=withSaved(()=>{setPos(P[i].fen);const m=uciMove(ev[i].b);return m?san(m,legal()):ev[i].b});
@@ -3918,8 +4057,8 @@ function resumH(){
 
 // ---------- acerca de: privacidad, créditos y licencias ----------
 let aboutUI={open:false,ret:null};
-const APP_VER='2026.12.7';
-function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Cheesmaster</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
+const APP_VER='2026.12.8';
+function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div class="rpgh"><div class="rpgw"><h2 id="aboutT" class="casat">Acerca de Ajedraco</h2></div><button class="xbtn" data-a="aboutclose" aria-label="Cerrar">✕</button></div>
   <p>Ajedrez para aprender jugando, en español. Gratis, sin anuncios y sin cuentas.</p>
   <p class="sub">Versión ${APP_VER} · <a href="https://github.com/isaugar/CheesMaster/blob/main/CHANGELOG.md" target="_blank" rel="noopener">novedades</a></p>
   <h3 class="lab">Privacidad</h3><ul>
@@ -3930,7 +4069,7 @@ function aboutCard(){return `<div class="grab" aria-hidden="true"></div><div cla
   <li><b>Stockfish</b>, el motor de ajedrez, con licencia GPL v3: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">código de Stockfish</a> y versión para navegador de <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a>.</li>
   <li>Letras <b>Inter</b> y <b>Archivo</b>, con licencia SIL Open Font License 1.1.</li>
   <li>Los desafíos salen de partidas de práctica analizadas con Stockfish. Los estudios clásicos y las partidas históricas son de dominio público.</li>
-  <li>Cheesmaster © 2026 Iván Saugar Peinado (isaugar). Todos los derechos reservados: la app se puede usar gratis, pero su código no se puede copiar ni reutilizar sin permiso (<a href="https://github.com/isaugar/CheesMaster/blob/main/LICENSE" target="_blank" rel="noopener">licencia</a>).</li></ul>`}
+  <li>Ajedraco (antes Cheesmaster) © 2026 Iván Saugar Peinado (isaugar). Todos los derechos reservados: la app se puede usar gratis, pero su código no se puede copiar ni reutilizar sin permiso (<a href="https://github.com/isaugar/CheesMaster/blob/main/LICENSE" target="_blank" rel="noopener">licencia</a>).</li></ul>`}
 function aboutSheet(){const d=$('aboutDlg');if(!d)return;d.hidden=!aboutUI.open;if(!aboutUI.open){aboutSheet.last=null;return}document.body.classList.add('noscroll');
   const h=aboutCard();if(h!==aboutSheet.last){$('aboutIn').innerHTML=h;aboutSheet.last=h}}
 function aboutShow(v){if(v===aboutUI.open)return;aboutUI.open=v;if(v){hoyOpen=false;rpgUI.open=false;casaUI.open=false;aboutUI.ret=document.activeElement}render();
@@ -4041,17 +4180,18 @@ function renderPanel(){
     else if(act.kind==='examen')x=`${back}<p class="lg">Examen de la región ${act.level} · problema ${act.i+1} de ${act.list.length}</p><h2>Demuestra lo que sabes</h2><p class="ln">Necesitas ${act.min} aciertos a la primera. Sin pistas.</p>${dots()}`;
     else if(act.kind!=='repaso')x=`<p class="lg">${act.daily?'Desafío del día':'Desafío'}${act.st==='ok'||act.shown||act.rated?` · dificultad ${e.r}`:''}</p>`;
     if(act.st==='intro')x+=`<p class="ask">Mira la última jugada del rival…</p>`;
-    else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;
+    else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;x+=petEx(e,false);
       x+='<div class="lact">';
       if(act.kind!=='examen')x+=btn('hint',act.kind==='reto'?'Pista':'Ver flecha')+btn('show','Ver solución');
       x+='</div>'}
     else if(act.st==='play')x+='<p class="ask">Así se resolvía…</p>';
-    else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
+    else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p>${petEx(e,false)}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
     else if(act.st==='ok'){
       const ok=act.tries===0&&!act.shown;
-      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${act.altOk?`<p class="sub">Tu jugada también ${mateOf(e)?'lleva al mate':'gana'}. La del problema era <b>${act.altOk}</b>.</p>`:''}${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}${btn('ejana','Analizar')}</div>`}
-      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp} ${e.srMsg||''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
-      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
+      const PE=act.kind==='examen'?'':petEx(e,ok);
+      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${PE}${act.altOk?`<p class="sub">Tu jugada también ${mateOf(e)?'lleva al mate':'gana'}. La del problema era <b>${act.altOk}</b>.</p>`:''}${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}${btn('ejana','Analizar')}</div>`}
+      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p>${PE}<p class="ln">${e.exp} ${e.srMsg||''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
+      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${PE}${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
         const pend=act.list.findIndex((_,j)=>!act.res[j]);
         if(act.i<act.list.length-1)x+=btn('next','Siguiente ejercicio',1);else if(pend>=0)x+=btn('goto'+pend,'Ejercicio pendiente',1);else x+=btn('ruta','Volver a la ruta',1);
         x+=btn('retry','Repetir')+(legal().length?btn('fromhere','Seguir jugando desde aquí'):'')+'</div>';
@@ -4096,7 +4236,7 @@ function renderMap(){
   let x0=`<div class="seg" id="segRuta"><button data-a="rv" data-v="niv" class="${rutaV==='niv'?'on':''}">Regiones</button><button data-a="rv" data-v="fin" class="${rutaV==='fin'?'on':''}">Finales</button><button data-a="rv" data-v="estr" class="${rutaV==='estr'?'on':''}">Estructuras</button></div>`;
   if(rutaV==='fin'){M.innerHTML=x0+finMap();return}
   if(rutaV==='estr'){M.innerHTML=x0+estrMap();return}
-  const rec=recLevel();let x=x0+ppCard()+regMap(rec)+`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`;
+  const rec=recLevel(),Rg=REG[rec-1],fly=rpgOn&&casStage()&&Rg;let x=x0+ppCard()+regMap(rec)+(fly?`<p class="lead petline"><span class="pm" aria-hidden="true">${casDragon(26,false,true)}</span><span>De viaje con ${escH(cas.pet.n||'tu dragón')} por ${Rg.a==='el'?'el':'la'} <b>${Rg.nm}</b>. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla: cada jefe guarda un tesoro para tu castillo.</span></p>`:`<p class="lead">Recorre las regiones en orden: cada una prepara la siguiente. Termina sus temas, aprueba su examen y vence a su jefe para conquistarla. Si ya tienes experiencia, puedes ir directamente al examen.</p>`);
   for(const lv of LEVELS){const s=levelStats(lv),pct=s.avail?Math.round(100*(s.done+(s.e.p?1:0)+(s.e.g?1:0))/(s.avail+(lv.examen?2:0))):0;
     const J=REG[lv.n-1],jw=J&&rpg&&rpg.jefes[lv.n];
     x+=`<article class="lvl${lv.n===rec?' cur':''}${s.complete?' done':''}" id="reg-${lv.n}" tabindex="-1"><header><span class="num">${jw?'⚑':s.complete?'✓':lv.n}</span><div><h2>${J?J.nm:lv.t}</h2><p>${J?`Región ${lv.n} · ${lv.t} · `:''}${lv.rango} Elo</p></div>${jw?'<span class="badge won">Conquistada</span>':lv.n===rec?'<span class="badge">Estás aquí</span>':''}</header>
@@ -4180,7 +4320,7 @@ function render(){trpGuide();
     P.querySelector('[data-a=resign]').hidden=!rs;const dr=P.querySelector('[data-a=draw]');dr.hidden=!rs;dr.disabled=busy||T!==pc;
     const u=P.querySelector('[data-a=udraw]');u.classList.toggle('on',uDr.on);u.setAttribute('aria-pressed',uDr.on);u.textContent=uDr.on?'✎ Dibujar: sí':'✎ Dibujar';
     const uc=P.querySelector('[data-a=udclr]');uc.hidden=!uDr.sh.length}
-  wakeSync();
+  wakeSync();petSync();
   let st;const chk=inCheck(T);
   if(act&&act.type==='pp'){const S=PP[act.i].S[act.s];st=`Primeros pasos · <b>${PP[act.i].t}</b>`+(act.st==='done'?' · ¡bien!':'')}
   else if(act&&act.type==='rep')st=`Tu repertorio · <b>${act.x.L.n}</b>`+(act.st==='ask'?' · te toca':act.st==='ok'?' · ¡línea terminada!':'');
@@ -4252,7 +4392,7 @@ function render(){trpGuide();
     else{$('clkOp').querySelector('span').textContent=(rivOf()?rivOf().n:'Máquina')+' · '+gameProf().elo;$('clkMe').querySelector('span').textContent='Tú'}}
   document.querySelectorAll('#segVs button').forEach(b=>b.classList.toggle('on',+b.dataset.vs===(duo?1:rivOn?2:0)));
   {const rv=rivOn&&!duo;$('vsRiv').hidden=!rv;$('eloBox').hidden=rv;if(rv){const h=rivCard();if($('vsRiv').dataset.h!==h){$('vsRiv').innerHTML=h;$('vsRiv').dataset.h=h;const ci=$('clUser');if(ci)ci.value=clUI.user}}
-   $('evalrow').children[2].textContent=tab==='play'&&!act&&rivOf()?rivOf().n:'Máquina'}
+   $('eOpp').textContent=tab==='play'&&!act&&rivOf()?rivOf().n:'Máquina'}
   $('vsMach').hidden=duo;$('vsMach2').hidden=duo;$('vsNote').hidden=!duo;$('rotBtn').hidden=!duo;$('rotBtn').classList.toggle('on',duoRot);$('rotBtn').textContent='Girar el tablero en cada jugada: '+(duoRot?'sí':'no');
   {const fb=document.querySelector('.fenbox');if(fb)fb.hidden=duo||rivOn}$('helpNote').textContent=duo?'Toca una pieza y luego la casilla de destino, o arrástrala. Al acabar la partida, «PGN» la copia para analizarla en Lichess o Chess.com.':'Toca una pieza y luego la casilla de destino. «Mejor jugada» analiza la posición unos segundos y te dibuja la flecha; puedes jugarla con un toque.';$('engNote').hidden=duo;if(duo)$('autoNote').hidden=true;
   $('bHint').hidden=isDuo();if(isDuo())$('bUndo').disabled=!moves.length||!!clk;$('evalrow').hidden=$('evalrow').hidden||isDuo()||fogOn();
@@ -4265,7 +4405,7 @@ function render(){trpGuide();
       else if(P)t=`Tu Elo: <b>${coach.elo}</b> · contra ${PROF[prof].elo}: si ganas <b class="up">+${P.w}</b>, tablas <b class="${P.d>=0?'up':'down'}">${P.d>=0?'+':''}${P.d}</b>, si pierdes <b class="down">−${P.l}</b>${live?'. Con el Catador no cuenta':''}.`}
     el.hidden=!t;if(el.dataset.t!==t){el.innerHTML=t;el.dataset.t=t}}
   {const p=[];if(vari&&!(rivOn&&!duo))p.push(VARS[vari]?VARS[vari].n:vari);if(!(rivOn&&!duo)&&(live||ant))p.push(live?'Catador':'Anticipa');if(!snd)p.push('sin sonido');$('moreSum').textContent=p.length?' · '+p.join(' · '):''}
-  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const c=$('casaBtn');if(c){c.hidden=!duo;c.textContent=casa&&!casa.done?'Torneo en casa · en curso':'Torneo en casa'}}{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
+  $('sndBtn').classList.toggle('on',snd);$('sndBtn').textContent='Sonido: '+(snd?'sí':'no');{const p=$('petBtn');p.hidden=!rpgOn;p.classList.toggle('on',petOn);p.textContent='Dragón junto al tablero: '+(petOn?'sí':'no')}{const c=$('casaBtn');if(c){c.hidden=!duo;c.textContent=casa&&!casa.done?'Torneo en casa · en curso':'Torneo en casa'}}{const b=$('rpgBtn');if(b){b.classList.toggle('on',rpgOn);b.textContent='Modo aventura: '+(rpgOn?'sí':'no')}}$('pgnNowBtn').hidden=!moves.length||!game;
   {const vb=$('varBox'),vOn=!!vari&&!(rivOn&&!duo);if(vb){vb.hidden=rivOn&&!duo;document.querySelectorAll('#segVar button').forEach(b=>{b.classList.toggle('on',b.dataset.var===vari);b.disabled=b.dataset.var==='fog'&&duo});
     $('varNote').textContent=duo&&vari==='fog'?'La niebla es para jugar contra la máquina: con un amigo, en el mismo móvil, los dos lo veríais todo.':varCard()}
    document.querySelectorAll('#segQ button').forEach(b=>{if(b.dataset.q!=='0')b.disabled=vOn})}
@@ -4522,6 +4662,8 @@ document.addEventListener('click',e=>{
   if(a==='rivgo'){newGame();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='rushf'){const p=PUZ.find(q=>q.id===+t.dataset.id||q.id===t.dataset.id);if(p){tab='reto';startEx({kind:'reto',list:[puzToEx(p)],puz:p,norate:true})}return}
   if(a==='liveundo'){undo();return}
+  if(a==='peton'){petOn=!petOn;store.set('petOn',petOn);render();return}
+  if(a==='petpoke'){petPoke();return}
   if(a==='snd'){snd=!snd;store.set('snd',snd);if(snd)sfx('move');render();return}
   if(a==='pgnnow'){copyText(pgnNow());return}
   if(a==='instgo'&&instEv){const ev=instEv;instEv=null;ev.prompt();ev.userChoice.then(c=>{if(c&&c.outcome==='accepted')store.set('instNo','x');render()},()=>render());return}
@@ -4600,7 +4742,7 @@ document.addEventListener('click',e=>{
   if(a==='trfgo'){trfMake();return}
   if(a==='trfbig'){trf.big=!trf.big;render();return}
   if(a==='trfcopy'){copyText(trf.link,'Enlace copiado. Envíatelo y ábrelo en el otro dispositivo.','Tu enlace');return}
-  if(a==='trfshare'){navigator.share({title:'Mi progreso en Cheesmaster',text:'Ábrelo en el otro dispositivo para cargar mi progreso de Cheesmaster.',url:trf.link}).catch(()=>{});return}
+  if(a==='trfshare'){navigator.share({title:'Mi progreso en Ajedraco',text:'Ábrelo en el otro dispositivo para cargar mi progreso de Ajedraco.',url:trf.link}).catch(()=>{});return}
   if(a==='trfyes'&&trfIn){const o=trfIn;trfIn=null;trfShow();bkRestore(o);return}
   if(a==='trfno'){trfIn=null;trfShow();return}
   if(a==='impopen'){impUI.open=true;impUI.msg='';impUI.err='';render();const el=$('impUser');if(el)el.focus();return}
@@ -4716,7 +4858,7 @@ else goPlay();
 function sfBoot(){if(sfBoot.on)return;sfBoot.on=true;sfLoad(0)}
 {const m=$('moreBox');m.open=store.get('moreOpen',/[?&]test\b/.test(location.search));m.addEventListener('toggle',()=>store.set('moreOpen',m.open))}
 document.documentElement.classList.remove('boot');  // ya está todo pintado: fuera el estado de carga
-if(helloNeed()&&tab==='play'&&!act)helloShow();
+if(helloNeed()&&tab==='play'&&!act)helloShow('new');else if(ajdNeed()&&!act)helloShow('old');else if(greetNeed()&&!act)greetShow();
 addEventListener('load',()=>{window.requestIdleCallback?requestIdleCallback(sfBoot,{timeout:2000}):setTimeout(sfBoot,300)},{once:true});
 if(document.readyState==='complete')setTimeout(sfBoot,300);
 }

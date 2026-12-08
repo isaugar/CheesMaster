@@ -97,17 +97,18 @@ function renderPanel(){
     else if(act.kind==='examen')x=`${back}<p class="lg">Examen de la región ${act.level} · problema ${act.i+1} de ${act.list.length}</p><h2>Demuestra lo que sabes</h2><p class="ln">Necesitas ${act.min} aciertos a la primera. Sin pistas.</p>${dots()}`;
     else if(act.kind!=='repaso')x=`<p class="lg">${act.daily?'Desafío del día':'Desafío'}${act.st==='ok'||act.shown||act.rated?` · dificultad ${e.r}`:''}</p>`;
     if(act.st==='intro')x+=`<p class="ask">Mira la última jugada del rival…</p>`;
-    else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;
+    else if(act.st==='ask'){x+=`<p class="ask">${q}</p>`;if(act.msg)x+=`<p class="warn">${act.msg}${act.kind==='reto'&&act.delta!=null?` (${act.delta} puntos)`:''}</p>`;x+=petEx(e,false);
       x+='<div class="lact">';
       if(act.kind!=='examen')x+=btn('hint',act.kind==='reto'?'Pista':'Ver flecha')+btn('show','Ver solución');
       x+='</div>'}
     else if(act.st==='play')x+='<p class="ask">Así se resolvía…</p>';
-    else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
+    else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p>${petEx(e,false)}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
     else if(act.st==='ok'){
       const ok=act.tries===0&&!act.shown;
-      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${act.altOk?`<p class="sub">Tu jugada también ${mateOf(e)?'lleva al mate':'gana'}. La del problema era <b>${act.altOk}</b>.</p>`:''}${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}${btn('ejana','Analizar')}</div>`}
-      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p><p class="ln">${e.exp} ${e.srMsg||''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
-      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
+      const PE=act.kind==='examen'?'':petEx(e,ok);
+      if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${PE}${act.altOk?`<p class="sub">Tu jugada también ${mateOf(e)?'lleva al mate':'gana'}. La del problema era <b>${act.altOk}</b>.</p>`:''}${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}${btn('ejana','Analizar')}</div>`}
+      else if(act.kind==='repaso'){x+=`<p class="okm">${ok?'¡Eso es!':'¡Resuelto!'}</p>${PE}<p class="ln">${e.exp} ${e.srMsg||''}</p>${hoyLine()}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente',1):btn('coach','Volver al entrenador',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}</div>`}
+      else if(act.kind==='tema'){x+=`<p class="okm">${ok?'¡Correcto!':'¡Resuelto!'}</p>${PE}${e.exp?`<p class="ln">${e.exp}</p>`:''}${hoyLine()}<div class="lact">`;
         const pend=act.list.findIndex((_,j)=>!act.res[j]);
         if(act.i<act.list.length-1)x+=btn('next','Siguiente ejercicio',1);else if(pend>=0)x+=btn('goto'+pend,'Ejercicio pendiente',1);else x+=btn('ruta','Volver a la ruta',1);
         x+=btn('retry','Repetir')+(legal().length?btn('fromhere','Seguir jugando desde aquí'):'')+'</div>';

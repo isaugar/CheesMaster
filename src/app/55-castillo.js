@@ -62,7 +62,7 @@ function casUp(id){const B=CAS_B.find(b=>b.id===id),l=casLv(id);if(!B||l>=3)retu
 function casFeed(id){const F=CAS_F.find(f=>f.id===id);if(!F)return;if(!casReqOk(F.r)){toast(`Para la ${F.n.toLowerCase()}: ${casReqTxt(F.r).replace(/^./,m=>m.toLowerCase())}.`);return}const s0=casStage();
   if(s0>=casCap()&&(s0===CAS_ST.length-1||cas.pet.g+F.g>=CAS_ST[s0+1].g)){toast(s0===CAS_ST.length-1?'Tu dragón ya es un gran dragón.':'Para seguir creciendo necesita un nido más grande: mejóralo en «Construir».');return}
   if(cas.m<F.c){toast(`Te faltan ${F.c-cas.m} monedas.`);return}
-  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');
+  cas.m-=F.c;cas.pet.g+=F.g;const s1=casStage();casSave();sfx(s1>s0?'lv':'move');if(s1>s0)later(()=>casCelebrate(s1),250);
   casUI.tip=s1>s0?(s0===0?'¡Ha nacido tu dragón! Ponle nombre.':`¡Ha crecido! Ya es ${CAS_ST[s1].n.toLowerCase()}.`):['¡Ñam!','¡Qué rico!','¡Gracias!','¡Más, más!'][Math.floor(Math.random()*4)];casUI.tipT=Date.now();render()}
 function casBuy(id){const it=CAS_SH.find(x=>x.id===id);if(!it)return;
   if(it.tr&&!cas.own[id]){const J=REG[it.tr-1];toast(`Es el tesoro ${J?regDe(J):''}: vence a su jefe en la Ruta.`);return}
@@ -188,7 +188,7 @@ function petPaint(){const b=$('petMini'),s=$('petSay'),row=$('evalrow');if(!b)re
   const mood=petUI.said?petUI.mood:'';b.innerHTML=casDragon(30,mood==='happy'?true:mood==='sad'?'sad':false,true);
   b.setAttribute('aria-label',`${cas.pet.n||'Tu dragón'}: tócalo y te da un consejo`);
   s.hidden=!petUI.said;if(petUI.said)s.textContent=petUI.said}
-function petSync(){casSync();if(petShow())petWatch();petPaint()}
+function petSync(){casSync();if(cas.cel&&!casBusy()&&!($('petDlg')&&!$('petDlg').hidden)&&!($('helloDlg')&&!$('helloDlg').hidden))casCelShow(cas.cel);if(petShow())petWatch();petPaint()}
 function petPoke(){if(!casStage()){petSay('¡Dame de comer en el castillo y naceré!');petPaint();return}petSay(petPick(CAS_TIPS),'happy');petPaint()}
 
 // ---------- tu dragón crece con tu ajedrez ----------
@@ -211,4 +211,53 @@ function casSync(){let n=0,why='';
   if(!n){if(P!==cas.pr)casSave();return}
   const add=casGrow(n);casSave();   // lo que no cabe, casGrow lo guarda en cas.pend
   const s1=casStage(),N=cas.pet.n||'Tu dragón';
-  if(s1>s0)toastQ(`¡${N} ha crecido ${why}! Ya es ${CAS_ST[s1].n.toLowerCase()}.`);else if(add>=5)toastQ(`${N} crece ${why} (+${add}).`)}
+  if(s1>s0){toastQ(`¡${N} ha crecido ${why}!`);casCelebrate(s1)}else if(add>=5)toastQ(`${N} crece ${why} (+${add}).`)}
+// ---------- tu dragón en toda la app ----------
+// La cabeza (para la cabecera): el huevo si aún no ha nacido.
+function casHead(sz){const s=casStage(),c=casCol();
+  if(!s)return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M20 6c7 0 11 11 11 18s-5 11-11 11S9 31 9 24 13 6 20 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1.5"/><circle cx="16" cy="18" r="2.6" fill="${c}" opacity=".8"/><circle cx="24" cy="26" r="3.2" fill="${c}" opacity=".8"/></svg>`;
+  return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><path d="M11 13 8 3l8 6zM29 13l3-10-8 6z" fill="#f4ecd8" stroke="#8c7a5a" stroke-width="1"/><circle cx="20" cy="20" r="13" fill="${c}"/><ellipse cx="20" cy="27" rx="8.5" ry="5.5" fill="#f6e7b8" opacity=".55"/>
+    <circle cx="15" cy="18" r="3.3" fill="#fff"/><circle cx="25" cy="18" r="3.3" fill="#fff"/><circle cx="15.7" cy="18.6" r="1.9" fill="#1c1410"/><circle cx="25.7" cy="18.6" r="1.9" fill="#1c1410"/>
+    <circle cx="17.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="22.5" cy="26" r="1" fill="rgba(0,0,0,.35)"/><circle cx="10.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/><circle cx="29.5" cy="23" r="2.2" fill="#f28c8c" opacity=".6"/></svg>`}
+// Lo que dice tu dragón en un panel (desafíos, temas, repaso): solo si ya ha nacido y está el modo aventura
+const petOk=()=>rpgOn&&casStage()>0;
+const petName=()=>escH(cas.pet.n||'Tu dragón');
+function petLine(t,mood){return petOk()?`<p class="sub petline"><span class="pm" aria-hidden="true">${casDragon(26,mood,true)}</span><b>${petName()}:</b> ${t}</p>`:''}
+// la misma frase mientras no cambia el ejercicio (render pinta muchas veces)
+const petPickS=(L,k)=>L[Math.abs(k|0)%L.length];
+function petEx(e,ok){if(!petOk()||!act)return'';const k=(act.i||0)+(e&&e.r||0)+(pst.n||0);
+  if(act.st==='ok'){if(act.kind==='reto'){if(act.shown)return petLine(petPickS(['Mírala bien: la próxima la vemos a la primera.','Esta era difícil. Fíjate en la primera jugada: es la clave.'],k),false);
+      if(act.hinted)return petLine('Con pista también se aprende. La próxima, sin ella.',true);
+      if(ok&&pst.st>=3)return petLine(`¡${pst.st} seguidos! ¡Qué racha llevamos!`,true);
+      return petLine(ok?petPickS(['¡Bien visto!','¡Eso es! Lo has visto rápido.','¡Toma ya!'],k):'Resuelto. A la próxima, a la primera.',ok)}
+    return petLine(ok?petPickS(['¡Eso es!','¡Muy bien!','¡Así se hace!'],k):'Resuelto. ¡Bien!',ok)}
+  if(act.st==='ask'&&act.msg)return petLine(petPickS(['Casi… mira otra vez qué amenaza el rival.','Hmm, esa no. Busca jaques, capturas y amenazas.','No pasa nada: vuelve a mirarlo con calma.'],k),'sad');
+  if(act.st==='bad')return petLine('No te preocupes: con la flecha lo ves. Seguimos.','sad');
+  return''}
+// ---------- celebración cuando crece ----------
+// Al pasar de etapa: una ventana con su forma nueva y lo que le falta para la siguiente. Si estás en medio de una partida,
+// espera a que acabe. En las pruebas (rpgQuiet) no sale sola.
+const casBusy=()=>tab==='play'&&!act&&game&&!over;
+function casCelebrate(s1){if(rpgQuiet&&!casCelebrate.force)return;if(casBusy()){cas.cel=s1;casSave();return}casCelShow(s1)}
+function casCelShow(s1){cas.cel=0;casSave();const N=petName(),nx=CAS_ST[s1+1],cap=casCap();
+  petDlg(`<div class="hatch born">${casDragon(s1>=4?120:110,true)}</div><h2 id="petT">${s1===1?`¡Ha nacido ${cas.pet.n?N:'tu dragón'}!`:`¡${N} ha crecido!`}</h2>
+    <p class="ln">Ya es <b>${CAS_ST[s1].n.toLowerCase()}</b>.${nx?` Para ser ${nx.n.toLowerCase()} le faltan ${fmtN(Math.max(0,nx.g-cas.pet.g))} de crecimiento: comida y, sobre todo, lo que aprendes (temas, exámenes, regiones y récords de Elo).`:' ¡Ya es un gran dragón! Más no puede crecer.'}</p>
+    ${nx&&s1>=cap?'<p class="warn">Para la siguiente etapa necesita un nido más grande: mejóralo en el castillo.</p>':''}
+    <div class="lact"><button class="btn pri" data-pd="ok">¡Genial!</button><button class="btn" data-pd="cas">Ver el castillo</button></div>`)}
+// ventana del dragón (celebración y saludo): Escape o tocar fuera la cierra
+function petDlg(h){let el=$('petDlg');if(!el){el=document.createElement('div');el.id='petDlg';el.className='sheet';el.innerHTML='<div class="sheetIn" id="petIn" role="dialog" aria-modal="true" aria-labelledby="petT"></div>';document.body.appendChild(el)}
+  $('petIn').innerHTML=h;el.hidden=false;document.body.classList.add('noscroll');const b=el.querySelector('[data-pd]');if(b)b.focus()}
+function petDlgClose(go){const el=$('petDlg');if(el)el.hidden=true;document.body.classList.remove('noscroll');
+  if(go==='cas')rpgShow(true,'cas');else if(go&&go.startsWith('plan')){const t=document.createElement('button');t.dataset.a='plan';t.dataset.i=go.slice(4);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}else render()}
+document.addEventListener('click',e=>{const el=$('petDlg');if(!el||el.hidden)return;const b=e.target.closest('#petDlg [data-pd]');if(b){petDlgClose(b.dataset.pd);return}if(e.target===el)petDlgClose()});
+document.addEventListener('keydown',e=>{const el=$('petDlg');if(!el||el.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();petDlgClose();return}
+  if(e.key==='Tab'){const B=[...el.querySelectorAll('[data-pd]')],i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()}},true);
+// ---------- saludo del día ----------
+// La primera vez que abres la app cada día: te saluda, te recuerda la racha y te propone por dónde empezar (tu plan).
+const greetNeed=()=>!rpgQuiet&&petOk()&&store.get('greet','')!==today()&&!location.hash&&!helloNeed()&&!ajdNeed();
+function greetShow(){store.set('greet',today());const h=new Date().getHours(),R=rachaNow(),P=plan()[0];
+  const hola=h<6?'¡Buenas noches!':h<13?'¡Buenos días!':h<21?'¡Buenas tardes!':'¡Buenas noches!';
+  const rt=R.cur>0?(R.today?`Hoy ya llevamos racha: ${R.cur} ${R.cur===1?'día':'días'}.`:`Llevamos ${R.cur} ${R.cur===1?'día':'días'} seguidos: ¡hoy no la rompamos!`):'Hoy empezamos racha nueva.';
+  petDlg(`<div class="hrow">${casDragon(60,true)}<h2 id="petT">${hola} Soy ${petName()}.</h2></div><p class="ln">${rt}${casChestOk()?' Y el cofre del día te espera en el castillo.':''}</p>
+    ${P?`<p class="lab" style="margin-top:12px">Hoy te propongo</p><div class="topics"><button class="topic" data-pd="plan0"><span class="tick">1</span><span class="tt">${P.t}<small>${P.d}</small></span></button></div>`:''}
+    <div class="lact"><button class="btn" data-pd="ok">Ahora no</button></div>`)}

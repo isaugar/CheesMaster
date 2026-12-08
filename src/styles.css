@@ -623,3 +623,10 @@ details.how{margin:6px 0 0}details.how>summary{cursor:pointer;font-size:14px;fon
 .petline .pm{display:inline-block;vertical-align:-8px;margin-right:4px;line-height:0}.petline .pm .dragon{animation:none}
 p.lead.petline{display:flex;gap:8px;align-items:flex-start}p.lead.petline .pm{flex:none;margin-top:-2px}
 .rdrag{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);line-height:0;pointer-events:none}.rdrag .dragon{animation:casBob 2.6s ease-in-out infinite}
+
+/* tu dragón en la cabecera, en los paneles y en sus ventanas */
+.lvpill .pn.ph{line-height:0}.lvpill .pn.ph svg{width:24px;height:24px;overflow:visible}
+.petq{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.petq .pm{flex:none;line-height:0}.petq .pm .dragon{animation:none}
+.petq .bub{position:relative;margin:0;background:#fffdf6;color:#2a2118;border-radius:12px;padding:8px 11px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:15px;line-height:1.4}
+.petq .bub::before{content:'';position:absolute;left:-6px;top:12px;border:6px solid transparent;border-left:0;border-right-color:#fffdf6}
+#petIn .hatch{height:150px}

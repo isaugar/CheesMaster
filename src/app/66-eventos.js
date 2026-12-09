@@ -95,6 +95,7 @@ $('segMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');i
 document.addEventListener('click',e=>{
   saveCur();
   if(hoyOpen&&e.target.id==='hoyDlg'){hoyShow(false);return}
+  if(e.target.closest('[data-a="rsclose"]')){resSheetClose();return}
   if(rpgUI.open&&e.target.id==='rpgDlg'){rpgShow(false);return}
   if(casaUI.open&&e.target.id==='casaDlg'){casaShow(false);return}
   if(aboutUI.open&&e.target.id==='aboutDlg'){aboutShow(false);return}

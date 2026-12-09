@@ -102,8 +102,8 @@ function renderPanel(){
       if(act.kind!=='examen')x+=(act.hinted?'':btn('hint',act.kind==='reto'?'Pista':'Ver flecha'))+btn('show','Ver solución');   // una pista por problema
       x+='</div>'}
     else if(act.st==='play')x+='<p class="ask">Así se resolvía…</p>';
-    else if(act.st==='bad'){x+=`<p class="warn">${act.msg} La buena era la de la flecha.</p>${petEx(e,false)}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
-    else if(act.st==='ok'){
+    else if(act.st==='bad'){x+=`<div class="resblk"><p class="warn">${act.msg} La buena era la de la flecha.</p>${petEx(e,false)}<div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div></div>`}
+    else if(act.st==='ok'){x+='<div class="resblk">';
       const ok=act.tries===0&&!act.shown;
       const PE=act.kind==='examen'?'':petEx(e,ok);
       if(act.kind==='reto'){x+=`<p class="okm">${ok?(act.hinted?'¡Resuelto con pista!':'¡Correcto!'):act.shown?'Esta era la solución.':'¡Resuelto! Aunque no a la primera.'}${act.delta!=null?` <b class="${act.delta>=0?'up':'down'}">${act.delta>=0?'+':''}${act.delta}</b>`:''}</p>${PE}${act.altOk?`<p class="sub">Tu jugada también ${mateOf(e)?'lleva al mate':'gana'}. La del problema era <b>${act.altOk}</b>.</p>`:''}${!ok&&!act.shown&&act.delta<0?'<p class="sub">Tu Elo de problemas solo cuenta el primer intento, como en Lichess o Chess.com: mide lo que ves a la primera, que es lo que importa en una partida.</p>':''}<p class="sub">Temas: ${e.th.map(t=>THN[t]||t).join(', ')}</p>${hoyLine()}<div class="lact">${btn('nextreto','Siguiente desafío',1)}${legal().length?btn('fromhere','Seguir jugando desde aquí'):''}${btn('ejana','Analizar')}</div>`}
@@ -113,7 +113,8 @@ function renderPanel(){
         if(act.i<act.list.length-1)x+=btn('next','Siguiente ejercicio',1);else if(pend>=0)x+=btn('goto'+pend,'Ejercicio pendiente',1);else x+=btn('ruta','Volver a la ruta',1);
         x+=btn('retry','Repetir')+(legal().length?btn('fromhere','Seguir jugando desde aquí'):'')+'</div>';
         if(act.list.every((_,j)=>act.res[j]))x+=`<p class="ln done">${act.tp.end}</p>`}
-      else{x+=`<p class="okm">${ok?'¡Correcto!':'Resuelto, pero no a la primera.'}</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}}
+      else{x+=`<p class="okm">${ok?'¡Correcto!':'Resuelto, pero no a la primera.'}</p><div class="lact">${act.i<act.list.length-1?btn('next','Siguiente problema',1):btn('finish','Ver resultado',1)}</div>`}
+      x+='</div>'}
     if(act.kind==='tema'){const tp=act.tp;const ls=tp.lecciones||[];const extra=ls.map(t=>`<button class="lbtn" data-line="${lineIdx(t)}" data-back="1"><span>Lección guiada: ${t}</span><small>${doneLines[t]?'Hecha':'Ver'}</small></button>`).join('');
       const more=tp.tema?`<button class="lbtn" data-a="morereto" data-th="${tp.tema}"><span>Más práctica en Desafíos</span><small>${THN[tp.tema]||''}</small></button>`:'';
       if(extra||more)x+=`<div class="llist sm">${extra}${more}</div>`}
@@ -143,7 +144,7 @@ function renderPanel(){
     x=`${back}<p class="lg">Examen de la región ${act.level}</p><h2>${pass?'¡Aprobado!':'Casi…'}</h2>${dots()}<p class="ln">Has acertado ${ok} de ${act.list.length} a la primera${pass?'.':`; necesitabas ${act.min}. Repasa los temas del nivel y vuelve a intentarlo.`}</p>`+
       (pass&&!e.g?`<p class="ln">Te falta la segunda parte: ganar una partida a la máquina de ${LEVELS.find(l=>l.n===act.level).examen.elo} Elo.</p>`:'')+
       `<div class="lact">${pass&&!e.g?btn('examgame','Jugar la partida del examen',1):''}${pass?'':btn('examagain','Repetir el examen',1)}${btn('ruta','Volver a la ruta')}</div>`}
-  P.innerHTML=x;{const ei=$('expUser');if(ei)ei.value=expUI.user}}
+  P.innerHTML=x;{const ei=$('expUser');if(ei)ei.value=expUI.user}resSheetSync()}
 function levelStats(lv){
   const avail=lv.temas.filter(t=>!t.prox),done=avail.filter(t=>prog.t[t.id]).length,e=prog.ex[lv.n]||{};
   const examOk=lv.examen?(e.p&&e.g):false;return{avail:avail.length,done,e,examOk,complete:lv.examen?examOk:false}}
@@ -342,3 +343,19 @@ function render(){trpGuide();
   {const ab=$('autoBtn'),on=coach.auto&&coach.elo!=null;ab.classList.toggle('on',on);ab.disabled=coach.elo==null;ab.setAttribute('aria-pressed',on?'true':'false');$('eloR').disabled=on;
    ab.textContent=coach.elo==null?'Según tu Elo: aún no lo tienes':`Según tu Elo (${coach.elo}): ${on?'sí':'no'}`}}
 
+
+// ---------- el resultado de un ejercicio, en una hoja abajo (móvil) ----------
+// En el móvil el panel queda debajo del tablero: al acabar un ejercicio, el resultado y sus botones (siguiente,
+// repetir…) suben en una hoja desde abajo, sin tapar el tablero, para no tener que bajar a buscarlos. Se cierra
+// con la ×, o sola al bajar hasta el panel (que sigue teniendo lo mismo).
+let resSheetOn=!/[?&]test\b/.test(location.search),resSheetX='';
+const narrowMQ=matchMedia('(max-width:899px)');
+const resKey=()=>act?[act.type,act.kind,act.level||'',act.topic||'',act.i,act.st,act.tries||0,act.shown?1:0].join('|'):'';
+const resInView=el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight};
+function resSheetSync(){const S=$('resSheet');if(!S)return;const blk=document.querySelector('#panel .resblk'),k=resKey();
+  if(!(resSheetOn&&blk&&narrowMQ.matches&&k!==resSheetX&&!resInView(blk))){if(!S.hidden)S.hidden=true;return}
+  const was=!S.hidden&&S.dataset.k===k;S.querySelector('.rsin').innerHTML=blk.innerHTML;S.dataset.k=k;S.hidden=false;
+  if(!was){const b=S.querySelector('.rsin .btn.pri, .rsin .btn');if(b)try{b.focus({preventScroll:true})}catch(e){}}}
+function resSheetClose(){const S=$('resSheet');if(S){resSheetX=S.dataset.k||'';S.hidden=true}}
+addEventListener('scroll',()=>{const S=$('resSheet');if(!S||S.hidden)return;const blk=document.querySelector('#panel .resblk');if(blk&&resInView(blk))resSheetClose()},{passive:true});
+try{narrowMQ.addEventListener('change',()=>resSheetSync())}catch(e){}

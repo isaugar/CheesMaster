@@ -150,7 +150,7 @@ El montaje junta `src/app/`, mete los datos con `tools/update_data.js` y escribe
 ```bash
 node tests/engine.test.js          # motor: perft, mates, lecciones y desafíos legales
 pip install playwright==1.63.0     # una vez
-python3 tests/ui/run.py            # 95 pruebas de navegador (unos 40 minutos)
+python3 tests/ui/run.py            # 96 pruebas de navegador (unos 40 minutos)
 python3 tests/ui/run.py uiamz      # solo una
 ```
 

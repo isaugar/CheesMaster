@@ -4,6 +4,7 @@ La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**
 
 ## 2026.12.9
 
+- **El resultado, a mano en el móvil**: al acabar un ejercicio o un desafío, si el panel queda debajo del tablero, el resultado y sus botones (siguiente, repetir, seguir jugando desde aquí) suben en una hoja desde abajo, sin tapar el tablero. Se cierra con la × o sola al bajar hasta el panel; en pantallas anchas no sale porque el panel ya está al lado.
 - **2926 desafíos** (2.004 más): los difíciles por fin sobran. Por encima de 1800 hay ahora 1.229 (antes, 25), y muchos más de clavada, enfilada y descubierta. Salieron de una búsqueda de 5 horas con Stockfish en 12 máquinas de GitHub a la vez; 1.664 más se quedan en reserva (`tools/puzzles_reserva.jsonl`).
 - El desafío del día sigue siendo de dificultad media (de 900 a 1600) para todos.
 

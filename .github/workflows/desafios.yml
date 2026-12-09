@@ -1,4 +1,4 @@
-name: Generar desafíos difíciles
+name: Generar desafíos
 
 # Stockfish busca desafíos nuevos en partidas entre jugadores fuertes. Es lento (los difíciles salen pocos por hora),
 # así que se reparte entre varias máquinas a la vez. No toca la app: deja un archivo `desafios-nuevos` con los
@@ -15,6 +15,11 @@ on:
       dificultad:
         description: 'Dificultad mínima de los desafíos'
         default: '1600'
+      jugadores:
+        description: 'Partidas entre jugadores fuertes (desafíos difíciles) o normales (de nivel medio)'
+        type: choice
+        options: [fuertes, normales]
+        default: fuertes
 
 permissions:
   contents: read
@@ -58,8 +63,8 @@ jobs:
           h=$(( ${{ github.event.inputs.horas }} )); [ "$h" -gt 5 ] && h=5; [ "$h" -lt 1 ] && h=1
           n=$(nproc); pids=""
           for i in $(seq 1 $n); do
-            # la mitad, con jugadores de 1900 a 2300; la otra, de 1320 a 2300
-            F=$(( i % 2 == 0 ? 2 : 1 ))
+            # fuertes: la mitad, con jugadores de 1900 a 2500; la otra, de 1320 a 2300. Normales: de todos los niveles
+            if [ "${{ github.event.inputs.jugadores }}" = normales ]; then F=''; else F=$(( i % 2 == 0 ? 2 : 1 )); fi
             seed=$(( ${{ github.run_id }} % 100000 * 100 + ${{ matrix.trozo }} * 10 + i ))
             FUERTES=$F timeout ${h}h node gen_puzzles.js 100000 "out-$i.jsonl" $seed > "log-$i.txt" 2>&1 &
             pids="$pids $!"

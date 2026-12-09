@@ -1,0 +1,37 @@
+name: Traer desafíos generados a una rama
+
+# Copia el archivo «desafios-nuevos» de una búsqueda ya hecha («Generar desafíos difíciles») a la rama
+# desafios/<número de la búsqueda>, para poder revisarlo con git sin descargar archivos de Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      busqueda:
+        description: 'Número de la búsqueda (run id de «Generar desafíos difíciles»)'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  traer:
+    name: Traer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: desafios-nuevos
+          run-id: ${{ github.event.inputs.busqueda }}
+          github-token: ${{ github.token }}
+          path: nuevos
+      - name: Guardar en la rama desafios/<búsqueda>
+        run: |
+          git init -q rama && cd rama
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b desafios/${{ github.event.inputs.busqueda }}
+          cp ../nuevos/desafios-nuevos.jsonl .
+          echo "De la búsqueda ${{ github.event.inputs.busqueda }}: $(wc -l < desafios-nuevos.jsonl) desafíos." > LEEME.txt
+          git add -A && git commit -q -m "Desafíos de la búsqueda ${{ github.event.inputs.busqueda }}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" desafios/${{ github.event.inputs.busqueda }}
+          echo "Desafíos: $(wc -l < desafios-nuevos.jsonl)" >> "$GITHUB_STEP_SUMMARY"

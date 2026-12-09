@@ -149,7 +149,7 @@ function pickPuz(){
   for(let w=80;;w*=1.5){const c=pool.filter(p=>Math.abs(p.r-pst.r)<=w);if(c.length>=4||w>2500)return(c.length?c:pool)[Math.floor(Math.random()*(c.length?c:pool).length)]}}
 function dailyPuz(){
   const s=today();let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;
-  const pool=PUZ.filter(p=>p.r>=900&&p.r<=1700);const L=pool.length?pool:PUZ;return L[h%L.length]}
+  const pool=PUZ.filter(p=>p.r>=900&&p.r<1600);const L=pool.length?pool:PUZ;return L[h%L.length]}   // el del día, de dificultad media para todos
 function startReto(daily){
   tab='reto';setHash('desafios');const p=daily?dailyPuz():pickPuz();if(!p){act=null;render();return}
   startEx({kind:'reto',list:[puzToEx(p)],puz:p,daily:!!daily})}

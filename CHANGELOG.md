@@ -2,6 +2,11 @@
 
 La versión es la fecha de publicación (año.mes.día) y se ve en **Acerca de**. Aquí está lo más importante de cada una; el detalle, en el historial de cambios del repositorio.
 
+## 2026.12.9
+
+- **2926 desafíos** (2.004 más): los difíciles por fin sobran. Por encima de 1800 hay ahora 1.229 (antes, 25), y muchos más de clavada, enfilada y descubierta. Salieron de una búsqueda de 5 horas con Stockfish en 12 máquinas de GitHub a la vez; 1.664 más se quedan en reserva (`tools/puzzles_reserva.jsonl`).
+- El desafío del día sigue siendo de dificultad media (de 900 a 1600) para todos.
+
 ## 2026.12.8
 
 - **Una pista por problema**: en los desafíos y los ejercicios, después de usar la pista (o «Ver flecha»), el botón ya no vuelve a salir en ese problema; la pieza marcada sigue marcada hasta que la mueves.

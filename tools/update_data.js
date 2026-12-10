@@ -29,7 +29,9 @@ for (const p of puz) { const d = p.d || depthFromLegacy(p); p.r = rateOf(p.th, M
 const fenN = p => p.fen.split(' ').slice(0, 4).join(' ') + ' 0 1';
 const puzKey = p => { let h = 2166136261; for (const ch of fenN(p) + ' ' + p.om) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 // los que ya estaban publicados (puzzles_v1.txt, en su orden de entonces) se quedan siempre
-const V1 = new Set(fs.existsSync(path.join(__dirname, 'puzzles_v1.txt')) ? fs.readFileSync(path.join(__dirname, 'puzzles_v1.txt'), 'utf8').trim().split(',') : []);
+// y también los de la última versión publicada (puzzles_publicados.txt): al añadir desafíos no se quita ninguno
+const leerClaves = f => fs.existsSync(path.join(__dirname, f)) ? fs.readFileSync(path.join(__dirname, f), 'utf8').trim().split(',') : [];
+const V1 = new Set([...leerClaves('puzzles_v1.txt'), ...leerClaves('puzzles_publicados.txt')]);
 // equilibrar: los mates en 1 y las piezas colgadas salen muchísimo; nos quedamos con un máximo de cada
 function cap(th, MAX) {
   const L = puz.filter(p => p.th.includes(th)); if (L.length <= MAX) return;
